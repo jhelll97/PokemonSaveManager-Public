@@ -3474,7 +3474,15 @@ The final cancellable Legends: Z-A native Bank batch-restore review now labels i
 
 This display-only action count does not alter source bytes, selected Bank records, PC-box destinations, 344-byte PA9 bodies, 64-byte slot footers, occupied-slot protection, Party or Pokédex data, the staged plan, reviewed mappings, copy creation, checksums, reopen verification, rollback, or exact Bank/source identity. Cancel and Back/outside dismissal remain non-writing exits.
 
-This feature is pending its own automatic Android compile before the Legends: Z-A Bank batch-restore final action count is called validated.
+The Legends: Z-A Bank batch-restore final action count was compile-validated on commit `3a6dde523a776f29b54bca5c5358a3cdcc13e2e2` by exact PSE_BUILD_SUCCESS at Slack TS `1795897187.165919`: repository `jhelll97/PokemonSaveManager-Public`, branch `pse-phone-auto-v2-test`, run `46184936793`, attempt 1, event `push`, workflow `Android build`, conclusion `success`. The compile job succeeded, the signed APK job was skipped, the reporter job succeeded, and the event SHA was current HEAD.
+
+## Sword/Shield Bank batch-restore save-progress count
+
+After the reviewed output document is selected, Sword/Shield native Bank batch restore now keeps the exact reviewed record count visible while the copy is written and reopened, for example `Saving and reopening 4 reviewed native Bank entries…`. The count comes from the exact selection that survived final review and output-document validation.
+
+This display-only progress count does not alter source bytes, selected Bank records, destination slots, native PC or party strides, occupied-slot protection, the staged plan, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, or exact Bank/source identity.
+
+This feature is pending its own automatic Android compile before the Sword/Shield Bank batch-restore save-progress count is called validated.
 
 ## Generation 1 -> Legends: Z-A reviewed-source identity repair
 
