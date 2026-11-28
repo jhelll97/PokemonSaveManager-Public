@@ -3578,7 +3578,15 @@ After a new Sword/Shield save copy is written, reopened and verified, the visibl
 
 This display-only action count does not alter source bytes, selected Bank records, PC or Party destinations, slot strides, occupied-slot protection, the staged plan, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, provenance, or exact Bank/source identity.
 
-This feature is pending its own automatic Android compile before the Sword/Shield Bank verified-copy inspect action count is called validated.
+The Sword/Shield Bank verified-copy inspect action count was compile-validated on commit `8bb905ee1fbb65bc83d8cf0fd702aab7cadb548e` by exact PSE_BUILD_SUCCESS at Slack TS `1795907344.727519`: repository `jhelll97/PokemonSaveManager-Public`, branch `pse-phone-auto-v2-test`, run `46199311621`, attempt 1, event `push`, workflow `Android build`, conclusion `success`. The compile job succeeded, the signed APK job was skipped, the reporter job succeeded, and the event SHA was current HEAD.
+
+## BDSP Bank verified-copy inspect action count
+
+After a new Brilliant Diamond/Shining Pearl save copy is written, reopened and verified, the visible post-save action now reports the exact restored count, for example `Inspect verified copy (4)`. The count comes from `plan.items.size`, the same verified staged plan used for the destination list and successful completion summary.
+
+This display-only action count does not alter source bytes, selected Bank records, PC or Party destinations, slot strides, occupied-slot protection, the staged plan, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, provenance, or exact Bank/source identity.
+
+This feature is pending its own automatic Android compile before the BDSP Bank verified-copy inspect action count is called validated.
 
 ## Generation 1 -> Legends: Z-A reviewed-source identity repair
 
