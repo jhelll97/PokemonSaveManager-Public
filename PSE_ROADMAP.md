@@ -3450,7 +3450,15 @@ The final cancellable Let's Go Pikachu/Eevee native Bank batch-restore review no
 
 This display-only action count does not alter source bytes, selected Bank records, storage destinations, native PB7 records, storage count, party or partner pointers, occupied-slot protection, the staged plan, reviewed mappings, copy creation, checksums, reopen verification, rollback, or exact Bank/source identity. Cancel and Back/outside dismissal remain non-writing exits.
 
-This feature is pending its own automatic Android compile before the Let's Go Bank batch-restore final action count is called validated.
+The Let's Go Bank batch-restore final action count was compile-validated on commit `8356a8b5765edcdf85fe9e9cb34e9e13246b8f87` by exact PSE_BUILD_SUCCESS at Slack TS `1795894838.001469`: repository `jhelll97/PokemonSaveManager-Public`, branch `pse-phone-auto-v2-test`, run `46181466421`, attempt 1, event `push`, workflow `Android build`, conclusion `success`. The compile job succeeded, the signed APK job was skipped, the reporter job succeeded, and the event SHA was current HEAD.
+
+## Legends: Arceus Bank batch-restore final action count
+
+The final cancellable Legends: Arceus native Bank batch-restore review now labels its document-picker action with the exact reviewed selection count, for example `Choose new copy (4)`. The user can therefore recheck how many exact native PA8 Bank records will be staged before choosing the new output document.
+
+This display-only action count does not alter source bytes, selected Bank records, pasture destinations, native stored cores or retained Party caches, occupied-slot protection, Party data, the staged plan, reviewed mappings, copy creation, checksums, reopen verification, rollback, or exact Bank/source identity. Cancel and Back/outside dismissal remain non-writing exits.
+
+This feature is pending its own automatic Android compile before the Legends: Arceus Bank batch-restore final action count is called validated.
 
 ## Generation 1 -> Legends: Z-A reviewed-source identity repair
 
