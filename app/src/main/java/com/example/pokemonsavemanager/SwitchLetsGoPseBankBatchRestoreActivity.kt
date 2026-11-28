@@ -306,6 +306,7 @@ class SwitchLetsGoPseBankBatchRestoreActivity : Activity() {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 verifiedCopy = result.getOrNull()?.let { uri to plan.editedSha256 }
                 inspectCopy.visibility = if (verifiedCopy != null) android.view.View.VISIBLE else android.view.View.GONE
+                inspectCopy.text = if (verifiedCopy != null) "Inspect verified copy (${plan.items.size})" else "Inspect verified copy"
                 status.text = result.fold(
                     onSuccess = {
                         "${plan.items.size} native Let's Go Bank entries restored and reopened successfully.\n" +
