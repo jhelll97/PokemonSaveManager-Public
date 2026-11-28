@@ -311,7 +311,7 @@ class SwitchLegendsArceusPseBankBatchRestoreActivity : Activity() {
                 inspectCopy.visibility = if (verifiedCopy != null) android.view.View.VISIBLE else android.view.View.GONE
                 status.text = result.fold(
                     onSuccess = {
-                        "Native Legends: Arceus Bank batch restored and reopened successfully.\n" +
+                        "${plan.items.size} native Legends: Arceus Bank entries restored and reopened successfully.\n" +
                             plan.items.joinToString("\n") { "Pasture ${it.pasture}, slot ${it.position} • ${it.bankSha256}" } +
                             "\nNew copy SHA-256: ${plan.editedSha256}\nRecovery backup: $backupName\nOriginal source and all Bank entries unchanged."
                     },
