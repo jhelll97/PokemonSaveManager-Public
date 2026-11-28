@@ -3490,7 +3490,15 @@ After the reviewed output document is selected, Brilliant Diamond/Shining Pearl 
 
 This display-only progress count does not alter source bytes, selected Bank records, destination slots, native PC or party strides, occupied-slot protection, the staged plan, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, or exact Bank/source identity.
 
-This feature is pending its own automatic Android compile before the BDSP Bank batch-restore save-progress count is called validated.
+The BDSP Bank batch-restore save-progress count was compile-validated on commit `aefa9f5e79ab47e8561b2a9b4b1a2446bc535f82` by exact PSE_BUILD_SUCCESS at Slack TS `1795898713.302229`: repository `jhelll97/PokemonSaveManager-Public`, branch `pse-phone-auto-v2-test`, run `46187286994`, attempt 1, event `push`, workflow `Android build`, conclusion `success`. The compile job succeeded, the signed APK job was skipped, the reporter job succeeded, and the event SHA was current HEAD.
+
+## Let's Go Bank batch-restore save-progress count
+
+After the reviewed output document is selected, Let's Go Pikachu/Eevee native Bank batch restore now keeps the exact reviewed record count visible while the copy is written and reopened, for example `Saving and reopening 4 reviewed native Bank entries…`. The count comes from the exact selection that survived final review and output-document validation.
+
+This display-only progress count does not alter source bytes, selected Bank records, storage destinations, native PB7 records, storage count, party or partner pointers, occupied-slot protection, the staged plan, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, or exact Bank/source identity.
+
+This feature is pending its own automatic Android compile before the Let's Go Bank batch-restore save-progress count is called validated.
 
 ## Generation 1 -> Legends: Z-A reviewed-source identity repair
 

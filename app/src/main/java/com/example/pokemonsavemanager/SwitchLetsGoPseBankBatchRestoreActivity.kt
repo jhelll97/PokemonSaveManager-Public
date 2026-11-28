@@ -277,7 +277,7 @@ class SwitchLetsGoPseBankBatchRestoreActivity : Activity() {
             return
         }
         setBusy(true)
-        status.text = "Saving and reopening the reviewed native Bank batch copy…"
+        status.text = "Saving and reopening ${selection.size} reviewed native Bank entries…"
         worker.execute {
             var backupName: String? = null
             val result = runCatching {
