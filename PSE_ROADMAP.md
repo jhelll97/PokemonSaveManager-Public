@@ -3466,7 +3466,15 @@ The final cancellable Scarlet/Violet native Bank batch-restore review now labels
 
 This display-only action count does not alter source bytes, selected Bank records, PC-box destinations, native record strides, occupied-slot protection, Party or ride data, the staged plan, reviewed mappings, copy creation, checksums, reopen verification, rollback, or exact Bank/source identity. Cancel and Back/outside dismissal remain non-writing exits.
 
-This feature is pending its own automatic Android compile before the Scarlet/Violet Bank batch-restore final action count is called validated.
+The Scarlet/Violet Bank batch-restore final action count was compile-validated on commit `0f3b84b442fb09ad7e4dabe429f844eb5f22774a` by exact PSE_BUILD_SUCCESS at Slack TS `1795896518.722379`: repository `jhelll97/PokemonSaveManager-Public`, branch `pse-phone-auto-v2-test`, run `46183852754`, attempt 1, event `push`, workflow `Android build`, conclusion `success`. The compile job succeeded, the signed APK job was skipped, the reporter job succeeded, and the event SHA was current HEAD.
+
+## Legends: Z-A Bank batch-restore final action count
+
+The final cancellable Legends: Z-A native Bank batch-restore review now labels its document-picker action with the exact reviewed selection count, for example `Choose new copy (4)`. The user can therefore recheck how many exact native PA9 Bank records will be staged before choosing the new output document.
+
+This display-only action count does not alter source bytes, selected Bank records, PC-box destinations, 344-byte PA9 bodies, 64-byte slot footers, occupied-slot protection, Party or Pokédex data, the staged plan, reviewed mappings, copy creation, checksums, reopen verification, rollback, or exact Bank/source identity. Cancel and Back/outside dismissal remain non-writing exits.
+
+This feature is pending its own automatic Android compile before the Legends: Z-A Bank batch-restore final action count is called validated.
 
 ## Generation 1 -> Legends: Z-A reviewed-source identity repair
 
