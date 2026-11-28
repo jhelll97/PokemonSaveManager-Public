@@ -3522,7 +3522,15 @@ After the reviewed output document is selected, Legends: Z-A native Bank batch r
 
 This display-only progress count does not alter source bytes, selected Bank records, PC-box destinations, 344-byte PA9 bodies, 64-byte slot footers, occupied-slot protection, Party or Pokédex data, the staged plan, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, or exact Bank/source identity.
 
-This feature is pending its own automatic Android compile before the Legends: Z-A Bank batch-restore save-progress count is called validated.
+The Legends: Z-A Bank batch-restore save-progress count was compile-validated on commit `f6031ed0c4b2293cf0c10b7c588743ded6981d42` by exact PSE_BUILD_SUCCESS at Slack TS `1795901601.154519`: repository `jhelll97/PokemonSaveManager-Public`, branch `pse-phone-auto-v2-test`, run `46191533060`, attempt 1, event `push`, workflow `Android build`, conclusion `success`. The compile job succeeded, the signed APK job was skipped, the reporter job succeeded, and the event SHA was current HEAD.
+
+## Sword/Shield Bank batch-restore verified completion count
+
+After the new Sword/Shield save copy is written, reopened and verified, the completion status now states the exact number of restored native Bank entries, for example `4 native Sword/Shield Bank entries restored and reopened successfully.`. The count comes from the verified staged-plan item list already used to enumerate every destination and Bank SHA-256 below the summary.
+
+This display-only completion count does not alter source bytes, selected Bank records, destination slots, native PC or party strides, occupied-slot protection, the staged plan, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, or exact Bank/source identity.
+
+This feature is pending its own automatic Android compile before the Sword/Shield Bank batch-restore verified completion count is called validated.
 
 ## Generation 1 -> Legends: Z-A reviewed-source identity repair
 
