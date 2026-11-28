@@ -3458,7 +3458,15 @@ The final cancellable Legends: Arceus native Bank batch-restore review now label
 
 This display-only action count does not alter source bytes, selected Bank records, pasture destinations, native stored cores or retained Party caches, occupied-slot protection, Party data, the staged plan, reviewed mappings, copy creation, checksums, reopen verification, rollback, or exact Bank/source identity. Cancel and Back/outside dismissal remain non-writing exits.
 
-This feature is pending its own automatic Android compile before the Legends: Arceus Bank batch-restore final action count is called validated.
+The Legends: Arceus Bank batch-restore final action count was compile-validated on commit `83189136525ce5bc16e9dd5fe544fa2d40968970` by exact PSE_BUILD_SUCCESS at Slack TS `1795895769.901859`: repository `jhelll97/PokemonSaveManager-Public`, branch `pse-phone-auto-v2-test`, run `46182549802`, attempt 1, event `push`, workflow `Android build`, conclusion `success`. The compile job succeeded, the signed APK job was skipped, the reporter job succeeded, and the event SHA was current HEAD.
+
+## Scarlet/Violet Bank batch-restore final action count
+
+The final cancellable Scarlet/Violet native Bank batch-restore review now labels its document-picker action with the exact reviewed selection count, for example `Choose new copy (4)`. The user can therefore recheck how many exact native PK9 Bank records will be staged before choosing the new output document.
+
+This display-only action count does not alter source bytes, selected Bank records, PC-box destinations, native record strides, occupied-slot protection, Party or ride data, the staged plan, reviewed mappings, copy creation, checksums, reopen verification, rollback, or exact Bank/source identity. Cancel and Back/outside dismissal remain non-writing exits.
+
+This feature is pending its own automatic Android compile before the Scarlet/Violet Bank batch-restore final action count is called validated.
 
 ## Generation 1 -> Legends: Z-A reviewed-source identity repair
 
