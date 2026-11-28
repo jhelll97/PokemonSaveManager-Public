@@ -3562,7 +3562,15 @@ After the new Scarlet/Violet save copy is written, reopened and verified, the co
 
 This display-only completion count does not alter source bytes, selected Bank records, PC-box destinations, native record strides, occupied-slot protection, Party or ride data, the staged plan, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, or exact Bank/source identity.
 
-This feature is pending its own automatic Android compile before the Scarlet/Violet Bank batch-restore verified completion count is called validated.
+The Scarlet/Violet Bank batch-restore verified completion count was compile-validated on commit `167378006c0a20a7bd5648ebbc9d7f8912d1da05` by exact PSE_BUILD_SUCCESS at Slack TS `1795905662.835509`: repository `jhelll97/PokemonSaveManager-Public`, branch `pse-phone-auto-v2-test`, run `46196518132`, attempt 1, event `push`, workflow `Android build`, conclusion `success`. The compile job succeeded, the signed APK job was skipped, the reporter job succeeded, and the event SHA was current HEAD.
+
+## Legends: Z-A Bank batch-restore verified completion count
+
+After the new Legends: Z-A save copy is written, reopened and verified, the completion status now states the exact number of restored native Bank entries, for example `4 native Legends: Z-A Bank entries restored and reopened successfully.`. The count comes from the verified staged-plan item list already used to enumerate every PC-box destination and Bank SHA-256 below the summary.
+
+This display-only completion count does not alter source bytes, selected Bank records, PC-box destinations, 344-byte PA9 bodies, 64-byte slot footers, occupied-slot protection, Party or Pokédex data, the staged plan, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, or exact Bank/source identity.
+
+This feature is pending its own automatic Android compile before the Legends: Z-A Bank batch-restore verified completion count is called validated.
 
 ## Generation 1 -> Legends: Z-A reviewed-source identity repair
 
