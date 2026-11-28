@@ -233,7 +233,7 @@ class SwitchSwordShieldPseBankBatchRestoreActivity : Activity() {
             .setMessage(message)
             .setNegativeButton("Cancel", null)
             .setOnDismissListener { if (!dispatched) setBusy(false) }
-            .setPositiveButton("Choose new copy") { _, _ ->
+            .setPositiveButton("Choose new copy (${selection.size})") { _, _ ->
                 if (!dispatched && !isFinishing && !isDestroyed) {
                     dispatched = true
                     pendingPlan = plan
