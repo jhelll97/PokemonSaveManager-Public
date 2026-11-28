@@ -3530,7 +3530,15 @@ After the new Sword/Shield save copy is written, reopened and verified, the comp
 
 This display-only completion count does not alter source bytes, selected Bank records, destination slots, native PC or party strides, occupied-slot protection, the staged plan, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, or exact Bank/source identity.
 
-This feature is pending its own automatic Android compile before the Sword/Shield Bank batch-restore verified completion count is called validated.
+The Sword/Shield Bank batch-restore verified completion count was compile-validated on commit `a31da142eaf9890c3300bf51f57db38292176b8d` by exact PSE_BUILD_SUCCESS at Slack TS `1795902356.039089`: repository `jhelll97/PokemonSaveManager-Public`, branch `pse-phone-auto-v2-test`, run `46192308398`, attempt 1, event `push`, workflow `Android build`, conclusion `success`. The compile job succeeded, the signed APK job was skipped, the reporter job succeeded, and the event SHA was current HEAD.
+
+## BDSP Bank batch-restore verified completion count
+
+After the new Brilliant Diamond/Shining Pearl save copy is written, reopened and verified, the completion status now states the exact number of restored native Bank entries, for example `4 native BDSP Bank entries restored and reopened successfully.`. The count comes from the verified staged-plan item list already used to enumerate every destination and Bank SHA-256 below the summary.
+
+This display-only completion count does not alter source bytes, selected Bank records, destination slots, native PC or party strides, occupied-slot protection, the staged plan, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, or exact Bank/source identity.
+
+This feature is pending its own automatic Android compile before the BDSP Bank batch-restore verified completion count is called validated.
 
 ## Generation 1 -> Legends: Z-A reviewed-source identity repair
 
