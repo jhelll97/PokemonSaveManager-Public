@@ -3442,7 +3442,15 @@ The final cancellable Brilliant Diamond/Shining Pearl native Bank batch-restore 
 
 This display-only action count does not alter source bytes, selected Bank records, destination slots, native PC or party strides, occupied-slot protection, the staged plan, reviewed mappings, copy creation, checksums, reopen verification, rollback, or exact Bank/source identity. Cancel and Back/outside dismissal remain non-writing exits.
 
-This feature is pending its own automatic Android compile before the BDSP Bank batch-restore final action count is called validated.
+The BDSP Bank batch-restore final action count was compile-validated on commit `b04be7613aefb7fadb9f23e725520ca34f0f2a3d` by exact PSE_BUILD_SUCCESS at Slack TS `1795894115.690029`: repository `jhelll97/PokemonSaveManager-Public`, branch `pse-phone-auto-v2-test`, run `46180477489`, attempt 1, event `push`, workflow `Android build`, conclusion `success`. The compile job succeeded, the signed APK job was skipped, the reporter job succeeded, and the event SHA was current HEAD.
+
+## Let's Go Bank batch-restore final action count
+
+The final cancellable Let's Go Pikachu/Eevee native Bank batch-restore review now labels its document-picker action with the exact reviewed selection count, for example `Choose new copy (4)`. The user can therefore recheck how many exact native PB7 Bank records will be staged before choosing the new output document.
+
+This display-only action count does not alter source bytes, selected Bank records, storage destinations, native PB7 records, storage count, party or partner pointers, occupied-slot protection, the staged plan, reviewed mappings, copy creation, checksums, reopen verification, rollback, or exact Bank/source identity. Cancel and Back/outside dismissal remain non-writing exits.
+
+This feature is pending its own automatic Android compile before the Let's Go Bank batch-restore final action count is called validated.
 
 ## Generation 1 -> Legends: Z-A reviewed-source identity repair
 
