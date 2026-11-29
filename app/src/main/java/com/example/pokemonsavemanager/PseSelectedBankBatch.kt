@@ -2767,7 +2767,7 @@ internal fun verifyGen1ToGen6Pk6Bytes(
         pokemon.consoleRegion!=0->"console region"
         else->null
     }
-    require(mismatch==null){"The converted PK6 failed $mismatch verification."}
+    require(mismatch==null){"The converted PK6 differs in $mismatch."}
     return built.encrypted
 }
 
