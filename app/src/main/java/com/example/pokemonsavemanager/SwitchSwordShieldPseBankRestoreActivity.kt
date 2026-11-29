@@ -463,6 +463,21 @@ class SwitchSwordShieldPseBankRestoreActivity : Activity() {
         setBusy(true)
         var dispatched = false
         val p = plan.pokemon
+        val sourceFormat = when {
+            bankEntryName.orEmpty().endsWith(".pse1", true) -> "Generation 1 PSE1"
+            bankEntryName.orEmpty().endsWith(".pse2", true) -> "Generation 2 PSE2"
+            bankEntryName.orEmpty().endsWith(".pk3", true) -> "Generation 3 PK3"
+            bankEntryName.orEmpty().endsWith(".pk4", true) -> "Generation 4 PK4"
+            bankEntryName.orEmpty().endsWith(".pk5", true) -> "Generation 5 PK5"
+            bankEntryName.orEmpty().endsWith(".pk6", true) -> "Generation 6 PK6"
+            bankEntryName.orEmpty().endsWith(".pk7", true) -> "Generation 7 PK7"
+            bankEntryName.orEmpty().endsWith(".pb7", true) -> "Let's Go PB7"
+            bankEntryName.orEmpty().endsWith(".pb8", true) -> "BDSP PB8"
+            bankEntryName.orEmpty().endsWith(".pa8", true) -> "Legends: Arceus PA8"
+            bankEntryName.orEmpty().endsWith(".pk9", true) -> "Scarlet/Violet PK9"
+            bankEntryName.orEmpty().endsWith(".pa9", true) -> "Legends: Z-A PA9"
+            else -> "Sword/Shield PK8"
+        }
         val destinationZeroBased = plan.position - 1
         val destinationGrid = "row ${destinationZeroBased / 6 + 1}, column ${destinationZeroBased % 6 + 1}"
         val moves = p.moves.filter { it.id != 0 }.joinToString { "#${it.id} (PP ${it.pp})" }.ifBlank { "None" }
@@ -485,6 +500,7 @@ class SwitchSwordShieldPseBankRestoreActivity : Activity() {
                 "${SwordShieldSpeciesNames.name(p.species)} (#${p.species}) • Form ${p.form} • Level ${p.cachedLevel}\n" +
                     "Nickname: ${p.nickname.ifBlank { "None" }} • Shiny: ${if (p.shiny) "Yes" else "No"}\n" +
                     "OT ${p.originalTrainer} • TID ${p.tid} / SID ${p.sid}\nMoves: $moves\n\n" +
+                    "Source Bank format: $sourceFormat\nDestination native format: Sword/Shield PK8\n" +
                     "Destination: native Box ${plan.box} of ${SwordShieldPseBankRestoreEditing.BOX_COUNT}, slot ${plan.position} of ${SwordShieldPseBankRestoreEditing.SLOTS_PER_BOX} • $destinationGrid" + dexReview + "\n" +
                     "Allowed encrypted byte scope: one previously empty 344-byte PK8 slot at 0x${plan.absoluteOffset.toString(16).uppercase()}" +
                     dexScope + " plus the native SHA-256 footer. Every existing PC-box slot, all party data, and all unrelated bytes remain exact. " +
