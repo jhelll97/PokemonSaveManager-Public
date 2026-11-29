@@ -47188,7 +47188,7 @@ class MainActivity : Activity() {
         p.form!=0->"Form ${p.form} has no verified direct Gen 3 to Gen 7 mapping."
         p.isEgg->"Eggs do not have a verified Gen 3 to Gen 7 PSE conversion."
         p.heldItem!=0->"Held item #${p.heldItem} cannot be mapped safely because Generation 3 and Generation 7 item IDs are not interchangeable."
-        p.ability !in 1..77->"Ability #${p.ability} is outside the Generation 3 ability catalogue."
+        canonicalGen3AbilityId(p.species,p.abilityNumber)==null->"The source ability slot has no canonical Generation 3 ability mapping."
         p.abilityNumber !in 1..2->"The source ability slot is not representable by this route."
         p.nature !in 0..24->"The source nature is invalid."
         p.moves.any{it !in 0..354}->"A source move is outside the Generation 3 move catalogue."
