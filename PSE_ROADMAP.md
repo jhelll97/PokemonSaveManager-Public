@@ -3634,7 +3634,15 @@ The Brilliant Diamond/Shining Pearl native Bank batch selector now shows each ca
 
 This display-only identity disclosure does not alter source bytes, candidate discovery, Bank record hashes, selection limits, selected records, PC or Party destinations, occupied-slot protection, staged plans, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, provenance, or exact Bank/source identity.
 
-This feature is pending its own automatic Android compile before the BDSP Bank selection identity disclosure is called validated.
+The BDSP Bank selection identity disclosure was compile-validated on commit `1df9149c564a554e5511a2de4c5027529ddafe72` by exact PSE_BUILD_SUCCESS at Slack TS `1795913079.236319`: repository `jhelll97/PokemonSaveManager-Public`, branch `pse-phone-auto-v2-test`, run `46207002024`, attempt 1, event `push`, workflow `Android build`, conclusion `success`. The compile job succeeded, the signed APK job was skipped, the reporter job succeeded, and the event SHA was current HEAD.
+
+## Let's Go Bank selection identity disclosure
+
+The Let's Go Pikachu/Eevee native Bank batch selector now shows each candidate's full content-addressed SHA-256 beneath its Bank entry name before any entry is selected. This lets otherwise identical species, level, nickname and shiny labels be distinguished at the first selection step, while the same full hash remains repeated in the final destination review.
+
+This display-only identity disclosure does not alter source bytes, candidate discovery, Bank record hashes, selection limits, selected records, storage or Party destinations, occupied-slot protection, staged plans, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, provenance, or exact Bank/source identity.
+
+This feature is pending its own automatic Android compile before the Let's Go Bank selection identity disclosure is called validated.
 
 ## Generation 1 -> Legends: Z-A reviewed-source identity repair
 
