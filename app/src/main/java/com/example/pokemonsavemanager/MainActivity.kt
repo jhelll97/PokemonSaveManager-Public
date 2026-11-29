@@ -49052,7 +49052,7 @@ class MainActivity : Activity() {
                     append("Preserved: species, TID/SID, nickname and OT, EXP, ability slot, nature, gender, shiny state, moves, current PP, PP Ups, IVs, EVs, friendship, Pokérus, language and source title.\n")
                     append(pseGen3BallReviewLine(source.ball,conversionSource.ball,6))
                     append("$pidNote\n")
-                    append("Ability: source ability #${source.ability} in slot ${source.abilityNumber} → verified Gen 6 ability #${meta6.abilityId}.\n")
+                    append(pseGen3AbilityReviewLine(source,meta6.abilityId,6))
                     append("Required format changes: held items and Eggs are blocked; Gen 3 met location $oldMet, original met/egg details, markings, contest data, ribbons and event marker are not represented. Native PK6 uses transfer marker 30001, conversion date 20${plan.metYear.toString().padStart(2,'0')}-${plan.metMonth.toString().padStart(2,'0')}-${plan.metDay.toString().padStart(2,'0')}, current handler ${trainer.trainerName} (${trainer.gender}), empty relearn/geographic fields and Egg location 0.\n\n")
                     append("This is a PSE conversion, not an in-game trade or a claim of official transfer provenance. The source save stays unchanged. The exact Gen 3 Bank record remains until a retained recovery backup, chosen PK6 slot, Pokédex update, checksums and reopened destination all verify.")
                 }
