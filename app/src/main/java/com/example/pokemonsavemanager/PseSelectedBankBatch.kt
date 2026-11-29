@@ -2273,7 +2273,7 @@ internal fun verifyGen3ToGen7Pk7Bytes(
 ):ByteArray {
     val pokemon=converted?:error("The converted PK7 could not be parsed.")
     val mismatch=gen3ToGen7Pk7Mismatch(built,source,pokemon,handlerName,verifiedRaw,ppUps)
-    require(mismatch==null){"The converted PK7 failed $mismatch verification."}
+    require(mismatch==null){"The converted PK7 differs in $mismatch."}
     return built.encrypted
 }
 
