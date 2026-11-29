@@ -2600,7 +2600,7 @@ internal fun verifyGen1ToGen7Pk7Bytes(
         pokemon.hyperTrainFlags!=0->"Hyper Training flags"
         else->null
     }
-    require(mismatch==null){"The converted PK7 failed exact converted-field verification ($mismatch)."}
+    require(mismatch==null){"The converted PK7 differs in $mismatch."}
     return built.encrypted
 }
 
