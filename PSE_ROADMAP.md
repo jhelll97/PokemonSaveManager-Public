@@ -3666,7 +3666,15 @@ The Legends: Z-A native Bank batch selector now shows each candidate's full cont
 
 This display-only identity disclosure does not alter source bytes, candidate discovery, Bank record hashes, selection limits, selected records, PC-box destinations, 344-byte PA9 bodies, 64-byte slot footers, occupied-slot protection, Party or Pokédex data, staged plans, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, provenance, or exact Bank/source identity.
 
-This feature is pending its own automatic Android compile before the Legends: Z-A Bank selection identity disclosure is called validated.
+The Legends: Z-A Bank selection identity disclosure was compile-validated on commit `64189aedb20f156c07dcae409a870f5a741d0ec7` by exact PSE_BUILD_SUCCESS at Slack TS `1795916528.303019`: repository `jhelll97/PokemonSaveManager-Public`, branch `pse-phone-auto-v2-test`, run `46211573234`, attempt 1, event `push`, workflow `Android build`, conclusion `success`. The compile job succeeded, the signed APK job was skipped, the reporter job succeeded, and the event SHA was current HEAD.
+
+## Sword/Shield Bank final-review source identity disclosure
+
+The Sword/Shield native Bank batch destination review now repeats the exact source-save SHA-256 immediately below every selected Bank entry and destination mapping. The user can therefore verify both the content-addressed Bank records and the source save identity at the final cancellable decision before choosing a new copy.
+
+This display-only review disclosure does not alter source bytes, expected hashes, candidate discovery, selection limits, selected records, PC or Party destinations, occupied-slot protection, staged plans, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, provenance, or exact Bank/source identity.
+
+This feature is pending its own automatic Android compile before the Sword/Shield Bank final-review source identity disclosure is called validated.
 
 ## Generation 1 -> Legends: Z-A reviewed-source identity repair
 
