@@ -3674,7 +3674,15 @@ The Sword/Shield native Bank batch destination review now repeats the exact sour
 
 This display-only review disclosure does not alter source bytes, expected hashes, candidate discovery, selection limits, selected records, PC or Party destinations, occupied-slot protection, staged plans, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, provenance, or exact Bank/source identity.
 
-This feature is pending its own automatic Android compile before the Sword/Shield Bank final-review source identity disclosure is called validated.
+The Sword/Shield Bank final-review source identity disclosure was compile-validated on commit `de380270558d89c85577ea4712abaf839a5e8628` by exact PSE_BUILD_SUCCESS at Slack TS `1795917182.247369`: repository `jhelll97/PokemonSaveManager-Public`, branch `pse-phone-auto-v2-test`, run `46212503832`, attempt 1, event `push`, workflow `Android build`, conclusion `success`. The compile job succeeded, the signed APK job was skipped, the reporter job succeeded, and the event SHA was current HEAD.
+
+## BDSP Bank final-review source identity disclosure
+
+The Brilliant Diamond/Shining Pearl native Bank batch destination review now repeats the exact source-save SHA-256 immediately below every selected Bank entry and destination mapping. The user can therefore verify both the content-addressed Bank records and the source save identity at the final cancellable decision before choosing a new copy.
+
+This display-only review disclosure does not alter source bytes, expected hashes, candidate discovery, selection limits, selected records, PC or Party destinations, occupied-slot protection, staged plans, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, provenance, or exact Bank/source identity.
+
+This feature is pending its own automatic Android compile before the BDSP Bank final-review source identity disclosure is called validated.
 
 ## Generation 1 -> Legends: Z-A reviewed-source identity repair
 
