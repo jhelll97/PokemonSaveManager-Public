@@ -48926,7 +48926,7 @@ class MainActivity : Activity() {
                 append("PSE Bank conversion preview\n\n")
                 append("Preserved: species, shiny state, gender, nature, OT/TID/SID, nickname, EXP, friendship, IVs, EVs, moves, current PP, PP Ups, Pokérus, Ball, language and source title.\n")
                 append("$pidNotice\n")
-                append("Ability: source slot ${source.abilityNumber} → verified Gen 5 ability #${meta.abilityId}.\n")
+                append(pseGen3AbilityReviewLine(source,meta.abilityId,5))
                 append("Required format changes: this route blocks nonzero held items, and empty move slots carrying PP or PP Ups are blocked instead of cleared. Gen 3 met location $oldMet, original met/egg details, contest data, ribbons and event marker are not represented by this bounded PK5 conversion. The PK5 uses unspecified met location 0, derived level ${plan.level}, and conversion date 20${plan.metYear.toString().padStart(2,'0')}-${plan.metMonth.toString().padStart(2,'0')}-${plan.metDay.toString().padStart(2,'0')}.\n\n")
                 append("This is a PSE conversion, not an in-game trade or a claim of official transfer provenance. The source save stays unchanged. The exact Gen 3 Bank record remains until the reviewed PK5, Pokédex update, checksums and reopened destination verify; failures restore both sides from the verified recovery path.")
             }
