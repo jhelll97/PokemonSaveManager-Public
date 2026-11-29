@@ -3650,7 +3650,15 @@ The Legends: Arceus native Bank batch selector now shows each candidate's full c
 
 This display-only identity disclosure does not alter source bytes, candidate discovery, Bank record hashes, selection limits, selected records, pasture or Party destinations, occupied-slot protection, staged plans, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, provenance, or exact Bank/source identity.
 
-This feature is pending its own automatic Android compile before the Legends: Arceus Bank selection identity disclosure is called validated.
+The Legends: Arceus Bank selection identity disclosure was compile-validated on commit `dd59c5687eeb79469d6e5d92a3a658564e45e5e9` by exact PSE_BUILD_SUCCESS at Slack TS `1795914879.701939`: repository `jhelll97/PokemonSaveManager-Public`, branch `pse-phone-auto-v2-test`, run `46209161982`, attempt 1, event `push`, workflow `Android build`, conclusion `success`. The compile job succeeded, the signed APK job was skipped, the reporter job succeeded, and the event SHA was current HEAD.
+
+## Scarlet/Violet Bank selection identity disclosure
+
+The Scarlet/Violet native Bank batch selector now shows each candidate's full content-addressed SHA-256 beneath its Bank entry name before any entry is selected. This lets otherwise identical species, level, nickname and shiny labels be distinguished at the first selection step, while the same full hash remains repeated in the final destination review.
+
+This display-only identity disclosure does not alter source bytes, candidate discovery, Bank record hashes, selection limits, selected records, PC or Party destinations, occupied-slot protection, staged plans, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, provenance, or exact Bank/source identity.
+
+This feature is pending its own automatic Android compile before the Scarlet/Violet Bank selection identity disclosure is called validated.
 
 ## Generation 1 -> Legends: Z-A reviewed-source identity repair
 
