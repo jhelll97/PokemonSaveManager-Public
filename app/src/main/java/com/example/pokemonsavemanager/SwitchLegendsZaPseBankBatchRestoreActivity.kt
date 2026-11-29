@@ -116,7 +116,8 @@ class SwitchLegendsZaPseBankBatchRestoreActivity : Activity() {
             val name = candidate.pokemon.nickname.takeIf { it.isNotBlank() && it != species }
                 ?.let { "$it ($species)" } ?: species
             "$name • Lv ${candidate.pokemon.cachedLevel}" +
-                (if (candidate.pokemon.shiny) " • Shiny" else "") + "\n${candidate.name}"
+                (if (candidate.pokemon.shiny) " • Shiny" else "") +
+                "\n${candidate.name}\nSHA-256: ${candidate.sha256}"
         }.toTypedArray()
         val selectionLimit = minOf(selected.size, emptyDestinations.size)
         var bulkButton: Button? = null
