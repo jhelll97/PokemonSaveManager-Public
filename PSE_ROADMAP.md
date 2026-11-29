@@ -3610,7 +3610,15 @@ After a new Scarlet/Violet save copy is written, reopened and verified, the visi
 
 This display-only action count does not alter source bytes, selected Bank records, PC or Party destinations, slot strides, occupied-slot protection, the staged plan, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, provenance, or exact Bank/source identity.
 
-This feature is pending its own automatic Android compile before the Scarlet/Violet Bank verified-copy inspect action count is called validated.
+The Scarlet/Violet Bank verified-copy inspect action count was compile-validated on commit `97df19015449c3b9bdd62354475bc707750612f6` by exact PSE_BUILD_SUCCESS at Slack TS `1795910699.291089`: repository `jhelll97/PokemonSaveManager-Public`, branch `pse-phone-auto-v2-test`, run `46203769775`, attempt 1, event `push`, workflow `Android build`, conclusion `success`. The compile job succeeded, the signed APK job was skipped, the reporter job succeeded, and the event SHA was current HEAD.
+
+## Legends: Z-A Bank verified-copy inspect action count
+
+After a new Legends: Z-A save copy is written, reopened and verified, the visible post-save action now reports the exact restored count, for example `Inspect verified copy (4)`. The count comes from `plan.items.size`, the same verified staged plan used for the destination list and successful completion summary.
+
+This display-only action count does not alter source bytes, selected Bank records, PC-box destinations, 344-byte PA9 bodies, 64-byte slot footers, occupied-slot protection, Party or Pokédex data, the staged plan, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, provenance, or exact Bank/source identity.
+
+This feature is pending its own automatic Android compile before the Legends: Z-A Bank verified-copy inspect action count is called validated.
 
 ## Generation 1 -> Legends: Z-A reviewed-source identity repair
 
