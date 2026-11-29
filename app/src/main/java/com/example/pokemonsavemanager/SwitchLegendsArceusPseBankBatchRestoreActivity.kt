@@ -232,7 +232,8 @@ class SwitchLegendsArceusPseBankBatchRestoreActivity : Activity() {
                 if (item.partyTailBytes > 0) append(" • ${item.partyTailBytes}-byte Party cache retained in Bank only")
                 append("\n")
             }
-            append("\nOnly these previously empty 360-byte stored-PA8 destinations and the native SHA-256 footer may change. A selected 376-byte Party PA8 keeps its 16-byte Party cache byte-exact in Bank while only its exact 360-byte stored core enters the pasture. Every occupied pasture slot, Party data, source byte, title identity and selected Bank entry remains exact. PSE retains a verified recovery backup, reopens the persisted copy, and removes a failed copy when possible. Choose a NEW empty document.")
+            append("\nSource save SHA-256: $expectedHash\n")
+            append("Only these previously empty 360-byte stored-PA8 destinations and the native SHA-256 footer may change. A selected 376-byte Party PA8 keeps its 16-byte Party cache byte-exact in Bank while only its exact 360-byte stored core enters the pasture. Every occupied pasture slot, Party data, source byte, title identity and selected Bank entry remains exact. PSE retains a verified recovery backup, reopens the persisted copy, and removes a failed copy when possible. Choose a NEW empty document.")
         }
         AlertDialog.Builder(this).setTitle("Review native Bank batch restore")
             .setMessage(message)

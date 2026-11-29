@@ -3690,7 +3690,15 @@ The Let's Go Pikachu/Eevee native Bank batch destination review now repeats the 
 
 This display-only review disclosure does not alter source bytes, expected hashes, candidate discovery, selection limits, selected records, storage or Party destinations, occupied-slot protection, staged plans, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, provenance, or exact Bank/source identity.
 
-This feature is pending its own automatic Android compile before the Let's Go Bank final-review source identity disclosure is called validated.
+The Let's Go Bank final-review source identity disclosure was compile-validated on commit `adb145ce703ef79855af871a0d767a9f0a4c124b` by exact PSE_BUILD_SUCCESS at Slack TS `1795918845.365829`: repository `jhelll97/PokemonSaveManager-Public`, branch `pse-phone-auto-v2-test`, run `46214522563`, attempt 1, event `push`, workflow `Android build`, conclusion `success`. The compile job succeeded, the signed APK job was skipped, the reporter job succeeded, and the event SHA was current HEAD.
+
+## Legends: Arceus Bank final-review source identity disclosure
+
+The Legends: Arceus native Bank batch destination review now repeats the exact source-save SHA-256 immediately below every selected Bank entry and pasture mapping. The user can therefore verify both the content-addressed Bank records and the source save identity at the final cancellable decision before choosing a new copy.
+
+This display-only review disclosure does not alter source bytes, expected hashes, candidate discovery, selection limits, selected records, pasture or Party destinations, Party cache retention, occupied-slot protection, staged plans, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, provenance, or exact Bank/source identity.
+
+This feature is pending its own automatic Android compile before the Legends: Arceus Bank final-review source identity disclosure is called validated.
 
 ## Generation 1 -> Legends: Z-A reviewed-source identity repair
 
