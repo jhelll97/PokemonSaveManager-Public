@@ -3698,7 +3698,15 @@ The Legends: Arceus native Bank batch destination review now repeats the exact s
 
 This display-only review disclosure does not alter source bytes, expected hashes, candidate discovery, selection limits, selected records, pasture or Party destinations, Party cache retention, occupied-slot protection, staged plans, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, provenance, or exact Bank/source identity.
 
-This feature is pending its own automatic Android compile before the Legends: Arceus Bank final-review source identity disclosure is called validated.
+The Legends: Arceus Bank final-review source identity disclosure was compile-validated on commit `e708458c19ac29b82ed8181661d61d10bb27ea96` by exact PSE_BUILD_SUCCESS at Slack TS `1795919789.499649`: repository `jhelll97/PokemonSaveManager-Public`, branch `pse-phone-auto-v2-test`, run `46215474903`, attempt 1, event `push`, workflow `Android build`, conclusion `success`. The compile job succeeded, the signed APK job was skipped, the reporter job succeeded, and the event SHA was current HEAD.
+
+## Scarlet/Violet Bank final-review source identity disclosure
+
+The Scarlet/Violet native Bank batch destination review now repeats the exact source-save SHA-256 immediately below every selected Bank entry and destination mapping. The user can therefore verify both the content-addressed Bank records and the source save identity at the final cancellable decision before choosing a new copy.
+
+This display-only review disclosure does not alter source bytes, expected hashes, candidate discovery, selection limits, selected records, PC or Party destinations, ride Pokémon, Pokédex data, occupied-slot protection, staged plans, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, provenance, or exact Bank/source identity.
+
+This feature is pending its own automatic Android compile before the Scarlet/Violet Bank final-review source identity disclosure is called validated.
 
 ## Generation 1 -> Legends: Z-A reviewed-source identity repair
 
