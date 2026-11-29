@@ -13533,52 +13533,10 @@ class MainActivity : Activity() {
         writeU16LE(out,0xD8,0);writeU16LE(out,0xDA,30001);out[0xDC]=p.ball.toByte()
         out[0xDD]=((p.metLevel and 0x7F) or ((p.otGender and 1) shl 7)).toByte();out[0xDF]=p.originGame.toByte();out[0xE3]=p.language.toByte()
         updatePk6Checksum(out);val encrypted=encryptPk6(out);val q=parsePk6(encrypted,0,PK6_STORED_SIZE,false,721)?:error("The converted PK6 could not be parsed.")
-        val mismatch=when {
-            !q.checksumValid->"checksum"
-            q.isEgg->"Egg flag"
-            q.species!=p.species->"species"
-            q.pid!=pid->"PID"
-            q.tid!=p.tid->"Trainer ID"
-            q.sid!=p.sid->"Secret ID"
-            q.nickname!=p.nickname->"nickname"
-            q.isNicknamed!=p.isNicknamed->"nickname flag"
-            q.otName!=p.otName->"Original Trainer name"
-            q.experience!=p.experience->"experience"
-            q.ability!=p.ability->"ability"
-            q.abilityNumber!=p.abilityNumber->"ability slot"
-            q.nature!=p.nature->"nature"
-            q.gender!=p.gender->"gender"
-            q.form!=p.form->"form"
-            q.shiny!=p.shiny->"shiny state"
-            q.fatefulEncounter!=p.fatefulEncounter->"fateful encounter flag"
-            q.heldItem!=0->"held item"
-            q.friendship!=p.friendship->"friendship"
-            q.currentHandler!=1->"current handler"
-            gen6Pk6HandlerName(encrypted)!=trainer.trainerName->"current handler name"
-            q.markingValue!=gen5ToGen6Markings(p.markingValue)->"markings"
-            !q.moves.contentEquals(p.moves)->"moves"
-            !q.movePP.contentEquals(p.movePP)->"move PP"
-            !gen6Pk6PpUps(encrypted).contentEquals(ups)->"PP-Up data"
-            !q.evs.contentEquals(p.evs)->"EVs"
-            !q.ivs.contentEquals(p.ivs)->"IVs"
-            q.pokerusDays!=p.pokerusDays->"Pokérus days"
-            q.pokerusStrain!=p.pokerusStrain->"Pokérus strain"
-            !q.relearnMoves.all{it==0}->"relearn moves"
-            q.eggLocation!=0->"Egg location"
-            q.metLocation!=30001->"met location"
-            q.ball!=p.ball->"Ball"
-            q.metLevel!=p.metLevel->"met level"
-            q.otGender!=p.otGender->"Original Trainer gender"
-            q.originGame!=p.originGame->"origin game"
-            q.language!=p.language->"language"
-            q.eggYear!=p.eggYear->"Egg year"
-            q.eggMonth!=p.eggMonth->"Egg month"
-            q.eggDay!=p.eggDay->"Egg day"
-            q.metYear!=p.metYear->"met year"
-            q.metMonth!=p.metMonth->"met month"
-            q.metDay!=p.metDay->"met day"
-            else->null
-        }
+        val mismatch=gen5ToGen6Pk6Mismatch(
+            q,p,pid,gen6Pk6HandlerName(encrypted),trainer.trainerName,
+            gen5ToGen6Markings(p.markingValue),gen6Pk6PpUps(encrypted),ups
+        )
         require(mismatch==null){"The converted PK6 differs in $mismatch."}
         return encrypted
     }
