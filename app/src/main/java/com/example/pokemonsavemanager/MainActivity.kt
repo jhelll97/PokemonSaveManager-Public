@@ -48826,7 +48826,7 @@ class MainActivity : Activity() {
                 append("Origin preserved: $originTitle (ID ${conversionSource.originGame}).\n")
                 if(plan.pidLegalised)append("PID: ${"%08X".format(conversionSource.pid)} → ${"%08X".format(plan.pid)}. The saved ability slot, nature, gender and shiny state are preserved.\n")
                 append("\n")
-                append("Ability: source slot ${conversionSource.abilityNumber} → verified Gen 4 ability #${plan.meta.abilityId}.\n")
+                append(pseGen3AbilityReviewLine(source,plan.meta.abilityId,4))
                 append("Level: ${plan.level}, derived from the preserved EXP.\n")
                 append("Required migration difference: Gen 3 met location $oldMet becomes Gen 4 Pal Park location #55 with migration date 20${plan.metYear.toString().padStart(2,'0')}-${plan.metMonth.toString().padStart(2,'0')}-${plan.metDay.toString().padStart(2,'0')}.\n\n")
                 append("This is a PSE Bank conversion using Gen 4-compatible migration semantics. It is not an in-game trade and does not claim official transfer provenance. The source save stays unchanged. Exact retained destination and Bank recovery snapshots are required before writing and remain byte-bound through final Bank cleanup; failure restores both sides independently.")
