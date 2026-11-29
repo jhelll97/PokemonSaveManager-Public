@@ -222,6 +222,8 @@ class SwitchSwordShieldPseBankBatchRestoreActivity : Activity() {
         var dispatched = false
         val message = buildString {
             append("Restore ${selection.size} exact native PK8 Bank entries into one new Sword/Shield save copy?\n\n")
+            append("Source Bank format: Sword/Shield PK8 (${selection.size} exact native records)\n")
+            append("Destination native format: Sword/Shield PK8\n\n")
             plan.items.forEachIndexed { index, item ->
                 val candidate = selection[index]
                 val species = SwordShieldSpeciesNames.name(candidate.pokemon.species)
