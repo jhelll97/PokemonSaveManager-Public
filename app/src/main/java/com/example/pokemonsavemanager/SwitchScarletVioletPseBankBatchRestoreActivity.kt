@@ -222,6 +222,8 @@ class SwitchScarletVioletPseBankBatchRestoreActivity : Activity() {
         var dispatched = false
         val message = buildString {
             append("Restore ${selection.size} exact native PK9 Bank entries into one new Scarlet/Violet save copy?\n\n")
+            append("Source Bank format: Scarlet/Violet PK9 (${selection.size} exact native records)\n")
+            append("Destination native format: Scarlet/Violet PK9\n\n")
             plan.items.forEachIndexed { index, item ->
                 val candidate = selection[index]
                 val species = ScarletVioletSpeciesNames.name(candidate.pokemon.species)
