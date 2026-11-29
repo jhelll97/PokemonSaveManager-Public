@@ -547,6 +547,21 @@ class SwitchScarletVioletPseBankRestoreActivity : Activity() {
         setBusy(true)
         var dispatched = false
         val p = plan.pokemon
+        val sourceFormat = when (plan.recordExtension.lowercase()) {
+            ".pse1" -> "Generation 1 PSE1"
+            ".pse2" -> "Generation 2 PSE2"
+            ".pk3" -> "Generation 3 PK3"
+            ".pk4" -> "Generation 4 PK4"
+            ".pk5" -> "Generation 5 PK5"
+            ".pk6" -> "Generation 6 PK6"
+            ".pk7" -> "Generation 7 PK7"
+            ".pb7" -> "Let's Go PB7"
+            ".pk8" -> "Sword/Shield PK8"
+            ".pb8" -> "BDSP PB8"
+            ".pa8" -> "Legends: Arceus PA8"
+            ".pa9" -> "Legends: Z-A PA9"
+            else -> "Scarlet/Violet PK9"
+        }
         val destinationZeroBased = plan.position - 1
         val destinationGrid = "row ${destinationZeroBased / 6 + 1}, column ${destinationZeroBased % 6 + 1}"
         val moves = p.moves.filter { it.id != 0 }.joinToString { "#${it.id} (PP ${it.pp})" }.ifBlank { "None" }
@@ -575,6 +590,7 @@ class SwitchScarletVioletPseBankRestoreActivity : Activity() {
                 "${ScarletVioletSpeciesNames.name(p.species)} (#${p.species}) • Form ${p.form} • Level ${p.cachedLevel}\n" +
                     "Nickname: ${p.nickname.ifBlank { "None" }} • Shiny: ${if (p.shiny) "Yes" else "No"}\n" +
                     "OT ${p.originalTrainer} • TID ${p.tid} / SID ${p.sid}\nMoves: $moves\n\n" +
+                    "Source Bank format: $sourceFormat\nDestination native format: Scarlet/Violet PK9\n" +
                     "Destination: native Box ${plan.box} of ${ScarletVioletPseBankRestoreEditing.BOX_COUNT}, slot ${plan.position} of ${ScarletVioletPseBankRestoreEditing.SLOTS_PER_BOX} • $destinationGrid\n" +
                     "Allowed native byte scope: one previously empty 344-byte PK9 PC-box slot at 0x${plan.absoluteOffset.toString(16).uppercase()}, " +
                     "the reviewed native Pokédex fields when required, and the native SHA-256 footer. Every existing PC-box slot, all party data, ride Pokémon data, and all unrelated bytes remain exact." +
