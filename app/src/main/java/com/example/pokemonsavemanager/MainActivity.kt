@@ -48538,8 +48538,8 @@ class MainActivity : Activity() {
                 val sourceAbility=if(sourceGeneration==3){
                     val ability=canonicalGen3AbilityId(p.species,wanted)
                         ?:error("Canonical Generation 3 ability-slot data is unavailable for species #${p.species} in source slot $wanted.")
-                    require(ability==p.ability){
-                        "The PK3 has ability #${p.ability} in slot $wanted, but canonical Generation 3 data assigns ability #$ability to that slot."
+                    require(p.ability==0||ability==p.ability){
+                        "The PK3 has nonzero ability #${p.ability} in slot $wanted, but canonical Generation 3 data assigns ability #$ability to that slot."
                     }
                     ability
                 }else p.ability
