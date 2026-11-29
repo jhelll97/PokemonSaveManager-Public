@@ -222,6 +222,8 @@ class SwitchBdspPseBankBatchRestoreActivity : Activity() {
         var dispatched = false
         val message = buildString {
             append("Restore ${selection.size} exact native PB8 Bank entries into one new BDSP save copy?\n\n")
+            append("Source Bank format: BDSP PB8 (${selection.size} exact native records)\n")
+            append("Destination native format: BDSP PB8\n\n")
             plan.items.forEachIndexed { index, item ->
                 val candidate = selection[index]
                 val species = SwordShieldSpeciesNames.name(candidate.pokemon.species)
