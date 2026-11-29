@@ -3618,7 +3618,15 @@ After a new Legends: Z-A save copy is written, reopened and verified, the visibl
 
 This display-only action count does not alter source bytes, selected Bank records, PC-box destinations, 344-byte PA9 bodies, 64-byte slot footers, occupied-slot protection, Party or Pokédex data, the staged plan, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, provenance, or exact Bank/source identity.
 
-This feature is pending its own automatic Android compile before the Legends: Z-A Bank verified-copy inspect action count is called validated.
+The Legends: Z-A Bank verified-copy inspect action count was compile-validated on commit `754504ead6de0a76f4b32feb1afc2ddb344e20b1` by exact PSE_BUILD_SUCCESS at Slack TS `1795911414.454099`: repository `jhelll97/PokemonSaveManager-Public`, branch `pse-phone-auto-v2-test`, run `46204773452`, attempt 1, event `push`, workflow `Android build`, conclusion `success`. The compile job succeeded, the signed APK job was skipped, the reporter job succeeded, and the event SHA was current HEAD.
+
+## Sword/Shield Bank selection identity disclosure
+
+The Sword/Shield native Bank batch selector now shows each candidate's full content-addressed SHA-256 beneath its Bank entry name before any entry is selected. This lets otherwise identical species, level, nickname and shiny labels be distinguished at the first selection step, while the same full hash remains repeated in the final destination review.
+
+This display-only identity disclosure does not alter source bytes, candidate discovery, Bank record hashes, selection limits, selected records, PC or Party destinations, occupied-slot protection, staged plans, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, provenance, or exact Bank/source identity.
+
+This feature is pending its own automatic Android compile before the Sword/Shield Bank selection identity disclosure is called validated.
 
 ## Generation 1 -> Legends: Z-A reviewed-source identity repair
 
