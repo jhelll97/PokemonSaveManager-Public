@@ -229,7 +229,8 @@ class SwitchLetsGoPseBankBatchRestoreActivity : Activity() {
                 append("• ${candidate.name}\n  $species (#${candidate.pokemon.species}) • Lv ${candidate.pokemon.cachedLevel}\n")
                 append("  SHA-256: ${candidate.sha256}\n  → Storage slot ${item.storageIndex + 1} (0x${item.recordOffset.toString(16).uppercase()})\n")
             }
-            append("\nOnly the reviewed unused 260-byte PB7 records, the two-byte storage count, and native block 8 and block 9 CRCs may change. Existing Pokémon, Party and partner pointers, Pokédex data, source bytes, title identity and selected Bank entries remain exact. PSE retains a verified recovery backup, reopens the persisted copy, and removes a failed copy when possible. Choose a NEW empty document.")
+            append("\nSource save SHA-256: $expectedHash\n")
+            append("Only the reviewed unused 260-byte PB7 records, the two-byte storage count, and native block 8 and block 9 CRCs may change. Existing Pokémon, Party and partner pointers, Pokédex data, source bytes, title identity and selected Bank entries remain exact. PSE retains a verified recovery backup, reopens the persisted copy, and removes a failed copy when possible. Choose a NEW empty document.")
         }
         AlertDialog.Builder(this).setTitle("Review native Bank batch restore")
             .setMessage(message)

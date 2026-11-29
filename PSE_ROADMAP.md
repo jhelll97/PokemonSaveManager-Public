@@ -3682,7 +3682,15 @@ The Brilliant Diamond/Shining Pearl native Bank batch destination review now rep
 
 This display-only review disclosure does not alter source bytes, expected hashes, candidate discovery, selection limits, selected records, PC or Party destinations, occupied-slot protection, staged plans, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, provenance, or exact Bank/source identity.
 
-This feature is pending its own automatic Android compile before the BDSP Bank final-review source identity disclosure is called validated.
+The BDSP Bank final-review source identity disclosure was compile-validated on commit `c328abd86bcc6d9150a63b3bc79ded3722579a64` by exact PSE_BUILD_SUCCESS at Slack TS `1795918114.769359`: repository `jhelll97/PokemonSaveManager-Public`, branch `pse-phone-auto-v2-test`, run `46213306720`, attempt 1, event `push`, workflow `Android build`, conclusion `success`. The compile job succeeded, the signed APK job was skipped, the reporter job succeeded, and the event SHA was current HEAD.
+
+## Let's Go Bank final-review source identity disclosure
+
+The Let's Go Pikachu/Eevee native Bank batch destination review now repeats the exact source-save SHA-256 immediately below every selected Bank entry and destination mapping. The user can therefore verify both the content-addressed Bank records and the source save identity at the final cancellable decision before choosing a new copy.
+
+This display-only review disclosure does not alter source bytes, expected hashes, candidate discovery, selection limits, selected records, storage or Party destinations, occupied-slot protection, staged plans, reviewed mappings, copy creation, checksums, backup retention, reopen verification, rollback, provenance, or exact Bank/source identity.
+
+This feature is pending its own automatic Android compile before the Let's Go Bank final-review source identity disclosure is called validated.
 
 ## Generation 1 -> Legends: Z-A reviewed-source identity repair
 
