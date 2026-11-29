@@ -146,11 +146,13 @@ class SwitchBdspPseBankPartyBatchDepositActivity : Activity() {
     }
 
     private fun showFinalReview(chosen: List<BdspPartyBatchCandidate>) {
+        val sourceHash = requireNotNull(expectedHash)
         val uniqueCount = chosen.map { it.bankName }.distinct().size
         val message = buildString {
             append("Copy ${chosen.size} selected native Party PB8 record${if (chosen.size == 1) "" else "s"} to PSE Bank?\n\n")
             append("Source native format: BDSP Party PB8 (${chosen.size} exact records)\n")
             append("Destination Bank format: BDSP PB8\n\n")
+            append("Source save SHA-256: $sourceHash\n\n")
             chosen.forEach { append("• Party slot ${it.position}: ${it.label.substringAfter(": ")}\n  ${it.bankName}\n") }
             append("\n$uniqueCount content-addressed Bank entr${if (uniqueCount == 1) "y" else "ies"} will exist after verification. Identical PB8 bytes share one Bank entry. Party order and count, PC boxes, records, checksums and title identity remain unchanged.")
         }
