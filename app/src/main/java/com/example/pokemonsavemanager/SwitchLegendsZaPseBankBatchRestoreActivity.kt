@@ -222,6 +222,8 @@ class SwitchLegendsZaPseBankBatchRestoreActivity : Activity() {
         var dispatched = false
         val message = buildString {
             append("Restore ${selection.size} exact native PA9 Bank entries into one new Legends: Z-A save copy?\n\n")
+            append("Source Bank format: Legends: Z-A PA9 (${selection.size} exact native records)\n")
+            append("Destination native format: Legends: Z-A PA9\n\n")
             plan.items.forEachIndexed { index, item ->
                 val candidate = selection[index]
                 val species = ScarletVioletSpeciesNames.name(candidate.pokemon.species)
