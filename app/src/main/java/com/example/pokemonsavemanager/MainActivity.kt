@@ -48591,7 +48591,7 @@ class MainActivity : Activity() {
                 require(ability in 1..maxAbility){
                     "No exact non-hidden Generation $targetGeneration ability mapping exists for source ability slot $wanted."
                 }
-                require(ability==sourceAbility&&ability==p.ability){
+                require(ability==sourceAbility&&(p.ability==ability||(sourceGeneration==3&&p.ability==0))){
                     "The Pokémon has ability #${p.ability} in slot $wanted, but Generation $targetGeneration resolves to ability #$ability. PSE will not change its ability or PID silently."
                 }
                 Gen3ToGen4Meta(
