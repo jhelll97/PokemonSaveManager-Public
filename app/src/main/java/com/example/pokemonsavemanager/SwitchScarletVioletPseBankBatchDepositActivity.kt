@@ -158,6 +158,8 @@ class SwitchScarletVioletPseBankBatchDepositActivity : Activity() {
         val uniqueCount = chosen.map { it.bankName }.distinct().size
         val message = buildString {
             append("Copy ${chosen.size} selected native PK9 record${if (chosen.size == 1) "" else "s"} from Box $box to PSE Bank?\n\n")
+            append("Source native format: Scarlet/Violet PK9 (${chosen.size} exact records)\n")
+            append("Destination Bank format: Scarlet/Violet PK9\n\n")
             chosen.forEach { append("• Slot ${it.position}: ${it.label.substringAfter(": ")}\n  ${it.bankName}\n") }
             append("\n$uniqueCount content-addressed Bank entr${if (uniqueCount == 1) "y" else "ies"} will exist after verification. Identical PK9 bytes share one Bank entry. The source save, boxes, party data, ride Pokémon, records, checksums and title identity remain unchanged.")
         }
