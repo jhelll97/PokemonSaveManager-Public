@@ -158,6 +158,8 @@ class SwitchSwordShieldPseBankBatchDepositActivity : Activity() {
         val uniqueCount = chosen.map { it.bankName }.distinct().size
         val message = buildString {
             append("Copy ${chosen.size} selected native PK8 record${if (chosen.size == 1) "" else "s"} from Box $box to PSE Bank?\n\n")
+            append("Source native format: Sword/Shield PK8 (${chosen.size} exact records)\n")
+            append("Destination Bank format: Sword/Shield PK8\n\n")
             chosen.forEach { append("• Slot ${it.position}: ${it.label.substringAfter(": ")}\n  ${it.bankName}\n") }
             append("\n$uniqueCount content-addressed Bank entr${if (uniqueCount == 1) "y" else "ies"} will exist after verification. Identical PK8 bytes share one Bank entry. The source save, slots, records, checksums and title identity remain unchanged.")
         }
