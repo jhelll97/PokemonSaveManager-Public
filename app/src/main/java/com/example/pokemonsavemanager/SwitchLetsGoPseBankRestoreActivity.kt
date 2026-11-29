@@ -412,6 +412,22 @@ class SwitchLetsGoPseBankRestoreActivity : Activity() {
         setBusy(true)
         var dispatched = false
         val p = plan.pokemon
+        val sourceFormat = when (bankFile().extension.lowercase()) {
+            "pse1" -> "Generation 1 PSE1"
+            "pse2" -> "Generation 2 PSE2"
+            "pk3" -> "Generation 3 PK3"
+            "pk4" -> "Generation 4 PK4"
+            "pk5" -> "Generation 5 PK5"
+            "pk6" -> "Generation 6 PK6"
+            "pk7" -> "Generation 7 PK7"
+            "pb7" -> "Let's Go PB7"
+            "pk8" -> "Sword/Shield PK8"
+            "pb8" -> "BDSP PB8"
+            "pa8" -> "Legends: Arceus PA8"
+            "pk9" -> "Scarlet/Violet PK9"
+            "pa9" -> "Legends: Z-A PA9"
+            else -> "Let's Go PB7"
+        }
         val moves = p.moves.filter { it.id != 0 }.joinToString { "#${it.id} (PP ${it.pp})" }.ifBlank { "None" }
         val effects = if (conversionEffects.isEmpty()) "" else buildString {
             append("\n\nAccepted Legalise effects\n• ")
@@ -434,6 +450,7 @@ class SwitchLetsGoPseBankRestoreActivity : Activity() {
                 "${LetsGoSpeciesNames.name(p.species)} (#${p.species}) • Form ${p.form} • Level ${p.cachedLevel}\n" +
                     "Nickname: ${p.nickname.ifBlank { "None" }} • Shiny: ${if (p.shiny) "Yes" else "No"}\n" +
                     "OT ${p.originalTrainer} • TID ${p.tid} / SID ${p.sid}\nMoves: $moves\n\n" +
+                    "Source Bank format: $sourceFormat\nDestination native format: Let's Go PB7\n" +
                     "Destination: native storage slot ${plan.storageIndex + 1} of ${LetsGoPseBankRestoreEditing.STORAGE_CAPACITY}\n" +
                     "Allowed byte scope: one previously empty 260-byte PB7 record at 0x${plan.recordOffset.toString(16).uppercase()}, " +
                     "the two-byte storage count, block 8 and block 9 CRCs$dexScope. Existing Pokémon, party pointers, partner pointer, and every unrelated byte remain exact.$dexReview " +
