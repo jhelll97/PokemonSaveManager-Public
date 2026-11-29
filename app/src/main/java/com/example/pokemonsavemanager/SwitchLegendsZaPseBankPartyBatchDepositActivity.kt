@@ -146,11 +146,13 @@ class SwitchLegendsZaPseBankPartyBatchDepositActivity : Activity() {
     }
 
     private fun showFinalReview(chosen: List<LegendsZaPartyBatchCandidate>) {
+        val sourceHash = requireNotNull(expectedHash)
         val uniqueCount = chosen.map { it.bankName }.distinct().size
         val message = buildString {
             append("Copy ${chosen.size} selected native Party PA9 record${if (chosen.size == 1) "" else "s"} to PSE Bank?\n\n")
             append("Source native format: Legends: Z-A Party PA9 (${chosen.size} exact records)\n")
             append("Destination Bank format: Legends: Z-A PA9\n\n")
+            append("Source save SHA-256: $sourceHash\n\n")
             chosen.forEach { append("• Party slot ${it.position}: ${it.label.substringAfter(": ")}\n  ${it.bankName}\n") }
             append("\n$uniqueCount content-addressed Bank entr${if (uniqueCount == 1) "y" else "ies"} will exist after verification. Identical PA9 bytes share one Bank entry. Party order, native Party and PC strides, records, checksums, revision and title identity remain unchanged.")
         }
