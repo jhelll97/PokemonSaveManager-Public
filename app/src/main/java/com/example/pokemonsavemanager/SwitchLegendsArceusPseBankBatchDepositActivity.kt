@@ -158,6 +158,8 @@ class SwitchLegendsArceusPseBankBatchDepositActivity : Activity() {
         val uniqueCount = chosen.map { it.bankName }.distinct().size
         val message = buildString {
             append("Copy ${chosen.size} selected native PA8 record${if (chosen.size == 1) "" else "s"} from Pasture $pasture to PSE Bank?\n\n")
+            append("Source native format: Legends: Arceus PA8 (${chosen.size} exact records)\n")
+            append("Destination Bank format: Legends: Arceus PA8\n\n")
             chosen.forEach { append("• Slot ${it.position}: ${it.label.substringAfter(": ")}\n  ${it.bankName}\n") }
             append("\n$uniqueCount content-addressed Bank entr${if (uniqueCount == 1) "y" else "ies"} will exist after verification. Identical PA8 bytes share one Bank entry. The source save, pasture slots, party data, records, checksums and title identity remain unchanged.")
         }
