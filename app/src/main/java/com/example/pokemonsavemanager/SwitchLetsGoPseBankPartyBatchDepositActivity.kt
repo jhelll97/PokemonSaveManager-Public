@@ -152,6 +152,8 @@ class SwitchLetsGoPseBankPartyBatchDepositActivity : Activity() {
         val uniqueCount = chosen.map { it.bankName }.distinct().size
         val message = buildString {
             append("Copy ${chosen.size} selected native Party PB7 record${if (chosen.size == 1) "" else "s"} to PSE Bank?\n\n")
+            append("Source native format: Let\'s Go Party PB7 (${chosen.size} exact records)\n")
+            append("Destination Bank format: Let\'s Go PB7\n\n")
             chosen.forEach { append("• Party slot ${it.position} → stored record #${it.index + 1}: ${it.label.substringAfter(": ")}\n  ${it.bankName}\n") }
             append("\n$uniqueCount content-addressed Bank entr${if (uniqueCount == 1) "y" else "ies"} will exist after verification. Identical PB7 bytes share one Bank entry. The source save, native stored-list order, party pointers, partner pointer, records, checksums and title identity remain unchanged.")
         }
