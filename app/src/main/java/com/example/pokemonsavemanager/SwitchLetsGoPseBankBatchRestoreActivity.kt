@@ -223,6 +223,8 @@ class SwitchLetsGoPseBankBatchRestoreActivity : Activity() {
         var dispatched = false
         val message = buildString {
             append("Restore ${selection.size} exact native PB7 Bank entries into one new native Let's Go save copy?\n\n")
+            append("Source Bank format: Let's Go PB7 (${selection.size} exact native records)\n")
+            append("Destination native format: Let's Go PB7\n\n")
             plan.items.forEachIndexed { index, item ->
                 val candidate = selection[index]
                 val species = LetsGoSpeciesNames.name(candidate.pokemon.species)
