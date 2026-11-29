@@ -19,7 +19,7 @@ internal fun MainActivity.showPseGen3ToGen5DestinationReview(
         append(destinationLabel).append(" The slot is structurally empty; existing and nonzero destination records remain unchanged.\n\n")
         append("Ball: exact Generation 3 ball ID ${source.ball} is preserved in the native PK5.\n")
         append(pidLine).append('\n')
-        append("Ability: source slot ${source.abilityNumber}, ability #${source.ability} → verified Gen 5 ability #${converted.ability}.\n")
+        append(pseGen3AbilityReviewLine(source,converted.ability,5))
         append("The previously reviewed met-location conversion, conversion date, represented fields, Pokédex update and checksum scope are unchanged. Cancel leaves the exact Bank record and destination byte-for-byte unchanged.\n\n")
         append("This is a PSE conversion, not an in-game trade or a claim of official transfer provenance. The exact Gen 3 Bank record remains until the chosen PK5, retained recovery data, Pokédex state, checksums and reopened destination all verify.")
     }
