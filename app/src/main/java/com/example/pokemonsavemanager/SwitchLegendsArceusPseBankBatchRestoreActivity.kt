@@ -222,6 +222,8 @@ class SwitchLegendsArceusPseBankBatchRestoreActivity : Activity() {
         var dispatched = false
         val message = buildString {
             append("Restore ${selection.size} exact native PA8 Bank entries into one new Legends: Arceus save copy?\n\n")
+            append("Source Bank format: Legends: Arceus PA8 (${selection.size} exact native records)\n")
+            append("Destination native format: Legends: Arceus PA8\n\n")
             plan.items.forEachIndexed { index, item ->
                 val candidate = selection[index]
                 val species = LegendsArceusSpeciesNames.name(candidate.pokemon.species)
