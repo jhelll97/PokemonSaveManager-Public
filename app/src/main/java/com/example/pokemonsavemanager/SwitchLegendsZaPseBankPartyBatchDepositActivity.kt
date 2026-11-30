@@ -164,11 +164,17 @@ class SwitchLegendsZaPseBankPartyBatchDepositActivity : Activity() {
             }
             append("\n$uniqueCount content-addressed Bank entr${if (uniqueCount == 1) "y" else "ies"} will exist after verification. Identical PA9 bytes share one Bank entry. Party order, native Party and PC strides, records, checksums, revision and title identity remain unchanged.")
         }
-        AlertDialog.Builder(this).setTitle("Review native Party Bank batch")
+        val dialog = AlertDialog.Builder(this).setTitle("Review native Party Bank batch")
             .setMessage(message)
-            .setNegativeButton("Cancel", null)
-            .setPositiveButton("Copy to PSE Bank") { _, _ -> commit(chosen) }
-            .show()
+            .setNegativeButton("Cancel") { _, _ ->
+                status.text = "Cancelled copying ${chosen.size} reviewed Party Bank record${if (chosen.size == 1) "" else "s"}. Nothing was copied."
+            }
+            .setPositiveButton("Copy ${chosen.size} to PSE Bank") { _, _ -> commit(chosen) }
+            .create()
+        dialog.setOnCancelListener {
+            status.text = "Cancelled copying ${chosen.size} reviewed Party Bank record${if (chosen.size == 1) "" else "s"}. Nothing was copied."
+        }
+        dialog.show()
     }
 
     private fun commit(chosen: List<LegendsZaPartyBatchCandidate>) {
