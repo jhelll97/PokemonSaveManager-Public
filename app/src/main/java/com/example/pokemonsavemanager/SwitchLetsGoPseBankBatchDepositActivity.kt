@@ -157,6 +157,7 @@ class SwitchLetsGoPseBankBatchDepositActivity : Activity() {
     private fun showFinalReview(chosen: List<LetsGoBatchDepositCandidate>) {
         val sourceHash = requireNotNull(expectedHash)
         val uniqueCount = chosen.map { it.bankName }.distinct().size
+        val uniquePayloadBytes = chosen.distinctBy { it.bankName }.sumOf { it.record.size }
         val totalPayloadBytes = chosen.sumOf { it.record.size }
         val orderedPayloadHash = MessageDigest.getInstance("SHA-256").run {
             chosen.forEach { update(it.record) }
@@ -167,7 +168,8 @@ class SwitchLetsGoPseBankBatchDepositActivity : Activity() {
             append("Source native format: Let\'s Go PB7 (${chosen.size} exact records)\n")
             append("Destination Bank format: Let\'s Go PB7\n")
             append("Exact selected native payload: $totalPayloadBytes bytes\n")
-            append("Ordered selected payload SHA-256: $orderedPayloadHash\n\n")
+            append("Ordered selected payload SHA-256: $orderedPayloadHash\n")
+            append("Unique selected payload represented by Bank entries: $uniquePayloadBytes bytes\n\n")
             append("Source save SHA-256: $sourceHash\n\n")
             chosen.forEach {
                 val sourceOffset = 0x5C00 + it.index * LetsGoPokemonReadOnly.RECORD_SIZE
