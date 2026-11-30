@@ -162,7 +162,10 @@ class SwitchLetsGoPseBankBatchDepositActivity : Activity() {
             append("Source native format: Let\'s Go PB7 (${chosen.size} exact records)\n")
             append("Destination Bank format: Let\'s Go PB7\n\n")
             append("Source save SHA-256: $sourceHash\n\n")
-            chosen.forEach { append("• Stored record #${it.index + 1}: ${it.label.substringAfter(": ")}\n  ${it.bankName}\n") }
+            chosen.forEach {
+                append("• Stored record #${it.index + 1}: ${it.label.substringAfter(": ")}\n  ${it.bankName}\n")
+                append("  Record SHA-256: ${sha256(it.record)}\n")
+            }
             append("\n$uniqueCount content-addressed Bank entr${if (uniqueCount == 1) "y" else "ies"} will exist after verification. Identical PB7 bytes share one Bank entry. The source save, native stored-list order, party pointers, partner pointer, records, checksums and title identity remain unchanged.")
         }
         val dialog = AlertDialog.Builder(this).setTitle("Review storage page ${page + 1} Bank batch")
