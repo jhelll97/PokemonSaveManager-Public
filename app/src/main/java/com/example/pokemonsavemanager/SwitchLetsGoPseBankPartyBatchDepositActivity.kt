@@ -158,10 +158,12 @@ class SwitchLetsGoPseBankPartyBatchDepositActivity : Activity() {
     private fun showFinalReview(chosen: List<LetsGoPartyBatchDepositCandidate>) {
         val sourceHash = requireNotNull(expectedHash)
         val uniqueCount = chosen.map { it.bankName }.distinct().size
+        val totalPayloadBytes = chosen.sumOf { it.record.size }
         val message = buildString {
             append("Copy ${chosen.size} selected native Party PB7 record${if (chosen.size == 1) "" else "s"} to PSE Bank?\n\n")
             append("Source native format: Let\'s Go Party PB7 (${chosen.size} exact records)\n")
-            append("Destination Bank format: Let\'s Go PB7\n\n")
+            append("Destination Bank format: Let\'s Go PB7\n")
+            append("Exact selected native payload: $totalPayloadBytes bytes\n\n")
             append("Source save SHA-256: $sourceHash\n\n")
             chosen.forEach {
                 val sourceOffset = 0x5C00 + it.index * LetsGoPokemonReadOnly.RECORD_SIZE
