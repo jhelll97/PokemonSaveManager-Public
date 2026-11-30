@@ -157,10 +157,12 @@ class SwitchLegendsZaPseBankBatchDepositActivity : Activity() {
     private fun showFinalReview(chosen: List<LegendsZaBatchDepositCandidate>) {
         val sourceHash = requireNotNull(expectedHash)
         val uniqueCount = chosen.map { it.bankName }.distinct().size
+        val totalPayloadBytes = chosen.sumOf { it.record.size }
         val message = buildString {
             append("Copy ${chosen.size} selected native PA9 record${if (chosen.size == 1) "" else "s"} from Box $box to PSE Bank?\n\n")
             append("Source native format: Legends: Z-A PA9 (${chosen.size} exact records)\n")
-            append("Destination Bank format: Legends: Z-A PA9\n\n")
+            append("Destination Bank format: Legends: Z-A PA9\n")
+            append("Exact selected native payload: $totalPayloadBytes bytes\n\n")
             append("Source save SHA-256: $sourceHash\n\n")
             chosen.forEach {
                 val strideOffset = ((box - 1) * 30 + it.position - 1) * LegendsZaStorageReadOnly.BOX_STRIDE
