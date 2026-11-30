@@ -163,8 +163,11 @@ class SwitchBdspPseBankBatchDepositActivity : Activity() {
             append("Destination Bank format: BDSP PB8\n\n")
             append("Source save SHA-256: $sourceHash\n\n")
             chosen.forEach {
+                val sourceOffset = 0x14EF4 + ((box - 1) * 30 + it.position - 1) * BdspPokemonReadOnly.RECORD_SIZE
+                val sourceEnd = sourceOffset + it.record.size - 1
                 append("• Slot ${it.position}: ${it.label.substringAfter(": ")}\n  ${it.bankName}\n")
                 append("  Record SHA-256: ${sha256(it.record)}\n")
+                append("  Source save byte range: 0x${sourceOffset.toString(16).uppercase()}-0x${sourceEnd.toString(16).uppercase()}\n")
             }
             append("\n$uniqueCount content-addressed Bank entr${if (uniqueCount == 1) "y" else "ies"} will exist after verification. Identical PB8 bytes share one Bank entry. The source save, slots, records, checksums and title identity remain unchanged.")
         }
