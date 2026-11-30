@@ -155,6 +155,7 @@ class SwitchLegendsArceusPseBankPartyBatchDepositActivity : Activity() {
     private fun showFinalReview(chosen: List<LegendsArceusPartyBatchCandidate>) {
         val sourceHash = requireNotNull(expectedHash)
         val uniqueCount = chosen.map { it.bankName }.distinct().size
+        val duplicatePayloadCount = chosen.size - uniqueCount
         val totalPayloadBytes = chosen.sumOf { it.record.size }
         val orderedPayloadHash = MessageDigest.getInstance("SHA-256").run {
             chosen.forEach { update(it.record) }
@@ -165,7 +166,8 @@ class SwitchLegendsArceusPseBankPartyBatchDepositActivity : Activity() {
             append("Source native format: Legends: Arceus Party PA8 (${chosen.size} exact records)\n")
             append("Destination Bank format: Legends: Arceus PA8\n")
             append("Exact selected native payload: $totalPayloadBytes bytes\n")
-            append("Ordered selected payload SHA-256: $orderedPayloadHash\n\n")
+            append("Ordered selected payload SHA-256: $orderedPayloadHash\n")
+            append("Duplicate selected payloads sharing Bank entries: $duplicatePayloadCount\n\n")
             append("Source save SHA-256: $sourceHash\n\n")
             chosen.forEach {
                 val payloadOffset = (it.position - 1) * LegendsArceusPokemonReadOnly.PARTY_SIZE
