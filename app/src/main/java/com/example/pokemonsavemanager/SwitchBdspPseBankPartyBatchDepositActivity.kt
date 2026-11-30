@@ -155,6 +155,7 @@ class SwitchBdspPseBankPartyBatchDepositActivity : Activity() {
     private fun showFinalReview(chosen: List<BdspPartyBatchCandidate>) {
         val sourceHash = requireNotNull(expectedHash)
         val uniqueCount = chosen.map { it.bankName }.distinct().size
+        val duplicatePayloadCount = chosen.size - uniqueCount
         val totalPayloadBytes = chosen.sumOf { it.record.size }
         val orderedPayloadHash = MessageDigest.getInstance("SHA-256").run {
             chosen.forEach { update(it.record) }
@@ -165,7 +166,8 @@ class SwitchBdspPseBankPartyBatchDepositActivity : Activity() {
             append("Source native format: BDSP Party PB8 (${chosen.size} exact records)\n")
             append("Destination Bank format: BDSP PB8\n")
             append("Exact selected native payload: $totalPayloadBytes bytes\n")
-            append("Ordered selected payload SHA-256: $orderedPayloadHash\n\n")
+            append("Ordered selected payload SHA-256: $orderedPayloadHash\n")
+            append("Duplicate selected payloads sharing Bank entries: $duplicatePayloadCount\n\n")
             append("Source save SHA-256: $sourceHash\n\n")
             chosen.forEach {
                 val sourceOffset = 0x14098 + (it.position - 1) * BdspPokemonReadOnly.RECORD_SIZE
