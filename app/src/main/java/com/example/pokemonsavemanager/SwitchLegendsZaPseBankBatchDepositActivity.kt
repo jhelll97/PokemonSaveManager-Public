@@ -163,8 +163,13 @@ class SwitchLegendsZaPseBankBatchDepositActivity : Activity() {
             append("Destination Bank format: Legends: Z-A PA9\n\n")
             append("Source save SHA-256: $sourceHash\n\n")
             chosen.forEach {
+                val strideOffset = ((box - 1) * 30 + it.position - 1) * LegendsZaStorageReadOnly.BOX_STRIDE
+                val recordEnd = strideOffset + it.record.size - 1
+                val strideEnd = strideOffset + LegendsZaStorageReadOnly.BOX_STRIDE - 1
                 append("• Slot ${it.position}: ${it.label.substringAfter(": ")}\n  ${it.bankName}\n")
                 append("  Record SHA-256: ${sha256(it.record)}\n")
+                append("  Native PA9 record range: 0x${strideOffset.toString(16).uppercase()}-0x${recordEnd.toString(16).uppercase()}\n")
+                append("  Native box stride range: 0x${strideOffset.toString(16).uppercase()}-0x${strideEnd.toString(16).uppercase()}\n")
             }
             append("\n$uniqueCount content-addressed Bank entr${if (uniqueCount == 1) "y" else "ies"} will exist after verification. Identical PA9 bytes share one Bank entry. The source save, native box strides, party data, records, checksums, revision and title identity remain unchanged.")
         }
