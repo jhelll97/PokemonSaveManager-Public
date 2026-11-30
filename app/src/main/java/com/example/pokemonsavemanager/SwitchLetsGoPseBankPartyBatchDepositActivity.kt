@@ -157,8 +157,11 @@ class SwitchLetsGoPseBankPartyBatchDepositActivity : Activity() {
             append("Destination Bank format: Let\'s Go PB7\n\n")
             append("Source save SHA-256: $sourceHash\n\n")
             chosen.forEach {
+                val sourceOffset = 0x5C00 + it.index * LetsGoPokemonReadOnly.RECORD_SIZE
+                val sourceEnd = sourceOffset + it.record.size - 1
                 append("• Party slot ${it.position} → stored record #${it.index + 1}: ${it.label.substringAfter(": ")}\n  ${it.bankName}\n")
                 append("  Record SHA-256: ${sha256(it.record)}\n")
+                append("  Source save byte range: 0x${sourceOffset.toString(16).uppercase()}-0x${sourceEnd.toString(16).uppercase()}\n")
             }
             append("\n$uniqueCount content-addressed Bank entr${if (uniqueCount == 1) "y" else "ies"} will exist after verification. Identical PB7 bytes share one Bank entry. The source save, native stored-list order, party pointers, partner pointer, records, checksums and title identity remain unchanged.")
         }
