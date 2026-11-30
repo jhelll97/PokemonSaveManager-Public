@@ -155,10 +155,12 @@ class SwitchLegendsArceusPseBankPartyBatchDepositActivity : Activity() {
     private fun showFinalReview(chosen: List<LegendsArceusPartyBatchCandidate>) {
         val sourceHash = requireNotNull(expectedHash)
         val uniqueCount = chosen.map { it.bankName }.distinct().size
+        val totalPayloadBytes = chosen.sumOf { it.record.size }
         val message = buildString {
             append("Copy ${chosen.size} selected native Party PA8 record${if (chosen.size == 1) "" else "s"} to PSE Bank?\n\n")
             append("Source native format: Legends: Arceus Party PA8 (${chosen.size} exact records)\n")
-            append("Destination Bank format: Legends: Arceus PA8\n\n")
+            append("Destination Bank format: Legends: Arceus PA8\n")
+            append("Exact selected native payload: $totalPayloadBytes bytes\n\n")
             append("Source save SHA-256: $sourceHash\n\n")
             chosen.forEach {
                 val payloadOffset = (it.position - 1) * LegendsArceusPokemonReadOnly.PARTY_SIZE
