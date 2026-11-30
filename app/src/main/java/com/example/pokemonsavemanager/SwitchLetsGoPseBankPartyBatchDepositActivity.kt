@@ -139,25 +139,43 @@ class SwitchLetsGoPseBankPartyBatchDepositActivity : Activity() {
         worker.execute {
             val result = runCatching {
                 val current = candidatesFrom(readVerifiedSource())
-                chosen.map { reviewed ->
+                val exact = chosen.map { reviewed ->
                     current.firstOrNull {
                         it.position == reviewed.position && it.index == reviewed.index &&
                             it.record.contentEquals(reviewed.record)
                     } ?: error("Party slot ${reviewed.position} changed during review.")
                 }
+                val bankDirectory = java.io.File(filesDir, "pse_bank").canonicalFile
+                val existingEntryCount = exact.distinctBy { it.bankName }.count { candidate ->
+                    val target = java.io.File(bankDirectory, candidate.bankName).canonicalFile
+                    require(target.parentFile == bankDirectory) { "The PSE Bank destination is unavailable." }
+                    if (!target.exists()) false
+                    else {
+                        require(target.isFile && target.readBytes().contentEquals(candidate.record)) {
+                            "A Let's Go Bank entry no longer matches its content hash."
+                        }
+                        true
+                    }
+                }
+                exact to existingEntryCount
             }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 setBusy(false)
-                result.onSuccess { showFinalReview(it) }
-                    .onFailure { status.text = it.message ?: "The selected batch changed during review." }
+                result.onSuccess { (exact, existingEntryCount) ->
+                    showFinalReview(exact, existingEntryCount)
+                }.onFailure { status.text = it.message ?: "The selected batch changed during review." }
             }
         }
     }
 
-    private fun showFinalReview(chosen: List<LetsGoPartyBatchDepositCandidate>) {
+    private fun showFinalReview(
+        chosen: List<LetsGoPartyBatchDepositCandidate>,
+        existingEntryCount: Int
+    ) {
         val sourceHash = requireNotNull(expectedHash)
         val uniqueCount = chosen.map { it.bankName }.distinct().size
+        val newEntryCount = uniqueCount - existingEntryCount
         val duplicatePayloadCount = chosen.size - uniqueCount
         val uniquePayloadBytes = chosen.distinctBy { it.bankName }.sumOf { it.record.size }
         val totalPayloadBytes = chosen.sumOf { it.record.size }
@@ -173,6 +191,8 @@ class SwitchLetsGoPseBankPartyBatchDepositActivity : Activity() {
             append("Exact selected native payload: $totalPayloadBytes bytes\n")
             append("Ordered selected payload SHA-256: $orderedPayloadHash\n")
             append("Duplicate selected payloads sharing Bank entries: $duplicatePayloadCount\n")
+            append("Existing matching Bank entries at review: $existingEntryCount\n")
+            append("New Bank entries required at review: $newEntryCount\n")
             append("Unique selected payload represented by Bank entries: $uniquePayloadBytes bytes\n")
             append("Repeated selected payload represented by shared Bank entries: $repeatedPayloadBytes bytes\n\n")
             append("Source save SHA-256: $sourceHash\n\n")
