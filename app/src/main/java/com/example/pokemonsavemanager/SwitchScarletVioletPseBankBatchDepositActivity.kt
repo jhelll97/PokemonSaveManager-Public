@@ -157,6 +157,7 @@ class SwitchScarletVioletPseBankBatchDepositActivity : Activity() {
     private fun showFinalReview(chosen: List<ScarletVioletBatchDepositCandidate>) {
         val sourceHash = requireNotNull(expectedHash)
         val uniqueCount = chosen.map { it.bankName }.distinct().size
+        val duplicatePayloadCount = chosen.size - uniqueCount
         val totalPayloadBytes = chosen.sumOf { it.record.size }
         val orderedPayloadHash = MessageDigest.getInstance("SHA-256").run {
             chosen.forEach { update(it.record) }
@@ -167,7 +168,8 @@ class SwitchScarletVioletPseBankBatchDepositActivity : Activity() {
             append("Source native format: Scarlet/Violet PK9 (${chosen.size} exact records)\n")
             append("Destination Bank format: Scarlet/Violet PK9\n")
             append("Exact selected native payload: $totalPayloadBytes bytes\n")
-            append("Ordered selected payload SHA-256: $orderedPayloadHash\n\n")
+            append("Ordered selected payload SHA-256: $orderedPayloadHash\n")
+            append("Duplicate selected payloads sharing Bank entries: $duplicatePayloadCount\n\n")
             append("Source save SHA-256: $sourceHash\n\n")
             chosen.forEach {
                 val payloadOffset = ((box - 1) * 30 + it.position - 1) * ScarletVioletPokemonReadOnly.RECORD_SIZE
