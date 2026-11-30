@@ -157,10 +157,12 @@ class SwitchSwordShieldPseBankBatchDepositActivity : Activity() {
     private fun showFinalReview(chosen: List<SwordShieldBatchDepositCandidate>) {
         val sourceHash = requireNotNull(expectedHash)
         val uniqueCount = chosen.map { it.bankName }.distinct().size
+        val totalPayloadBytes = chosen.sumOf { it.record.size }
         val message = buildString {
             append("Copy ${chosen.size} selected native PK8 record${if (chosen.size == 1) "" else "s"} from Box $box to PSE Bank?\n\n")
             append("Source native format: Sword/Shield PK8 (${chosen.size} exact records)\n")
-            append("Destination Bank format: Sword/Shield PK8\n\n")
+            append("Destination Bank format: Sword/Shield PK8\n")
+            append("Exact selected native payload: $totalPayloadBytes bytes\n\n")
             append("Source save SHA-256: $sourceHash\n\n")
             chosen.forEach {
                 val payloadOffset = ((box - 1) * 30 + it.position - 1) * SwordShieldPokemonReadOnly.RECORD_SIZE
