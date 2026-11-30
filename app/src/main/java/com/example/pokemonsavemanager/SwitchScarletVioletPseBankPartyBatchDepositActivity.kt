@@ -153,7 +153,10 @@ class SwitchScarletVioletPseBankPartyBatchDepositActivity : Activity() {
             append("Source native format: Scarlet/Violet Party PK9 (${chosen.size} exact records)\n")
             append("Destination Bank format: Scarlet/Violet PK9\n\n")
             append("Source save SHA-256: $sourceHash\n\n")
-            chosen.forEach { append("• Party slot ${it.position}: ${it.label.substringAfter(": ")}\n  ${it.bankName}\n") }
+            chosen.forEach {
+                append("• Party slot ${it.position}: ${it.label.substringAfter(": ")}\n  ${it.bankName}\n")
+                append("  Record SHA-256: ${sha256(it.record)}\n")
+            }
             append("\n$uniqueCount content-addressed Bank entr${if (uniqueCount == 1) "y" else "ies"} will exist after verification. Identical PK9 bytes share one Bank entry. Party order and count, PC boxes, ride Pokémon, records, checksums and title identity remain unchanged.")
         }
         AlertDialog.Builder(this).setTitle("Review native Party Bank batch")
