@@ -153,7 +153,10 @@ class SwitchLegendsZaPseBankPartyBatchDepositActivity : Activity() {
             append("Source native format: Legends: Z-A Party PA9 (${chosen.size} exact records)\n")
             append("Destination Bank format: Legends: Z-A PA9\n\n")
             append("Source save SHA-256: $sourceHash\n\n")
-            chosen.forEach { append("• Party slot ${it.position}: ${it.label.substringAfter(": ")}\n  ${it.bankName}\n") }
+            chosen.forEach {
+                append("• Party slot ${it.position}: ${it.label.substringAfter(": ")}\n  ${it.bankName}\n")
+                append("  Record SHA-256: ${sha256(it.record)}\n")
+            }
             append("\n$uniqueCount content-addressed Bank entr${if (uniqueCount == 1) "y" else "ies"} will exist after verification. Identical PA9 bytes share one Bank entry. Party order, native Party and PC strides, records, checksums, revision and title identity remain unchanged.")
         }
         AlertDialog.Builder(this).setTitle("Review native Party Bank batch")
