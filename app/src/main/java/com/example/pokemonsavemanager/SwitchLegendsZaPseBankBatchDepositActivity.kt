@@ -160,6 +160,7 @@ class SwitchLegendsZaPseBankBatchDepositActivity : Activity() {
         val duplicatePayloadCount = chosen.size - uniqueCount
         val uniquePayloadBytes = chosen.distinctBy { it.bankName }.sumOf { it.record.size }
         val totalPayloadBytes = chosen.sumOf { it.record.size }
+        val repeatedPayloadBytes = totalPayloadBytes - uniquePayloadBytes
         val orderedPayloadHash = MessageDigest.getInstance("SHA-256").run {
             chosen.forEach { update(it.record) }
             digest().joinToString("") { "%02x".format(it.toInt() and 255) }
@@ -171,7 +172,8 @@ class SwitchLegendsZaPseBankBatchDepositActivity : Activity() {
             append("Exact selected native payload: $totalPayloadBytes bytes\n")
             append("Ordered selected payload SHA-256: $orderedPayloadHash\n")
             append("Duplicate selected payloads sharing Bank entries: $duplicatePayloadCount\n")
-            append("Unique selected payload represented by Bank entries: $uniquePayloadBytes bytes\n\n")
+            append("Unique selected payload represented by Bank entries: $uniquePayloadBytes bytes\n")
+            append("Repeated selected payload represented by shared Bank entries: $repeatedPayloadBytes bytes\n\n")
             append("Source save SHA-256: $sourceHash\n\n")
             chosen.forEach {
                 val strideOffset = ((box - 1) * 30 + it.position - 1) * LegendsZaStorageReadOnly.BOX_STRIDE
