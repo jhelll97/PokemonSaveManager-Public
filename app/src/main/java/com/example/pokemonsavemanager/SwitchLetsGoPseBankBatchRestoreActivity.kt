@@ -242,8 +242,14 @@ class SwitchLetsGoPseBankBatchRestoreActivity : Activity() {
             plan.items.forEachIndexed { index, item ->
                 val candidate = selection[index]
                 val species = LetsGoSpeciesNames.name(candidate.pokemon.species)
+                val genderLabel = when (candidate.pokemon.gender) {
+                    0 -> "Male (0)"
+                    1 -> "Female (1)"
+                    2 -> "Genderless (2)"
+                    else -> "Unknown (${candidate.pokemon.gender})"
+                }
                 val destinationEnd = item.recordOffset + candidate.record.size - 1
-                append("• ${candidate.name}\n  $species (#${candidate.pokemon.species}) • Form ${candidate.pokemon.form} • Lv ${candidate.pokemon.cachedLevel} • Shiny: ${if (candidate.pokemon.shiny) "Yes" else "No"}\n")
+                append("• ${candidate.name}\n  $species (#${candidate.pokemon.species}) • Form ${candidate.pokemon.form} • Lv ${candidate.pokemon.cachedLevel} • Shiny: ${if (candidate.pokemon.shiny) "Yes" else "No"} • Gender: $genderLabel\n")
                 append("  SHA-256: ${candidate.sha256}\n  → Verified unused destination ${index + 1} of ${selection.size}: " +
                     "Storage slot ${item.storageIndex + 1} " +
                     "(0x${item.recordOffset.toString(16).uppercase()}-0x${destinationEnd.toString(16).uppercase()}; " +
