@@ -505,6 +505,10 @@ class SwitchBdspPseBankRestoreActivity : Activity() {
                     "Source Bank format: $sourceFormat\nDestination native format: BDSP PB8\n" +
                     "Verified empty PC-box destinations before restore: $availableDestinationCount\n" +
                     "Verified empty PC-box destinations after restore: ${availableDestinationCount - 1}\n" +
+                    "Source save SHA-256: ${plan.sourceSha256}\n" +
+                    "Source Bank SHA-256: ${expectedBankSourceHash.orEmpty()}\n" +
+                    "Prepared native PB8 SHA-256: ${plan.bankSha256}\n" +
+                    "Expected new copy SHA-256: ${plan.editedSha256}\n" +
                     "Destination: native Box ${plan.box} of ${BdspPseBankRestoreEditing.BOX_COUNT}, slot ${plan.position} of ${BdspPseBankRestoreEditing.SLOTS_PER_BOX} • $destinationGrid" + dexReview + "\n" +
                     "Allowed native byte scope: one previously empty 344-byte PB8 slot at 0x${plan.recordOffset.toString(16).uppercase()}" +
                     dexScope + " plus the native whole-file MD5. Every existing PC-box slot, all party data, and all unrelated bytes remain exact. " +
