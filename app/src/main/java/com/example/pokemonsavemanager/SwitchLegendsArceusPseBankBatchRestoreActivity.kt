@@ -250,7 +250,7 @@ class SwitchLegendsArceusPseBankBatchRestoreActivity : Activity() {
                 val destinationEnd = item.absoluteOffset + destinationSize - 1
                 val destinationZeroBased = item.position - 1
                 val destinationGrid = "row ${destinationZeroBased / 6 + 1}, column ${destinationZeroBased % 6 + 1}"
-                append("• ${candidate.name}\n  $species (#${candidate.pokemon.species}) • Form ${candidate.pokemon.form} • Shiny: ${if (candidate.pokemon.shiny) "Yes" else "No"} • Gender: $genderLabel • Nature ID: ${candidate.pokemon.nature}" +
+                append("• ${candidate.name}\n  $species (#${candidate.pokemon.species}) • Form ${candidate.pokemon.form} • Shiny: ${if (candidate.pokemon.shiny) "Yes" else "No"} • Gender: $genderLabel • Nature ID: ${candidate.pokemon.nature} • Stat Nature ID: ${candidate.pokemon.statNature}" +
                     (if (candidate.pokemon.isAlpha) " • Alpha" else "") + "\n")
                 append("  SHA-256: ${candidate.sha256}\n  → Verified empty destination ${index + 1} of ${selection.size}: Pasture ${item.pasture}, slot ${item.position} • $destinationGrid (0x${item.absoluteOffset.toString(16).uppercase()}-0x${destinationEnd.toString(16).uppercase()}; $destinationSize bytes)")
                 if (item.partyTailBytes > 0) append(" • ${item.partyTailBytes}-byte Party cache retained in Bank only")
