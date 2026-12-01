@@ -11,6 +11,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import java.io.File
+import java.security.MessageDigest
 import java.util.concurrent.Executors
 
 private data class LegendsZaBatchRestoreCandidate(
@@ -220,10 +221,17 @@ class SwitchLegendsZaPseBankBatchRestoreActivity : Activity() {
         if (busy || plan !== readyPlan || selection != readySelection) return
         setBusy(true)
         var dispatched = false
+        val totalPayloadBytes = selection.sumOf { it.record.size }
+        val orderedPayloadHash = MessageDigest.getInstance("SHA-256").run {
+            selection.forEach { update(it.record) }
+            digest().joinToString("") { "%02x".format(it.toInt() and 255) }
+        }
         val message = buildString {
             append("Restore ${selection.size} exact native PA9 Bank entries into one new Legends: Z-A save copy?\n\n")
             append("Source Bank format: Legends: Z-A PA9 (${selection.size} exact native records)\n")
-            append("Destination native format: Legends: Z-A PA9\n\n")
+            append("Destination native format: Legends: Z-A PA9\n")
+            append("Exact selected native payload: $totalPayloadBytes bytes\n")
+            append("Ordered selected payload SHA-256: $orderedPayloadHash\n\n")
             plan.items.forEachIndexed { index, item ->
                 val candidate = selection[index]
                 val species = ScarletVioletSpeciesNames.name(candidate.pokemon.species)
