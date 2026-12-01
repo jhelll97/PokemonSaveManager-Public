@@ -511,6 +511,10 @@ class SwitchLegendsArceusPseBankRestoreActivity : Activity() {
                     "Source Bank format: $sourceFormat\nDestination native format: Legends: Arceus PA8\n" +
                     "Verified empty pasture destinations before restore: $availableDestinationCount\n" +
                     "Verified empty pasture destinations after restore: ${availableDestinationCount - 1}\n" +
+                    "Source save SHA-256: ${plan.sourceSha256}\n" +
+                    "Source Bank SHA-256: ${expectedBankSourceHash.orEmpty()}\n" +
+                    "Prepared native PA8 SHA-256: ${plan.bankSha256}\n" +
+                    "Expected new copy SHA-256: ${plan.editedSha256}\n" +
                     "Destination: native Pasture ${plan.pasture} of ${LegendsArceusPseBankRestoreEditing.PASTURE_COUNT}, slot ${plan.position} of ${LegendsArceusPseBankRestoreEditing.SLOTS_PER_PASTURE} • $destinationGrid\n" +
                     "$formatNote\n\n" +
                     "Allowed native byte scope: one previously empty 360-byte PA8 pasture slot at 0x${plan.absoluteOffset.toString(16).uppercase()}, " +
