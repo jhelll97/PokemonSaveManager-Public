@@ -578,6 +578,10 @@ class SwitchLegendsZaPseBankRestoreActivity : Activity() {
                     "Source Bank format: $sourceFormat\nDestination native format: Legends: Z-A PA9\n" +
                     "Verified empty PC-box destinations before restore: $availableDestinationCount\n" +
                     "Verified empty PC-box destinations after restore: ${availableDestinationCount - 1}\n" +
+                    "Source save SHA-256: ${plan.sourceSha256}\n" +
+                    "Source Bank SHA-256: ${expectedBankSourceHash.orEmpty()}\n" +
+                    "Prepared native PA9 SHA-256: ${plan.bankSha256}\n" +
+                    "Expected new copy SHA-256: ${plan.editedSha256}\n" +
                     "Destination: native Box ${plan.box} of ${LegendsZaPseBankRestoreEditing.BOX_COUNT}, slot ${plan.position} of ${LegendsZaPseBankRestoreEditing.SLOTS_PER_BOX} • $destinationGrid\n" +
                     "Allowed native byte scope: the 344-byte PA9 body of one previously empty PC-box slot at 0x${plan.absoluteOffset.toString(16).uppercase()}" +
                     dexScope + " plus the native SHA-256 footer. Mega, Alpha, display and unknown Pokédex fields, the target slot's 64-byte native footer, every existing PC-box slot, all party data, the save revision, and all unrelated bytes remain exact. " +
