@@ -241,7 +241,7 @@ class SwitchLegendsArceusPseBankBatchRestoreActivity : Activity() {
                 append("• ${candidate.name}\n  $species (#${candidate.pokemon.species})" +
                     (if (candidate.pokemon.shiny) " • Shiny" else "") +
                     (if (candidate.pokemon.isAlpha) " • Alpha" else "") + "\n")
-                append("  SHA-256: ${candidate.sha256}\n  → Pasture ${item.pasture}, slot ${item.position} (0x${item.absoluteOffset.toString(16).uppercase()}-0x${destinationEnd.toString(16).uppercase()}; $destinationSize bytes)")
+                append("  SHA-256: ${candidate.sha256}\n  → Verified empty destination: Pasture ${item.pasture}, slot ${item.position} (0x${item.absoluteOffset.toString(16).uppercase()}-0x${destinationEnd.toString(16).uppercase()}; $destinationSize bytes)")
                 if (item.partyTailBytes > 0) append(" • ${item.partyTailBytes}-byte Party cache retained in Bank only")
                 append("\n")
             }
