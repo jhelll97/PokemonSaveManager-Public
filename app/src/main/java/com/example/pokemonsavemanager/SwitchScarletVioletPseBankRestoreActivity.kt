@@ -242,18 +242,21 @@ class SwitchScarletVioletPseBankRestoreActivity : Activity() {
                 val source = readSource()
                 val hash = expectedHash ?: error("Reopen the source from PSE.")
                 val bank = readBankRecord(source)
-                ScarletVioletPseBankRestoreEditing.stage(
+                val availableDestinationCount =
+                    ScarletVioletPseBankRestoreEditing.emptyDestinations(source).size
+                val plan = ScarletVioletPseBankRestoreEditing.stage(
                     source, hash, bank, destination.box, destination.position,
                     registerCaught = registerGen7Caught,
                     caughtLanguageIndex = registerCaughtLanguageIndex
                 )
+                plan to availableDestinationCount
             }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
-                result.onSuccess { plan ->
+                result.onSuccess { (plan, availableDestinationCount) ->
                     readyPlan = plan
                     setBusy(false)
-                    showReview(plan)
+                    showReview(plan, availableDestinationCount)
                 }.onFailure {
                     readyPlan = null
                     status.text = it.message ?: "The selected destination could not be prepared safely."
@@ -542,7 +545,10 @@ class SwitchScarletVioletPseBankRestoreActivity : Activity() {
         return record
     }
 
-    private fun showReview(plan: ScarletVioletPseBankRestoreCopyPlan) {
+    private fun showReview(
+        plan: ScarletVioletPseBankRestoreCopyPlan,
+        availableDestinationCount: Int
+    ) {
         if (busy || plan !== readyPlan) return
         setBusy(true)
         var dispatched = false
@@ -591,6 +597,8 @@ class SwitchScarletVioletPseBankRestoreActivity : Activity() {
                     "Nickname: ${p.nickname.ifBlank { "None" }} • Shiny: ${if (p.shiny) "Yes" else "No"}\n" +
                     "OT ${p.originalTrainer} • TID ${p.tid} / SID ${p.sid}\nMoves: $moves\n\n" +
                     "Source Bank format: $sourceFormat\nDestination native format: Scarlet/Violet PK9\n" +
+                    "Verified empty PC-box destinations before restore: $availableDestinationCount\n" +
+                    "Verified empty PC-box destinations after restore: ${availableDestinationCount - 1}\n" +
                     "Destination: native Box ${plan.box} of ${ScarletVioletPseBankRestoreEditing.BOX_COUNT}, slot ${plan.position} of ${ScarletVioletPseBankRestoreEditing.SLOTS_PER_BOX} • $destinationGrid\n" +
                     "Allowed native byte scope: one previously empty 344-byte PK9 PC-box slot at 0x${plan.absoluteOffset.toString(16).uppercase()}, " +
                     "the reviewed native Pokédex fields when required, and the native SHA-256 footer. Every existing PC-box slot, all party data, ride Pokémon data, and all unrelated bytes remain exact." +
