@@ -190,22 +190,24 @@ class SwitchLetsGoPseBankBatchRestoreActivity : Activity() {
                         ?: error("${reviewed.name} changed during review.")
                 }
                 val storage = LetsGoStorageReadOnly.read(source)
-                require(storage.count + exact.size <= LetsGoPseBankRestoreEditing.STORAGE_CAPACITY) {
+                val availableDestinationCount =
+                    LetsGoPseBankRestoreEditing.STORAGE_CAPACITY - storage.count
+                require(availableDestinationCount >= exact.size) {
                     "There are no longer enough unused native storage records for this batch."
                 }
                 val plan = LetsGoPseBankBatchRestoreEditing.stage(
                     source, expectedHash ?: error("Reopen the source from PSE."),
                     exact.map { it.record }
                 )
-                plan to exact
+                Triple(plan, exact, availableDestinationCount)
             }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 setBusy(false)
-                result.onSuccess { (plan, exact) ->
+                result.onSuccess { (plan, exact, availableDestinationCount) ->
                     readyPlan = plan
                     readySelection = exact
-                    showFinalReview(plan, exact)
+                    showFinalReview(plan, exact, availableDestinationCount)
                 }.onFailure {
                     readyPlan = null
                     readySelection = emptyList()
@@ -217,7 +219,8 @@ class SwitchLetsGoPseBankBatchRestoreActivity : Activity() {
 
     private fun showFinalReview(
         plan: LetsGoPseBankBatchRestoreCopyPlan,
-        selection: List<LetsGoBatchRestoreCandidate>
+        selection: List<LetsGoBatchRestoreCandidate>,
+        availableDestinationCount: Int
     ) {
         if (busy || plan !== readyPlan || selection != readySelection) return
         setBusy(true)
@@ -231,6 +234,8 @@ class SwitchLetsGoPseBankBatchRestoreActivity : Activity() {
             append("Restore ${selection.size} exact native PB7 Bank entries into one new native Let's Go save copy?\n\n")
             append("Source Bank format: Let's Go PB7 (${selection.size} exact native records)\n")
             append("Destination native format: Let's Go PB7\n")
+            append("Verified unused native storage destinations before restore: $availableDestinationCount\n")
+            append("Verified unused native storage destinations after restore: ${availableDestinationCount - selection.size}\n")
             append("Exact selected native payload: $totalPayloadBytes bytes\n")
             append("Ordered selected payload SHA-256: $orderedPayloadHash\n")
             append("Expected new copy SHA-256: ${plan.editedSha256}\n\n")
