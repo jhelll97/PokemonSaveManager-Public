@@ -22,7 +22,8 @@ private data class PreparedLetsGoBank(
 private data class PreparedLetsGoRestore(
     val plan: LetsGoPseBankRestoreCopyPlan,
     val bank: PreparedLetsGoBank,
-    val version: LetsGoVersion
+    val version: LetsGoVersion,
+    val availableDestinationCount: Int
 )
 
 /** Restores one reviewed native or explicitly Legalised PSE Bank entry to a new Let's Go save copy. */
@@ -37,6 +38,7 @@ class SwitchLetsGoPseBankRestoreActivity : Activity() {
     private var conversionEffects = emptyList<String>()
     private var bankSourceSha256: String? = null
     private var destinationVersion: LetsGoVersion? = null
+    private var readyAvailableDestinationCount = 0
     private var readyPlan: LetsGoPseBankRestoreCopyPlan? = null
     private var pendingPlan: LetsGoPseBankRestoreCopyPlan? = null
     private var verifiedCopy: Pair<Uri, String>? = null
@@ -78,7 +80,9 @@ class SwitchLetsGoPseBankRestoreActivity : Activity() {
         review = Button(this).apply {
             text = "Review first empty slot"
             isEnabled = false
-            setOnClickListener { readyPlan?.let { showReview(it) } }
+            setOnClickListener {
+                readyPlan?.let { showReview(it, readyAvailableDestinationCount) }
+            }
         }
         root.addView(review)
         inspectCopy = Button(this).apply {
@@ -120,6 +124,9 @@ class SwitchLetsGoPseBankRestoreActivity : Activity() {
                     10 -> 8
                     else -> null
                 }
+                val availableDestinationCount =
+                    LetsGoPseBankRestoreEditing.STORAGE_CAPACITY -
+                        LetsGoStorageReadOnly.read(source).count
                 PreparedLetsGoRestore(
                     LetsGoPseBankRestoreEditing.stage(
                         source, hash, bank.nativeRecord,
@@ -139,7 +146,8 @@ class SwitchLetsGoPseBankRestoreActivity : Activity() {
                         caughtLanguageIndex = nativeLanguageIndex ?: 1
                     ),
                     bank,
-                    verified.version
+                    verified.version,
+                    availableDestinationCount
                 )
             }
             runOnUiThread {
@@ -147,6 +155,7 @@ class SwitchLetsGoPseBankRestoreActivity : Activity() {
                 result.onSuccess { prepared ->
                     val plan = prepared.plan
                     readyPlan = plan
+                    readyAvailableDestinationCount = prepared.availableDestinationCount
                     review.text = "Review first empty: storage slot ${plan.storageIndex + 1} of ${LetsGoPseBankRestoreEditing.STORAGE_CAPACITY}"
                     conversionEffects = prepared.bank.effects
                     bankSourceSha256 = prepared.bank.sourceSha256
@@ -407,7 +416,10 @@ class SwitchLetsGoPseBankRestoreActivity : Activity() {
         return prepareBankRecord(version).nativeRecord
     }
 
-    private fun showReview(plan: LetsGoPseBankRestoreCopyPlan) {
+    private fun showReview(
+        plan: LetsGoPseBankRestoreCopyPlan,
+        availableDestinationCount: Int
+    ) {
         if (busy || plan !== readyPlan) return
         setBusy(true)
         var dispatched = false
@@ -451,6 +463,8 @@ class SwitchLetsGoPseBankRestoreActivity : Activity() {
                     "Nickname: ${p.nickname.ifBlank { "None" }} • Shiny: ${if (p.shiny) "Yes" else "No"}\n" +
                     "OT ${p.originalTrainer} • TID ${p.tid} / SID ${p.sid}\nMoves: $moves\n\n" +
                     "Source Bank format: $sourceFormat\nDestination native format: Let's Go PB7\n" +
+                    "Verified unused native storage destinations before restore: $availableDestinationCount\n" +
+                    "Verified unused native storage destinations after restore: ${availableDestinationCount - 1}\n" +
                     "Destination: native storage slot ${plan.storageIndex + 1} of ${LetsGoPseBankRestoreEditing.STORAGE_CAPACITY}\n" +
                     "Allowed byte scope: one previously empty 260-byte PB7 record at 0x${plan.recordOffset.toString(16).uppercase()}, " +
                     "the two-byte storage count, block 8 and block 9 CRCs$dexScope. Existing Pokémon, party pointers, partner pointer, and every unrelated byte remain exact.$dexReview " +
