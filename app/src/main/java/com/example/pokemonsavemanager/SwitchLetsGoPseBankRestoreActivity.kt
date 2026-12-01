@@ -465,6 +465,10 @@ class SwitchLetsGoPseBankRestoreActivity : Activity() {
                     "Source Bank format: $sourceFormat\nDestination native format: Let's Go PB7\n" +
                     "Verified unused native storage destinations before restore: $availableDestinationCount\n" +
                     "Verified unused native storage destinations after restore: ${availableDestinationCount - 1}\n" +
+                    "Source save SHA-256: ${plan.sourceSha256}\n" +
+                    "Source Bank SHA-256: ${expectedBankSourceHash.orEmpty()}\n" +
+                    "Prepared native PB7 SHA-256: ${plan.bankSha256}\n" +
+                    "Expected new copy SHA-256: ${plan.editedSha256}\n" +
                     "Destination: native storage slot ${plan.storageIndex + 1} of ${LetsGoPseBankRestoreEditing.STORAGE_CAPACITY}\n" +
                     "Allowed byte scope: one previously empty 260-byte PB7 record at 0x${plan.recordOffset.toString(16).uppercase()}, " +
                     "the two-byte storage count, block 8 and block 9 CRCs$dexScope. Existing Pokémon, party pointers, partner pointer, and every unrelated byte remain exact.$dexReview " +
