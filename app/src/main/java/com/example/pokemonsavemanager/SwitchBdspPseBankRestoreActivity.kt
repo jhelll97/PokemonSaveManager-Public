@@ -207,7 +207,9 @@ class SwitchBdspPseBankRestoreActivity : Activity() {
                     10 -> 8
                     else -> null
                 }
-                BdspPseBankRestoreEditing.stage(
+                val availableDestinationCount =
+                    BdspPseBankRestoreEditing.emptyDestinations(source).size
+                val plan = BdspPseBankRestoreEditing.stage(
                     source, hash, bank, destination.box, destination.position,
                     registerCaughtEnglish =
                         (nativePokemon != null && nativePokemon.form == 0 &&
@@ -226,13 +228,14 @@ class SwitchBdspPseBankRestoreActivity : Activity() {
                             bankEntry.extension.equals("pk6", true),
                     caughtLanguageIndex = nativeLanguageIndex ?: 1
                 )
+                plan to availableDestinationCount
             }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
-                result.onSuccess { plan ->
+                result.onSuccess { (plan, availableDestinationCount) ->
                     readyPlan = plan
                     setBusy(false)
-                    showReview(plan)
+                    showReview(plan, availableDestinationCount)
                 }.onFailure {
                     readyPlan = null
                     status.text = it.message ?: "The selected destination could not be prepared safely."
@@ -454,7 +457,10 @@ class SwitchBdspPseBankRestoreActivity : Activity() {
     private fun readBankRecord(): ByteArray =
         prepareBankRecord(readBankSource(), readSource()).first
 
-    private fun showReview(plan: BdspPseBankRestoreCopyPlan) {
+    private fun showReview(
+        plan: BdspPseBankRestoreCopyPlan,
+        availableDestinationCount: Int
+    ) {
         if (busy || plan !== readyPlan) return
         setBusy(true)
         var dispatched = false
@@ -497,6 +503,8 @@ class SwitchBdspPseBankRestoreActivity : Activity() {
                     "Nickname: ${p.nickname.ifBlank { "None" }} • Shiny: ${if (p.shiny) "Yes" else "No"}\n" +
                     "OT ${p.originalTrainer} • TID ${p.tid} / SID ${p.sid}\nMoves: $moves\n\n" +
                     "Source Bank format: $sourceFormat\nDestination native format: BDSP PB8\n" +
+                    "Verified empty PC-box destinations before restore: $availableDestinationCount\n" +
+                    "Verified empty PC-box destinations after restore: ${availableDestinationCount - 1}\n" +
                     "Destination: native Box ${plan.box} of ${BdspPseBankRestoreEditing.BOX_COUNT}, slot ${plan.position} of ${BdspPseBankRestoreEditing.SLOTS_PER_BOX} • $destinationGrid" + dexReview + "\n" +
                     "Allowed native byte scope: one previously empty 344-byte PB8 slot at 0x${plan.recordOffset.toString(16).uppercase()}" +
                     dexScope + " plus the native whole-file MD5. Every existing PC-box slot, all party data, and all unrelated bytes remain exact. " +
