@@ -11883,7 +11883,9 @@ class MainActivity : Activity() {
         val destination=runCatching{file.readBytes()}.getOrNull()?:return showDialog("Gen 4 → Gen 3","The destination save could not be read.")
         if(!bound()||generationForSize(destination.size)!=3||!gen3SaveValid(destination))return showDialog("Gen 4 → Gen 3","The loaded destination is not a valid bound Generation 3 save.")
         val root=runCatching{bankDir().canonicalFile}.getOrNull()?:return
-        val selected=runCatching{require(bankFile.absoluteFile==bankFile.canonicalFile);bankFile.canonicalFile}.getOrNull()?:return
+        // Android may normalize the app-private path spelling. Bind the canonical
+        // file, then enforce the exact Bank root, type and source identity below.
+        val selected=runCatching{bankFile.canonicalFile}.getOrNull()?:return
         if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk4",true))return showDialog("Gen 4 → Gen 3","The selected record is outside the Generation 4 PSE Bank.")
         val sourceBinding=retainedSourceBinding?:PseBankSourceBinding.capture(selected)
             ?:return showDialog("Gen 4 → Gen 3","The selected Bank identity could not be captured.")
