@@ -145,24 +145,24 @@ class SwitchSwordShieldPseBankBatchDepositActivity : Activity() {
                         ?: error("Box $box, slot ${reviewed.position} changed during review.")
                 }
                 val bankDirectory = java.io.File(filesDir, "pse_bank").canonicalFile
-                val existingEntryCount = exact.distinctBy { it.bankName }.count { candidate ->
+                val existingBankNames = exact.distinctBy { it.bankName }.mapNotNull { candidate ->
                     val target = java.io.File(bankDirectory, candidate.bankName).canonicalFile
                     require(target.parentFile == bankDirectory) { "The PSE Bank destination is unavailable." }
-                    if (!target.exists()) false
+                    if (!target.exists()) null
                     else {
                         require(target.isFile && target.readBytes().contentEquals(candidate.record)) {
                             "A Sword/Shield Bank entry no longer matches its content hash."
                         }
-                        true
+                        candidate.bankName
                     }
-                }
-                exact to existingEntryCount
+                }.toSet()
+                exact to existingBankNames
             }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 setBusy(false)
-                result.onSuccess { (exact, existingEntryCount) ->
-                    showFinalReview(exact, existingEntryCount)
+                result.onSuccess { (exact, existingBankNames) ->
+                    showFinalReview(exact, existingBankNames)
                 }.onFailure { status.text = it.message ?: "The selected batch changed during review." }
             }
         }
@@ -170,10 +170,11 @@ class SwitchSwordShieldPseBankBatchDepositActivity : Activity() {
 
     private fun showFinalReview(
         chosen: List<SwordShieldBatchDepositCandidate>,
-        existingEntryCount: Int
+        existingBankNames: Set<String>
     ) {
         val sourceHash = requireNotNull(expectedHash)
         val uniqueCount = chosen.map { it.bankName }.distinct().size
+        val existingEntryCount = existingBankNames.size
         val newEntryCount = uniqueCount - existingEntryCount
         val duplicatePayloadCount = chosen.size - uniqueCount
         val uniquePayloadBytes = chosen.distinctBy { it.bankName }.sumOf { it.record.size }
@@ -200,6 +201,7 @@ class SwitchSwordShieldPseBankBatchDepositActivity : Activity() {
                 val payloadEnd = payloadOffset + it.record.size - 1
                 append("• Slot ${it.position}: ${it.label.substringAfter(": ")}\n  ${it.bankName}\n")
                 append("  Record SHA-256: ${sha256(it.record)}\n")
+                append("  Bank entry at review: ${if (it.bankName in existingBankNames) "existing verified" else "new required"}\n")
                 append("  Native box payload range: 0x${payloadOffset.toString(16).uppercase()}-0x${payloadEnd.toString(16).uppercase()}\n")
             }
             append("\n$uniqueCount content-addressed Bank entr${if (uniqueCount == 1) "y" else "ies"} will exist after verification. Identical PK8 bytes share one Bank entry. The source save, slots, records, checksums and title identity remain unchanged.")
