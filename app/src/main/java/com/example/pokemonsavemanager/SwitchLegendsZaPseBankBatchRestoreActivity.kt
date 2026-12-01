@@ -231,7 +231,8 @@ class SwitchLegendsZaPseBankBatchRestoreActivity : Activity() {
             append("Source Bank format: Legends: Z-A PA9 (${selection.size} exact native records)\n")
             append("Destination native format: Legends: Z-A PA9\n")
             append("Exact selected native payload: $totalPayloadBytes bytes\n")
-            append("Ordered selected payload SHA-256: $orderedPayloadHash\n\n")
+            append("Ordered selected payload SHA-256: $orderedPayloadHash\n")
+            append("Expected new copy SHA-256: ${plan.editedSha256}\n\n")
             plan.items.forEachIndexed { index, item ->
                 val candidate = selection[index]
                 val species = ScarletVioletSpeciesNames.name(candidate.pokemon.species)
