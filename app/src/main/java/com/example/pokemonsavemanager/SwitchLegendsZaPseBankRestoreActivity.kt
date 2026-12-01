@@ -218,17 +218,20 @@ class SwitchLegendsZaPseBankRestoreActivity : Activity() {
                 val source = readSource()
                 val hash = expectedHash ?: error("Reopen the source from PSE.")
                 val bank = readBankRecord(source)
-                LegendsZaPseBankRestoreEditing.stage(
+                val availableDestinationCount =
+                    LegendsZaPseBankRestoreEditing.emptyDestinations(source).size
+                val plan = LegendsZaPseBankRestoreEditing.stage(
                     source, hash, bank, destination.box, destination.position,
                     registerCaught = registerGen7Caught
                 )
+                plan to availableDestinationCount
             }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
-                result.onSuccess { plan ->
+                result.onSuccess { (plan, availableDestinationCount) ->
                     readyPlan = plan
                     setBusy(false)
-                    showReview(plan)
+                    showReview(plan, availableDestinationCount)
                 }.onFailure {
                     readyPlan = null
                     status.text = it.message ?: "The selected destination could not be prepared safely."
@@ -523,7 +526,10 @@ class SwitchLegendsZaPseBankRestoreActivity : Activity() {
         return prepared.first
     }
 
-    private fun showReview(plan: LegendsZaPseBankRestoreCopyPlan) {
+    private fun showReview(
+        plan: LegendsZaPseBankRestoreCopyPlan,
+        availableDestinationCount: Int
+    ) {
         if (busy || plan !== readyPlan) return
         setBusy(true)
         var dispatched = false
@@ -570,6 +576,8 @@ class SwitchLegendsZaPseBankRestoreActivity : Activity() {
                     "Nickname: ${p.nickname.ifBlank { "None" }} • Shiny: ${if (p.shiny) "Yes" else "No"} • Alpha: ${if (p.isAlpha) "Yes" else "No"}\n" +
                     "OT ${p.originalTrainer} • TID ${p.tid} / SID ${p.sid}\nMoves: $moves\n\n" +
                     "Source Bank format: $sourceFormat\nDestination native format: Legends: Z-A PA9\n" +
+                    "Verified empty PC-box destinations before restore: $availableDestinationCount\n" +
+                    "Verified empty PC-box destinations after restore: ${availableDestinationCount - 1}\n" +
                     "Destination: native Box ${plan.box} of ${LegendsZaPseBankRestoreEditing.BOX_COUNT}, slot ${plan.position} of ${LegendsZaPseBankRestoreEditing.SLOTS_PER_BOX} • $destinationGrid\n" +
                     "Allowed native byte scope: the 344-byte PA9 body of one previously empty PC-box slot at 0x${plan.absoluteOffset.toString(16).uppercase()}" +
                     dexScope + " plus the native SHA-256 footer. Mega, Alpha, display and unknown Pokédex fields, the target slot's 64-byte native footer, every existing PC-box slot, all party data, the save revision, and all unrelated bytes remain exact. " +
