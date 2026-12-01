@@ -38478,7 +38478,9 @@ class MainActivity : Activity() {
         if(trainer.gender!="Male"&&trainer.gender!="Female")
             return showDialog("Gen 4 → Gen 7 blocked","The destination trainer gender is ${trainer.gender}. PSE will not guess the native PK7 handling-trainer gender.\n\nThe Bank record and destination were left unchanged.")
         val root=runCatching{bankDir().canonicalFile}.getOrNull()?:return showDialog("Gen 4 → Gen 7","The PSE Bank path could not be verified.")
-        val selected=runCatching{require(bankFile.absoluteFile==bankFile.canonicalFile);bankFile.canonicalFile}.getOrNull()?:return showDialog("Gen 4 → Gen 7","The selected Bank path could not be verified.")
+        // Android may normalize the app-private path spelling. Bind the canonical
+        // file, then enforce the exact Bank root, type and source identity below.
+        val selected=runCatching{bankFile.canonicalFile}.getOrNull()?:return showDialog("Gen 4 → Gen 7","The selected Bank path could not be verified.")
         if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk4",true))
             return showDialog("Gen 4 → Gen 7","The selected record is outside the Generation 4 PSE Bank.")
         val sourceBinding=PseBankSourceBinding.capture(selected)
