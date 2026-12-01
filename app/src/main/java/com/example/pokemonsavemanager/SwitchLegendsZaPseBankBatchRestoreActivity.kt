@@ -249,7 +249,7 @@ class SwitchLegendsZaPseBankBatchRestoreActivity : Activity() {
                 val destinationEnd = item.absoluteOffset + candidate.record.size - 1
                 val destinationZeroBased = item.position - 1
                 val destinationGrid = "row ${destinationZeroBased / 6 + 1}, column ${destinationZeroBased % 6 + 1}"
-                append("• ${candidate.name}\n  $species (#${candidate.pokemon.species}) • Form ${candidate.pokemon.form} • Lv ${candidate.pokemon.cachedLevel} • Shiny: ${if (candidate.pokemon.shiny) "Yes" else "No"} • Gender: $genderLabel • Nature ID: ${candidate.pokemon.nature}\n")
+                append("• ${candidate.name}\n  $species (#${candidate.pokemon.species}) • Form ${candidate.pokemon.form} • Lv ${candidate.pokemon.cachedLevel} • Shiny: ${if (candidate.pokemon.shiny) "Yes" else "No"} • Gender: $genderLabel • Nature ID: ${candidate.pokemon.nature} • Ability ID: ${candidate.pokemon.ability}\n")
                 append("  SHA-256: ${candidate.sha256}\n  → Verified empty destination ${index + 1} of ${selection.size}: " +
                     "Box ${item.box}, slot ${item.position} • $destinationGrid " +
                     "(0x${item.absoluteOffset.toString(16).uppercase()}-0x${destinationEnd.toString(16).uppercase()}; " +
