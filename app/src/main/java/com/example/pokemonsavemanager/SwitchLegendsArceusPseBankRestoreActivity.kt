@@ -212,17 +212,20 @@ class SwitchLegendsArceusPseBankRestoreActivity : Activity() {
                 val source = readSource()
                 val hash = expectedHash ?: error("Reopen the source from PSE.")
                 val bank = readBankRecord()
-                LegendsArceusPseBankRestoreEditing.stage(
+                val availableDestinationCount =
+                    LegendsArceusPseBankRestoreEditing.emptyDestinations(source).size
+                val plan = LegendsArceusPseBankRestoreEditing.stage(
                     source, hash, bank, destination.pasture, destination.position,
                     registerObtained = registerConvertedObtained
                 )
+                plan to availableDestinationCount
             }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
-                result.onSuccess { plan ->
+                result.onSuccess { (plan, availableDestinationCount) ->
                     readyPlan = plan
                     setBusy(false)
-                    showReview(plan)
+                    showReview(plan, availableDestinationCount)
                 }.onFailure {
                     readyPlan = null
                     status.text = it.message ?: "The selected destination could not be prepared safely."
@@ -454,7 +457,10 @@ class SwitchLegendsArceusPseBankRestoreActivity : Activity() {
     private fun readBankRecord(): ByteArray =
         prepareBankRecord(readBankSource(), readSource()).first
 
-    private fun showReview(plan: LegendsArceusPseBankRestoreCopyPlan) {
+    private fun showReview(
+        plan: LegendsArceusPseBankRestoreCopyPlan,
+        availableDestinationCount: Int
+    ) {
         if (busy || plan !== readyPlan) return
         setBusy(true)
         var dispatched = false
@@ -503,6 +509,8 @@ class SwitchLegendsArceusPseBankRestoreActivity : Activity() {
                     "Nickname: ${p.nickname.ifBlank { "None" }} • Shiny: ${if (p.shiny) "Yes" else "No"}\n" +
                     "OT ${p.originalTrainer} • TID ${p.tid} / SID ${p.sid}\nMoves: $moves\n\n" +
                     "Source Bank format: $sourceFormat\nDestination native format: Legends: Arceus PA8\n" +
+                    "Verified empty pasture destinations before restore: $availableDestinationCount\n" +
+                    "Verified empty pasture destinations after restore: ${availableDestinationCount - 1}\n" +
                     "Destination: native Pasture ${plan.pasture} of ${LegendsArceusPseBankRestoreEditing.PASTURE_COUNT}, slot ${plan.position} of ${LegendsArceusPseBankRestoreEditing.SLOTS_PER_PASTURE} • $destinationGrid\n" +
                     "$formatNote\n\n" +
                     "Allowed native byte scope: one previously empty 360-byte PA8 pasture slot at 0x${plan.absoluteOffset.toString(16).uppercase()}, " +
