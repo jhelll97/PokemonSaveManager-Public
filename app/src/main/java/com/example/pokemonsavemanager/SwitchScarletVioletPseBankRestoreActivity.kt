@@ -599,6 +599,10 @@ class SwitchScarletVioletPseBankRestoreActivity : Activity() {
                     "Source Bank format: $sourceFormat\nDestination native format: Scarlet/Violet PK9\n" +
                     "Verified empty PC-box destinations before restore: $availableDestinationCount\n" +
                     "Verified empty PC-box destinations after restore: ${availableDestinationCount - 1}\n" +
+                    "Source save SHA-256: ${plan.sourceSha256}\n" +
+                    "Source Bank SHA-256: ${expectedBankSourceHash.orEmpty()}\n" +
+                    "Prepared native PK9 SHA-256: ${plan.bankSha256}\n" +
+                    "Expected new copy SHA-256: ${plan.editedSha256}\n" +
                     "Destination: native Box ${plan.box} of ${ScarletVioletPseBankRestoreEditing.BOX_COUNT}, slot ${plan.position} of ${ScarletVioletPseBankRestoreEditing.SLOTS_PER_BOX} • $destinationGrid\n" +
                     "Allowed native byte scope: one previously empty 344-byte PK9 PC-box slot at 0x${plan.absoluteOffset.toString(16).uppercase()}, " +
                     "the reviewed native Pokédex fields when required, and the native SHA-256 footer. Every existing PC-box slot, all party data, ride Pokémon data, and all unrelated bytes remain exact." +
