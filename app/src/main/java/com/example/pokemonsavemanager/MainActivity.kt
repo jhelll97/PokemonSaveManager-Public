@@ -12122,7 +12122,9 @@ class MainActivity : Activity() {
         if(!bound()||!gen5ChecksumTableValid(destination,profile)||(0 until 24).any{!gen5BoxChecksumValid(destination,it,profile)})
             return showDialog("Gen 4 → Gen 5","The loaded destination is not a valid, checksum-clean Generation 5 save.")
         val root=runCatching{bankDir().canonicalFile}.getOrNull()?:return
-        val selected=runCatching{require(bankFile.absoluteFile==bankFile.canonicalFile);bankFile.canonicalFile}.getOrNull()?:return
+        // Android may normalize the app-private path spelling. Bind the canonical
+        // file, then enforce the exact Bank root, type and source identity below.
+        val selected=runCatching{bankFile.canonicalFile}.getOrNull()?:return
         if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk4",true))
             return showDialog("Gen 4 → Gen 5","The selected record is outside the Generation 4 PSE Bank.")
         val sourceBinding=PseBankSourceBinding.capture(selected)
