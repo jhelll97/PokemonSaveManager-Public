@@ -235,8 +235,11 @@ class SwitchLegendsZaPseBankBatchRestoreActivity : Activity() {
             plan.items.forEachIndexed { index, item ->
                 val candidate = selection[index]
                 val species = ScarletVioletSpeciesNames.name(candidate.pokemon.species)
+                val destinationEnd = item.absoluteOffset + candidate.record.size - 1
                 append("• ${candidate.name}\n  $species (#${candidate.pokemon.species}) • Lv ${candidate.pokemon.cachedLevel}\n")
-                append("  SHA-256: ${candidate.sha256}\n  → Box ${item.box}, slot ${item.position} (0x${item.absoluteOffset.toString(16).uppercase()})\n")
+                append("  SHA-256: ${candidate.sha256}\n  → Box ${item.box}, slot ${item.position} " +
+                    "(0x${item.absoluteOffset.toString(16).uppercase()}-0x${destinationEnd.toString(16).uppercase()}; " +
+                    "${candidate.record.size} bytes)\n")
             }
             append("\nSource save SHA-256: $expectedHash\n")
             append("Only the 344-byte PA9 body in each reviewed empty 408-byte PC slot and the native SHA-256 footer may change. Every 64-byte slot footer, occupied PC slot, Party byte, Pokédex byte, source byte, title/revision identity and selected Bank entry remains exact. PSE retains a verified recovery backup, reopens the persisted copy, and removes a failed copy when possible. Choose a NEW empty document.")
