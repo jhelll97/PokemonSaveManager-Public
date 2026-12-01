@@ -145,24 +145,24 @@ class SwitchLegendsZaPseBankBatchDepositActivity : Activity() {
                         ?: error("Box $box, slot ${reviewed.position} changed during review.")
                 }
                 val bankDirectory = java.io.File(filesDir, "pse_bank").canonicalFile
-                val existingEntryCount = exact.distinctBy { it.bankName }.count { candidate ->
+                val existingBankNames = exact.distinctBy { it.bankName }.mapNotNull { candidate ->
                     val target = java.io.File(bankDirectory, candidate.bankName).canonicalFile
                     require(target.parentFile == bankDirectory) { "The PSE Bank destination is unavailable." }
-                    if (!target.exists()) false
+                    if (!target.exists()) null
                     else {
                         require(target.isFile && target.readBytes().contentEquals(candidate.record)) {
                             "A Legends: Z-A Bank entry no longer matches its content hash."
                         }
-                        true
+                        candidate.bankName
                     }
-                }
-                exact to existingEntryCount
+                }.toSet()
+                exact to existingBankNames
             }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 setBusy(false)
-                result.onSuccess { (exact, existingEntryCount) ->
-                    showFinalReview(exact, existingEntryCount)
+                result.onSuccess { (exact, existingBankNames) ->
+                    showFinalReview(exact, existingBankNames)
                 }.onFailure { status.text = it.message ?: "The selected batch changed during review." }
             }
         }
@@ -170,10 +170,11 @@ class SwitchLegendsZaPseBankBatchDepositActivity : Activity() {
 
     private fun showFinalReview(
         chosen: List<LegendsZaBatchDepositCandidate>,
-        existingEntryCount: Int
+        existingBankNames: Set<String>
     ) {
         val sourceHash = requireNotNull(expectedHash)
         val uniqueCount = chosen.map { it.bankName }.distinct().size
+        val existingEntryCount = existingBankNames.size
         val newEntryCount = uniqueCount - existingEntryCount
         val duplicatePayloadCount = chosen.size - uniqueCount
         val uniquePayloadBytes = chosen.distinctBy { it.bankName }.sumOf { it.record.size }
@@ -201,6 +202,7 @@ class SwitchLegendsZaPseBankBatchDepositActivity : Activity() {
                 val strideEnd = strideOffset + LegendsZaStorageReadOnly.BOX_STRIDE - 1
                 append("• Slot ${it.position}: ${it.label.substringAfter(": ")}\n  ${it.bankName}\n")
                 append("  Record SHA-256: ${sha256(it.record)}\n")
+                append("  Bank entry at review: ${if (it.bankName in existingBankNames) "existing verified" else "new required"}\n")
                 append("  Native PA9 record range: 0x${strideOffset.toString(16).uppercase()}-0x${recordEnd.toString(16).uppercase()}\n")
                 append("  Native box stride range: 0x${strideOffset.toString(16).uppercase()}-0x${strideEnd.toString(16).uppercase()}\n")
             }
