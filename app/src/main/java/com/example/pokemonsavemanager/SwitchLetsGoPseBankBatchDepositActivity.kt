@@ -145,24 +145,24 @@ class SwitchLetsGoPseBankBatchDepositActivity : Activity() {
                         ?: error("Stored record #${reviewed.index + 1} changed during review.")
                 }
                 val bankDirectory = java.io.File(filesDir, "pse_bank").canonicalFile
-                val existingEntryCount = exact.distinctBy { it.bankName }.count { candidate ->
+                val existingBankNames = exact.distinctBy { it.bankName }.mapNotNull { candidate ->
                     val target = java.io.File(bankDirectory, candidate.bankName).canonicalFile
                     require(target.parentFile == bankDirectory) { "The PSE Bank destination is unavailable." }
-                    if (!target.exists()) false
+                    if (!target.exists()) null
                     else {
                         require(target.isFile && target.readBytes().contentEquals(candidate.record)) {
                             "A Let's Go Bank entry no longer matches its content hash."
                         }
-                        true
+                        candidate.bankName
                     }
-                }
-                exact to existingEntryCount
+                }.toSet()
+                exact to existingBankNames
             }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 setBusy(false)
-                result.onSuccess { (exact, existingEntryCount) ->
-                    showFinalReview(exact, existingEntryCount)
+                result.onSuccess { (exact, existingBankNames) ->
+                    showFinalReview(exact, existingBankNames)
                 }.onFailure { status.text = it.message ?: "The selected batch changed during review." }
             }
         }
@@ -170,10 +170,11 @@ class SwitchLetsGoPseBankBatchDepositActivity : Activity() {
 
     private fun showFinalReview(
         chosen: List<LetsGoBatchDepositCandidate>,
-        existingEntryCount: Int
+        existingBankNames: Set<String>
     ) {
         val sourceHash = requireNotNull(expectedHash)
         val uniqueCount = chosen.map { it.bankName }.distinct().size
+        val existingEntryCount = existingBankNames.size
         val newEntryCount = uniqueCount - existingEntryCount
         val duplicatePayloadCount = chosen.size - uniqueCount
         val uniquePayloadBytes = chosen.distinctBy { it.bankName }.sumOf { it.record.size }
@@ -200,6 +201,7 @@ class SwitchLetsGoPseBankBatchDepositActivity : Activity() {
                 val sourceEnd = sourceOffset + it.record.size - 1
                 append("• Stored record #${it.index + 1}: ${it.label.substringAfter(": ")}\n  ${it.bankName}\n")
                 append("  Record SHA-256: ${sha256(it.record)}\n")
+                append("  Bank entry at review: ${if (it.bankName in existingBankNames) "existing verified" else "new required"}\n")
                 append("  Source save byte range: 0x${sourceOffset.toString(16).uppercase()}-0x${sourceEnd.toString(16).uppercase()}\n")
             }
             append("\n$uniqueCount content-addressed Bank entr${if (uniqueCount == 1) "y" else "ies"} will exist after verification. Identical PB7 bytes share one Bank entry. The source save, native stored-list order, party pointers, partner pointer, records, checksums and title identity remain unchanged.")
