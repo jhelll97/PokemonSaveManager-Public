@@ -238,7 +238,7 @@ class SwitchLegendsZaPseBankBatchRestoreActivity : Activity() {
                 val species = ScarletVioletSpeciesNames.name(candidate.pokemon.species)
                 val destinationEnd = item.absoluteOffset + candidate.record.size - 1
                 append("• ${candidate.name}\n  $species (#${candidate.pokemon.species}) • Lv ${candidate.pokemon.cachedLevel}\n")
-                append("  SHA-256: ${candidate.sha256}\n  → Box ${item.box}, slot ${item.position} " +
+                append("  SHA-256: ${candidate.sha256}\n  → Verified empty destination: Box ${item.box}, slot ${item.position} " +
                     "(0x${item.absoluteOffset.toString(16).uppercase()}-0x${destinationEnd.toString(16).uppercase()}; " +
                     "${candidate.record.size} bytes)\n")
             }
