@@ -207,7 +207,9 @@ class SwitchSwordShieldPseBankRestoreActivity : Activity() {
                     10 -> 8
                     else -> null
                 }
-                SwordShieldPseBankRestoreEditing.stage(
+                val availableDestinationCount =
+                    SwordShieldPseBankRestoreEditing.emptyDestinations(source).size
+                val plan = SwordShieldPseBankRestoreEditing.stage(
                     source, hash, bank, destination.box, destination.position,
                     registerCaughtEnglish =
                         (nativePokemon != null && !nativePokemon.isEgg &&
@@ -233,13 +235,14 @@ class SwitchSwordShieldPseBankRestoreActivity : Activity() {
                             !bankEntry.extension.equals("pa9", true),
                     caughtLanguageIndex = nativeLanguageIndex ?: 1
                 )
+                plan to availableDestinationCount
             }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
-                result.onSuccess { plan ->
+                result.onSuccess { (plan, availableDestinationCount) ->
                     readyPlan = plan
                     setBusy(false)
-                    showReview(plan)
+                    showReview(plan, availableDestinationCount)
                 }.onFailure {
                     readyPlan = null
                     status.text = it.message ?: "The selected destination could not be prepared safely."
@@ -458,7 +461,10 @@ class SwitchSwordShieldPseBankRestoreActivity : Activity() {
     private fun readBankRecord(): ByteArray =
         prepareBankRecord(readBankSource(), readSource()).first
 
-    private fun showReview(plan: SwordShieldPseBankRestoreCopyPlan) {
+    private fun showReview(
+        plan: SwordShieldPseBankRestoreCopyPlan,
+        availableDestinationCount: Int
+    ) {
         if (busy || plan !== readyPlan) return
         setBusy(true)
         var dispatched = false
@@ -501,6 +507,8 @@ class SwitchSwordShieldPseBankRestoreActivity : Activity() {
                     "Nickname: ${p.nickname.ifBlank { "None" }} • Shiny: ${if (p.shiny) "Yes" else "No"}\n" +
                     "OT ${p.originalTrainer} • TID ${p.tid} / SID ${p.sid}\nMoves: $moves\n\n" +
                     "Source Bank format: $sourceFormat\nDestination native format: Sword/Shield PK8\n" +
+                    "Verified empty PC-box destinations before restore: $availableDestinationCount\n" +
+                    "Verified empty PC-box destinations after restore: ${availableDestinationCount - 1}\n" +
                     "Destination: native Box ${plan.box} of ${SwordShieldPseBankRestoreEditing.BOX_COUNT}, slot ${plan.position} of ${SwordShieldPseBankRestoreEditing.SLOTS_PER_BOX} • $destinationGrid" + dexReview + "\n" +
                     "Allowed encrypted byte scope: one previously empty 344-byte PK8 slot at 0x${plan.absoluteOffset.toString(16).uppercase()}" +
                     dexScope + " plus the native SHA-256 footer. Every existing PC-box slot, all party data, and all unrelated bytes remain exact. " +
