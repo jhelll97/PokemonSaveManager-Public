@@ -188,23 +188,24 @@ class SwitchBdspPseBankBatchRestoreActivity : Activity() {
                     current[reviewed.name]?.takeIf { it.record.contentEquals(reviewed.record) }
                         ?: error("${reviewed.name} changed during review.")
                 }
-                val destinations = BdspPseBankRestoreEditing.emptyDestinations(source).take(exact.size)
-                require(destinations.size == exact.size) {
+                val availableDestinations = BdspPseBankRestoreEditing.emptyDestinations(source)
+                require(availableDestinations.size >= exact.size) {
                     "There are no longer enough empty PC-box slots for this batch."
                 }
+                val destinations = availableDestinations.take(exact.size)
                 val plan = BdspPseBankBatchRestoreEditing.stage(
                     source, expectedHash ?: error("Reopen the source from PSE."),
                     exact.map { it.record }, destinations
                 )
-                plan to exact
+                Triple(plan, exact, availableDestinations.size)
             }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 setBusy(false)
-                result.onSuccess { (plan, exact) ->
+                result.onSuccess { (plan, exact, availableDestinationCount) ->
                     readyPlan = plan
                     readySelection = exact
-                    showFinalReview(plan, exact)
+                    showFinalReview(plan, exact, availableDestinationCount)
                 }.onFailure {
                     readyPlan = null
                     readySelection = emptyList()
@@ -216,7 +217,8 @@ class SwitchBdspPseBankBatchRestoreActivity : Activity() {
 
     private fun showFinalReview(
         plan: BdspPseBankBatchRestoreCopyPlan,
-        selection: List<BdspBatchRestoreCandidate>
+        selection: List<BdspBatchRestoreCandidate>,
+        availableDestinationCount: Int
     ) {
         if (busy || plan !== readyPlan || selection != readySelection) return
         setBusy(true)
@@ -230,6 +232,8 @@ class SwitchBdspPseBankBatchRestoreActivity : Activity() {
             append("Restore ${selection.size} exact native PB8 Bank entries into one new BDSP save copy?\n\n")
             append("Source Bank format: BDSP PB8 (${selection.size} exact native records)\n")
             append("Destination native format: BDSP PB8\n")
+            append("Verified empty PC-box destinations before restore: $availableDestinationCount\n")
+            append("Verified empty PC-box destinations after restore: ${availableDestinationCount - selection.size}\n")
             append("Exact selected native payload: $totalPayloadBytes bytes\n")
             append("Ordered selected payload SHA-256: $orderedPayloadHash\n")
             append("Expected new copy SHA-256: ${plan.editedSha256}\n\n")
