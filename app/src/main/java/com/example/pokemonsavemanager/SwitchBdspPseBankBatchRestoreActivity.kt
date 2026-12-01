@@ -235,8 +235,9 @@ class SwitchBdspPseBankBatchRestoreActivity : Activity() {
             plan.items.forEachIndexed { index, item ->
                 val candidate = selection[index]
                 val species = SwordShieldSpeciesNames.name(candidate.pokemon.species)
+                val destinationEnd = item.recordOffset + candidate.record.size - 1
                 append("• ${candidate.name}\n  $species (#${candidate.pokemon.species}) • Lv ${candidate.pokemon.cachedLevel}\n")
-                append("  SHA-256: ${candidate.sha256}\n  → Box ${item.box}, slot ${item.position} (0x${item.recordOffset.toString(16).uppercase()})\n")
+                append("  SHA-256: ${candidate.sha256}\n  → Box ${item.box}, slot ${item.position} (0x${item.recordOffset.toString(16).uppercase()}-0x${destinationEnd.toString(16).uppercase()}; ${candidate.record.size} bytes)\n")
             }
             append("\nSource save SHA-256: $expectedHash\n")
             append("Only these previously empty 344-byte destinations and the native whole-file MD5 may change. Every occupied PC slot, Party data, source byte, title and revision identity, and selected Bank entry remains exact. PSE retains a verified recovery backup, reopens the persisted copy, and removes a failed copy when possible. Choose a NEW empty document.")
