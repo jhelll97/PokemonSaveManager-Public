@@ -55860,7 +55860,7 @@ class MainActivity : Activity() {
             val prepared=parsePk6(convertedPk7,0,PK6_STORED_SIZE,false,807)?:error("The reviewed PK7 could not be reopened.")
             require(prepared.checksumValid&&prepared.tid==preparedSource.tid&&
                 gen6Pk6PpUps(convertedPk7).contentEquals(preparedSource.movePpUps)){
-                "The reviewed PK7 no longer matches its exact native conversion."
+                "The reviewed PK7 changed before writing."
             }
             val offset=boxOffset+target*PK6_STORED_SIZE;require(gen6DestinationSlotIsStructurallyEmpty(fresh,boxOffset,slotCount,maxSpecies,target)){"The selected Gen 7 slot is no longer structurally empty. Nonzero records were left unchanged."}
             val beforeStorage=fresh.copyOfRange(boxOffset,boxOffset+storageLength);val selectedStart=target*PK6_STORED_SIZE;val selectedEnd=selectedStart+PK6_STORED_SIZE
@@ -55869,7 +55869,7 @@ class MainActivity : Activity() {
             val stagedBytes=work.copyOfRange(offset,offset+PK6_STORED_SIZE);val staged=parsePk6(stagedBytes,0,PK6_STORED_SIZE,false,807)?:error("The staged PK7 could not be parsed.")
             require(stagedBytes.contentEquals(convertedPk7)&&staged.checksumValid&&
                 gen6Pk6PpUps(stagedBytes).contentEquals(preparedSource.movePpUps)){
-                "The staged PK7 differs from the reviewed native record."
+                "The staged PK7 differs from the reviewed conversion."
             }
             require(pcIsolated(work)){"Unrelated Gen 7 PC data changed during staging."}
             registerGen7Dex(work,staged.species,staged.form,staged.gender,staged.shiny,staged.language);updateGen7SaveBlockChecksum(work,14,boxOffset,storageLength)
@@ -55886,7 +55886,7 @@ class MainActivity : Activity() {
             require(actual.contentEquals(convertedPk7)&&reopened.checksumValid&&
                 gen6Pk6PpUps(actual).contentEquals(preparedSource.movePpUps)&&
                 gen7DexRegistered(written,reopened)){
-                "The persisted PK7, PP-Up data or Pokédex registration did not verify."
+                "The exact converted PK7 or Pokédex registration did not persist."
             }
             val writtenChecks=validateGen7CoreChecksums(written);require(writtenChecks.first){writtenChecks.second};require(pcIsolated(written)){"Unrelated Gen 7 PC data changed after persistence."}
             val cleanup=bankFile.readBytes()
