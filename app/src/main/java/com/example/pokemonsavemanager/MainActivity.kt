@@ -48667,18 +48667,23 @@ class MainActivity : Activity() {
     private fun gen3ToGen4LegalisedPid(p:PokemonEntry,genderRate:Int):Long{
         require(p.abilityNumber in 1..2){"The PK3 ability slot cannot be preserved."}
         val requiredParity=p.abilityNumber-1
+        // PK3 stores gender through PID plus the species ratio; the parsed Bank
+        // entry intentionally has no standalone gender field. Derive the exact
+        // source gender before searching so Legalise never compares candidates
+        // against the parser's -1 placeholder.
+        val sourceGender=gen3TransferGender(p,genderRate)
         if(p.shiny){
             for(low in 0..0xFFFF)if((low and 1)==requiredParity)for(shinyValue in 0..7){
                 val high=(p.tid xor p.sid xor low xor shinyValue) and 0xFFFF
                 val pid=((high.toLong() shl 16) or low.toLong()) and 0xFFFFFFFFL
-                if((pid%25L).toInt()==p.nature&&gen3TransferGender(p.copy(pid=pid),genderRate)==p.gender)return pid
+                if((pid%25L).toInt()==p.nature&&gen3TransferGender(p.copy(pid=pid),genderRate)==sourceGender)return pid
             }
         }else{
             var pid=(p.pid+25L) and 0xFFFFFFFFL
             for(i in 0..200000){
                 val value=pid.toInt()
                 val shinyValue=p.tid xor p.sid xor (value and 0xFFFF) xor ((value ushr 16) and 0xFFFF)
-                if((pid%25L).toInt()==p.nature&&(value and 1)==requiredParity&&shinyValue>=8&&gen3TransferGender(p.copy(pid=pid),genderRate)==p.gender)return pid
+                if((pid%25L).toInt()==p.nature&&(value and 1)==requiredParity&&shinyValue>=8&&gen3TransferGender(p.copy(pid=pid),genderRate)==sourceGender)return pid
                 pid=(pid+50L) and 0xFFFFFFFFL
             }
         }
