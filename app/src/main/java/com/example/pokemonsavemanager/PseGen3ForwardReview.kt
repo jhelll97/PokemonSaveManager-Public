@@ -44,6 +44,7 @@ internal fun buildPseGen3ToGen7Review(
     append(pseGen3BallReviewLine(source.ball,conversionSource.ball,7))
     append("$pidNote\n")
     append(pseGen3AbilityReviewLine(source,abilityId,7))
+    append("Current PP: ${source.movePP.joinToString("/")} is stored unchanged in native PK7.\n")
     append("Markings: native Gen 3 one-bit value 0x$sourceMarkingsHex → Gen 7 blue marking states 0x$destinationMarkingsHex.\n")
     append("Language: native Gen 3 ID ${source.language} is stored unchanged in native PK7.\n")
     append("Origin: ${requireNotNull(gen3CompatibleOriginTitle(source.originGame))} (ID ${source.originGame}) is stored unchanged in native PK7.\n")

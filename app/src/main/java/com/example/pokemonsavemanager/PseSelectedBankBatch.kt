@@ -2163,6 +2163,9 @@ internal fun buildGen3ToGen7Pk7Bytes(
     require(ppUps.all { it in 0..3 }&&(0..3).all { source.moves[it]!=0||ppUps[it]==0 }){
         "The source PP-Up data cannot be preserved exactly."
     }
+    require(source.movePP.all { it in 0..64 }){
+        "The source current-PP data cannot be preserved exactly."
+    }
     val pk=ByteArray(storedSize)
     writeGen1ToGen4U32(pk,0x00,randomU32(java.security.SecureRandom()))
     writeGen1ToGen4U16(pk,0x04,0)
@@ -2190,7 +2193,7 @@ internal fun buildGen3ToGen7Pk7Bytes(
     val expectedNickname=if(source.nickname.isBlank())speciesName else source.nickname
     writeString(pk,0x40,26,expectedNickname)
     val expectedMoves=IntArray(4){source.moves.getOrElse(it){0}}
-    val expectedMovePp=IntArray(4){i->val move=expectedMoves[i];if(move==0)0 else (source.movePP.getOrElse(i){0} and 0x3F).coerceIn(0,63)}
+    val expectedMovePp=IntArray(4){i->if(expectedMoves[i]==0)0 else source.movePP.getOrElse(i){0}}
     for(i in 0..3) {
         val move=expectedMoves[i]
         writeGen1ToGen4U16(pk,0x5A+i*2,move)
