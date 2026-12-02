@@ -2777,7 +2777,10 @@ internal fun buildGen1ToGen7Pk7Bytes(
     pk[0xE0]=0
     pk[0xE1]=0
     pk[0xE2]=0
-    val language=destinationLanguage.coerceIn(1,10)
+    require(destinationLanguage in setOf(1,2,3,4,5,7,8,9,10)){
+        "The Generation 7 destination language could not be represented safely."
+    }
+    val language=destinationLanguage
     pk[0xE3]=language.toByte()
     updateChecksum(pk)
     return BuiltGen1ToGen7Pk7(encrypt(pk),dex,nature,transferExperience,pid,shiny,gender,fateful,nickname,custom,healedPp,ivs,language,metYear,metMonth,metDay,trainerName,transferMeta.baseFriendship,transferMeta.abilityId,transferMeta.abilityNumber)
