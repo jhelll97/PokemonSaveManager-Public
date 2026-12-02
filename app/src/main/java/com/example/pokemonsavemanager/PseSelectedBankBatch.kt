@@ -2555,49 +2555,70 @@ internal fun verifyGen1ToGen7Pk7Bytes(
     handlerName:String
 ):ByteArray {
     val pokemon=converted?:throw IllegalArgumentException("The converted PK7 could not be parsed.")
+    val native=decryptPk6Bytes(built.encrypted,built.encrypted.size)
+    val pid=readPk6U32(native,0x18)
+    val shiny=(source.tid xor (pid.toInt() and 0xFFFF) xor ((pid.toInt() ushr 16) and 0xFFFF))<16
+    val genderForm=native[0x1D].toInt() and 0xFF
+    val ivWord=readPk6U32(native,0x74)
+    val moves=IntArray(4){readPk6U16(native,0x5A+it*2)}
+    val movePp=IntArray(4){native[0x62+it].toInt() and 0xFF}
+    val nativePpUps=IntArray(4){native[0x66+it].toInt() and 0x03}
+    val evs=IntArray(6){native[0x1E+it].toInt() and 0xFF}
+    val ivs=IntArray(6){((ivWord ushr (it*5)) and 31L).toInt()}
+    var checksum=0
+    var checksumOffset=0x08
+    while(checksumOffset+1<native.size) {
+        checksum=(checksum+readPk6U16(native,checksumOffset)) and 0xFFFF
+        checksumOffset+=2
+    }
     val mismatch=when {
-        !pokemon.checksumValid->"PK7 checksum"
-        pokemon.species!=built.dex->"species"
-        pokemon.nickname!=built.nickname->"nickname"
-        pokemon.isNicknamed!=built.customNickname->"nickname flag"
-        pokemon.heldItem!=0->"held item"
-        pokemon.tid!=source.tid->"Trainer ID"
-        pokemon.sid!=0->"Secret ID"
-        pokemon.experience!=built.transferExperience->"experience"
-        pokemon.ability!=built.abilityId->"ability"
-        pokemon.abilityNumber!=built.abilityNumber->"ability slot"
-        pokemon.pid!=built.pid->"PID"
-        pokemon.nature!=built.nature->"nature"
-        pokemon.gender!=built.gender->"gender"
-        pokemon.form!=0->"form"
-        pokemon.evs.any { it!=0 }->"EVs"
-        !pokemon.moves.contentEquals(source.moves)->"moves"
-        !pokemon.movePP.contentEquals(built.healedPp)->"move PP"
-        !ppUps.contentEquals(source.movePpUps)->"move PP Ups"
-        !pokemon.ivs.contentEquals(built.ivs)->"IVs"
-        pokemon.isEgg->"Egg flag"
-        pokemon.otName!=source.otName->"Original Trainer name"
-        pokemon.friendship!=built.baseFriendship->"friendship"
-        pokemon.currentHandler!=1->"current handler"
-        handlerName!=built.trainerName->"current handler name"
-        pokemon.pokerusDays!=0||pokemon.pokerusStrain!=0->"Pokérus"
-        pokemon.shiny!=built.shiny->"shiny state"
-        pokemon.language!=built.language->"language"
-        pokemon.markingValue!=0->"markings"
-        pokemon.fatefulEncounter!=built.fateful->"fateful encounter flag"
-        pokemon.relearnMoves.any { it!=0 }->"relearn moves"
-        pokemon.eggLocation!=0->"Egg location"
-        pokemon.metLocation!=30013->"met location"
-        pokemon.ball!=4->"Poké Ball"
-        pokemon.metLevel!=source.level.coerceIn(1,100)->"met level"
-        pokemon.otGender!=0->"Original Trainer gender"
-        pokemon.originGame!=35->"origin game"
-        pokemon.country!=0->"country"
-        pokemon.region!=0->"region"
-        pokemon.consoleRegion!=0->"console region"
-        pokemon.eggYear!=0||pokemon.eggMonth!=0||pokemon.eggDay!=0->"Egg date"
-        pokemon.metYear!=built.metYear||pokemon.metMonth!=built.metMonth||pokemon.metDay!=built.metDay->"met date"
-        pokemon.hyperTrainFlags!=0->"Hyper Training flags"
+        !pokemon.checksumValid||readPk6U16(native,0x06)!=checksum->"PK7 checksum"
+        readPk6U16(native,0x08)!=built.dex->"species"
+        readPk6String(native,0x40,26)!=built.nickname->"nickname"
+        ((ivWord ushr 31) and 1L)!=(if(built.customNickname)1L else 0L)->"nickname flag"
+        readPk6U16(native,0x0A)!=0->"held item"
+        readPk6U16(native,0x0C)!=source.tid->"Trainer ID"
+        readPk6U16(native,0x0E)!=0->"Secret ID"
+        readPk6U32(native,0x10)!=built.transferExperience->"experience"
+        (native[0x14].toInt() and 0xFF)!=built.abilityId->"ability"
+        (native[0x15].toInt() and 0x07)!=built.abilityNumber->"ability slot"
+        pid!=built.pid->"PID"
+        (native[0x1C].toInt() and 0xFF)!=built.nature->"nature"
+        ((genderForm ushr 1) and 3)!=built.gender->"gender"
+        (genderForm ushr 3)!=0->"form"
+        !evs.contentEquals(IntArray(6))->"EVs"
+        !moves.contentEquals(source.moves)->"moves"
+        !movePp.contentEquals(built.healedPp)->"move PP"
+        !nativePpUps.contentEquals(source.movePpUps)||!ppUps.contentEquals(source.movePpUps)->"move PP Ups"
+        !ivs.contentEquals(built.ivs)->"IVs"
+        ((ivWord ushr 30) and 1L)!=0L->"Egg flag"
+        readPk6String(native,0xB0,26)!=source.otName->"Original Trainer name"
+        (native[0xA2].toInt() and 0xFF)!=built.baseFriendship||
+            (native[0xCA].toInt() and 0xFF)!=built.baseFriendship->"friendship"
+        (native[0x93].toInt() and 0xFF)!=1->"current handler"
+        readPk6String(native,0x78,26)!=built.trainerName||handlerName!=built.trainerName->"current handler name"
+        (native[0x2B].toInt() and 0xFF)!=0->"Pokérus"
+        shiny!=built.shiny->"shiny state"
+        (native[0xE3].toInt() and 0xFF)!=built.language->"language"
+        readPk6U16(native,0x16)!=0->"markings"
+        ((genderForm and 1)!=0)!=built.fateful->"fateful encounter flag"
+        (0 until 4).any{readPk6U16(native,0x6A+it*2)!=0}->"relearn moves"
+        readPk6U16(native,0xD8)!=0->"Egg location"
+        readPk6U16(native,0xDA)!=30013->"met location"
+        (native[0xDC].toInt() and 0xFF)!=4->"Poké Ball"
+        (native[0xDD].toInt() and 0x7F)!=source.level.coerceIn(1,100)->"met level"
+        ((native[0xDD].toInt() ushr 7) and 1)!=0->"Original Trainer gender"
+        (native[0xDF].toInt() and 0xFF)!=35->"origin game"
+        (native[0xE0].toInt() and 0xFF)!=0->"country"
+        (native[0xE1].toInt() and 0xFF)!=0->"region"
+        (native[0xE2].toInt() and 0xFF)!=0->"console region"
+        (native[0xD1].toInt() and 0xFF)!=0||
+            (native[0xD2].toInt() and 0xFF)!=0||
+            (native[0xD3].toInt() and 0xFF)!=0->"Egg date"
+        (native[0xD4].toInt() and 0xFF)!=built.metYear||
+            (native[0xD5].toInt() and 0xFF)!=built.metMonth||
+            (native[0xD6].toInt() and 0xFF)!=built.metDay->"met date"
+        (native[0xDE].toInt() and 0xFF)!=0->"Hyper Training flags"
         else->null
     }
     require(mismatch==null){"The converted PK7 differs in $mismatch."}
