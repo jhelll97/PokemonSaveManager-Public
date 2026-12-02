@@ -53959,6 +53959,7 @@ class MainActivity : Activity() {
                 val genderRate = speciesJson.optInt("gender_rate", -1)
 
                 var firstAbility = 0
+                var firstAbilityNumber = 0
                 var hiddenAbility = 0
                 val abilities = pokemonJson.optJSONArray("abilities")
                 if (abilities != null) {
@@ -53967,12 +53968,19 @@ class MainActivity : Activity() {
                         val abilityObj = item.optJSONObject("ability") ?: continue
                         val id = parseIdFromPokeApiUrl(abilityObj.optString("url")) ?: continue
                         if (item.optBoolean("is_hidden", false)) hiddenAbility = id
-                        else if (firstAbility == 0) firstAbility = id
+                        else if (firstAbility == 0) {
+                            val slot = item.optInt("slot", 0)
+                            if (slot in 1..2) {
+                                firstAbility = id
+                                firstAbilityNumber = slot
+                            }
+                        }
                     }
                 }
                 val abilityId = if (hiddenAbility != 0) hiddenAbility else firstAbility
                 if (abilityId == 0) throw IllegalStateException("Ability data unavailable")
-                val abilityNumber = if (hiddenAbility != 0) 4 else 1
+                val abilityNumber = if (hiddenAbility != 0) 4 else firstAbilityNumber
+                if (abilityNumber !in listOf(1, 2, 4)) throw IllegalStateException("Ability slot data unavailable")
 
                 val ppMap = HashMap<Int, Int>()
                 for (moveId in moves.filter { it in 1..251 }.distinct()) {
