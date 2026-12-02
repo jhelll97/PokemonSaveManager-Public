@@ -12098,17 +12098,9 @@ class MainActivity : Activity() {
         writeU16LE(out,0x80,0)
         val encrypted=encryptPk5(out)
         val q=parsePk5(encrypted,false)?:error("The converted PK5 could not be parsed.")
-        if(verifyExactNative){
-            val expectedNative=out.copyOf()
-            var expectedChecksum=0
-            for(offset in 0x08 until 0x88 step 2)
-                expectedChecksum=(expectedChecksum+readU16LE(expectedNative,offset)) and 0xFFFF
-            writeU16LE(expectedNative,0x06,expectedChecksum)
-            val native=decryptPk5(encrypted)?:error("The converted PK5 could not be decrypted.")
-            require(q.checksumValid&&native.contentEquals(expectedNative)){
-                "The converted PK5 native bytes or checksum changed during encryption and reopen verification."
-            }
-        }else require(q.checksumValid&&!q.isEgg&&q.pid==targetPid&&q.species==p.species&&q.tid==p.tid&&q.sid==p.sid&&
+        if(verifyExactNative)
+            requireExactPk5Native(out,decryptPk5(encrypted),q.checksumValid)
+        else require(q.checksumValid&&!q.isEgg&&q.pid==targetPid&&q.species==p.species&&q.tid==p.tid&&q.sid==p.sid&&
             q.nickname==p.nickname&&q.isNicknamed==p.isNicknamed&&q.otName==p.otName&&q.experience==p.experience&&
             q.ability==p.ability&&q.abilityNumber==p.abilityNumber&&q.nature==p.nature&&q.gender==p.gender&&
             q.form==p.form&&q.fatefulEncounter==p.fatefulEncounter&&q.shiny==p.shiny&&q.heldItem==0&&
