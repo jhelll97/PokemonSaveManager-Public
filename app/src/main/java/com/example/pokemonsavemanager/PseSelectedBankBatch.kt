@@ -2135,7 +2135,11 @@ internal data class BuiltGen3ToGen7Pk7(
     val expectedGender:Int,
     val trainerName:String,
     val baseFriendship:Int,
-    val abilityId:Int
+    val abilityId:Int,
+    val handlerGender:Int,
+    val metYear:Int,
+    val metMonth:Int,
+    val metDay:Int
 )
 
 internal fun buildGen3ToGen7Pk7Bytes(
@@ -2194,15 +2198,19 @@ internal fun buildGen3ToGen7Pk7Bytes(
     if(custom)ivWord=ivWord or 0x80000000L
     writeGen1ToGen4U32(pk,0x74,ivWord)
     writeString(pk,0x78,26,trainerName)
-    pk[0x92]=if(trainerGender.equals("Female",true))1 else 0
+    val handlerGender=if(trainerGender.equals("Female",true))1 else 0
+    pk[0x92]=handlerGender.toByte()
     pk[0x93]=1
     pk[0xA2]=baseFriendship.toByte()
     writeString(pk,0xB0,26,source.otName)
     pk[0xCA]=source.friendship.coerceIn(0,255).toByte()
     val calendar=java.util.Calendar.getInstance()
-    pk[0xD4]=(calendar.get(java.util.Calendar.YEAR)-2000).coerceIn(0,255).toByte()
-    pk[0xD5]=(calendar.get(java.util.Calendar.MONTH)+1).toByte()
-    pk[0xD6]=calendar.get(java.util.Calendar.DAY_OF_MONTH).toByte()
+    val metYear=(calendar.get(java.util.Calendar.YEAR)-2000).coerceIn(0,255)
+    val metMonth=calendar.get(java.util.Calendar.MONTH)+1
+    val metDay=calendar.get(java.util.Calendar.DAY_OF_MONTH)
+    pk[0xD4]=metYear.toByte()
+    pk[0xD5]=metMonth.toByte()
+    pk[0xD6]=metDay.toByte()
     writeGen1ToGen4U16(pk,0xD8,0)
     writeGen1ToGen4U16(pk,0xDA,30001)
     pk[0xDC]=source.ball.toByte()
@@ -2214,7 +2222,11 @@ internal fun buildGen3ToGen7Pk7Bytes(
     pk[0xE2]=0
     pk[0xE3]=source.language.toByte()
     updateChecksum(pk)
-    return BuiltGen3ToGen7Pk7(encrypt(pk),pid,custom,expectedNickname,expectedMoves,expectedMovePp,expectedEvs,expectedIvs,expectedGender,trainerName,baseFriendship,abilityId)
+    return BuiltGen3ToGen7Pk7(
+        encrypt(pk),pid,custom,expectedNickname,expectedMoves,expectedMovePp,
+        expectedEvs,expectedIvs,expectedGender,trainerName,baseFriendship,
+        abilityId,handlerGender,metYear,metMonth,metDay
+    )
 }
 
 private fun gen3ToGen7Pk7Mismatch(
@@ -2224,43 +2236,78 @@ private fun gen3ToGen7Pk7Mismatch(
     handlerName:String,
     verifiedRaw:ByteArray,
     ppUps:IntArray
-):String?=when {
-    !pokemon.checksumValid->"PK7 checksum"
-    pokemon.species!=source.species->"species"
-    pokemon.tid!=source.tid->"Trainer ID"
-    pokemon.sid!=source.sid->"Secret ID"
-    pokemon.shiny!=source.shiny->"shiny state"
-    pokemon.experience!=source.experience->"experience"
-    pokemon.ability!=built.abilityId->"ability"
-    pokemon.abilityNumber!=source.abilityNumber->"ability slot"
-    pokemon.pid!=built.pid->"PID"
-    pokemon.nature!=source.nature->"nature"
-    pokemon.gender!=built.expectedGender->"gender"
-    pokemon.nickname!=built.expectedNickname->"nickname"
-    pokemon.isNicknamed!=built.customNickname->"nickname flag"
-    pokemon.otName!=source.otName->"Original Trainer name"
-    handlerName!=built.trainerName->"current handler name"
-    !pokemon.evs.contentEquals(built.expectedEvs)->"EVs"
-    !pokemon.moves.contentEquals(built.expectedMoves)->"moves"
-    !pokemon.movePP.contentEquals(built.expectedMovePp)->"move PP"
-    !pokemon.ivs.contentEquals(built.expectedIvs)->"IVs"
-    pokemon.currentHandler!=1->"current handler"
-    pokemon.friendship!=built.baseFriendship->"current handler friendship"
-    pokemon.pokerusDays!=(source.pokerusDays and 0xF)||pokemon.pokerusStrain!=(source.pokerusStrain and 0xF)->"Pokérus"
-    pokemon.isEgg->"Egg flag"
-    pokemon.heldItem!=0->"held item"
-    pokemon.eggLocation!=0->"Egg location"
-    pokemon.metLocation!=30001->"met location"
-    pokemon.ball!=source.ball->"Ball"
-    pokemon.metLevel!=source.metLevel->"met level"
-    pokemon.originGame!=source.originGame->"origin game"
-    pokemon.language!=source.language->"language"
-    verifiedRaw.size<=0xCA->"decrypted PK7 metadata length"
-    (verifiedRaw[0x93].toInt() and 0xFF)!=1->"raw current handler"
-    (verifiedRaw[0xA2].toInt() and 0xFF)!=built.baseFriendship->"raw current handler friendship"
-    (verifiedRaw[0xCA].toInt() and 0xFF)!=source.friendship.coerceIn(0,255)->"raw Original Trainer friendship"
-    (0..3).any { i->(verifiedRaw[0x66+i].toInt() and 3)!=if(built.expectedMoves[i]==0)0 else ppUps[i] }->"PP-Up data"
-    else->null
+):String? {
+    if(verifiedRaw.size!=built.encrypted.size||verifiedRaw.size<=0xE3)
+        return "decrypted PK7 metadata length"
+    val pid=readPk6U32(verifiedRaw,0x18)
+    val shiny=(source.tid xor source.sid xor (pid.toInt() and 0xFFFF) xor
+        ((pid.toInt() ushr 16) and 0xFFFF))<16
+    val genderForm=verifiedRaw[0x1D].toInt() and 0xFF
+    val ivWord=readPk6U32(verifiedRaw,0x74)
+    val moves=IntArray(4){readPk6U16(verifiedRaw,0x5A+it*2)}
+    val movePp=IntArray(4){verifiedRaw[0x62+it].toInt() and 0xFF}
+    val nativePpUps=IntArray(4){verifiedRaw[0x66+it].toInt() and 0x03}
+    val evs=IntArray(6){verifiedRaw[0x1E+it].toInt() and 0xFF}
+    val ivs=IntArray(6){((ivWord ushr (it*5)) and 31L).toInt()}
+    var checksum=0
+    var checksumOffset=0x08
+    while(checksumOffset+1<verifiedRaw.size) {
+        checksum=(checksum+readPk6U16(verifiedRaw,checksumOffset)) and 0xFFFF
+        checksumOffset+=2
+    }
+    return when {
+        !pokemon.checksumValid||readPk6U16(verifiedRaw,0x06)!=checksum->"PK7 checksum"
+        readPk6U16(verifiedRaw,0x04)!=0->"sanity field"
+        readPk6U16(verifiedRaw,0x08)!=source.species->"species"
+        readPk6U16(verifiedRaw,0x0C)!=source.tid->"Trainer ID"
+        readPk6U16(verifiedRaw,0x0E)!=source.sid->"Secret ID"
+        shiny!=source.shiny->"shiny state"
+        readPk6U32(verifiedRaw,0x10)!=source.experience->"experience"
+        (verifiedRaw[0x14].toInt() and 0xFF)!=built.abilityId->"ability"
+        (verifiedRaw[0x15].toInt() and 0x07)!=source.abilityNumber.coerceIn(1,2)->"ability slot"
+        readPk6U16(verifiedRaw,0x16)!=0->"markings"
+        pid!=built.pid->"PID"
+        (verifiedRaw[0x1C].toInt() and 0xFF)!=source.nature.coerceIn(0,24)->"nature"
+        ((genderForm ushr 1) and 3)!=built.expectedGender->"gender"
+        (genderForm ushr 3)!=0->"form"
+        (genderForm and 1)!=0->"fateful encounter flag"
+        !evs.contentEquals(built.expectedEvs)->"EVs"
+        (verifiedRaw[0x2B].toInt() and 0xFF)!=
+            (((source.pokerusStrain and 0xF) shl 4) or (source.pokerusDays and 0xF))->"Pokérus"
+        readPk6String(verifiedRaw,0x40,26)!=built.expectedNickname->"nickname"
+        ((ivWord ushr 31) and 1L)!=(if(built.customNickname)1L else 0L)->"nickname flag"
+        !moves.contentEquals(built.expectedMoves)->"moves"
+        !movePp.contentEquals(built.expectedMovePp)->"move PP"
+        !nativePpUps.contentEquals(ppUps)->"PP-Up data"
+        (0 until 4).any{readPk6U16(verifiedRaw,0x6A+it*2)!=0}->"relearn moves"
+        !ivs.contentEquals(built.expectedIvs)->"IVs"
+        ((ivWord ushr 30) and 1L)!=0L->"Egg flag"
+        readPk6String(verifiedRaw,0x78,26)!=built.trainerName||
+            handlerName!=built.trainerName->"current handler name"
+        (verifiedRaw[0x92].toInt() and 0xFF)!=built.handlerGender->"current handler gender"
+        (verifiedRaw[0x93].toInt() and 0xFF)!=1->"current handler"
+        (verifiedRaw[0xA2].toInt() and 0xFF)!=built.baseFriendship->"current handler friendship"
+        readPk6String(verifiedRaw,0xB0,26)!=source.otName->"Original Trainer name"
+        (verifiedRaw[0xCA].toInt() and 0xFF)!=source.friendship.coerceIn(0,255)->"Original Trainer friendship"
+        (verifiedRaw[0xD1].toInt() and 0xFF)!=0||
+            (verifiedRaw[0xD2].toInt() and 0xFF)!=0||
+            (verifiedRaw[0xD3].toInt() and 0xFF)!=0->"Egg date"
+        (verifiedRaw[0xD4].toInt() and 0xFF)!=built.metYear||
+            (verifiedRaw[0xD5].toInt() and 0xFF)!=built.metMonth||
+            (verifiedRaw[0xD6].toInt() and 0xFF)!=built.metDay->"met date"
+        readPk6U16(verifiedRaw,0xD8)!=0->"Egg location"
+        readPk6U16(verifiedRaw,0xDA)!=30001->"met location"
+        (verifiedRaw[0xDC].toInt() and 0xFF)!=source.ball->"Ball"
+        (verifiedRaw[0xDD].toInt() and 0x7F)!=(source.metLevel and 0x7F)->"met level"
+        ((verifiedRaw[0xDD].toInt() ushr 7) and 1)!=0->"Original Trainer gender"
+        (verifiedRaw[0xDE].toInt() and 0xFF)!=0->"Hyper Training flags"
+        (verifiedRaw[0xDF].toInt() and 0xFF)!=source.originGame->"origin game"
+        (verifiedRaw[0xE0].toInt() and 0xFF)!=0->"country"
+        (verifiedRaw[0xE1].toInt() and 0xFF)!=0->"region"
+        (verifiedRaw[0xE2].toInt() and 0xFF)!=0->"console region"
+        (verifiedRaw[0xE3].toInt() and 0xFF)!=source.language->"language"
+        else->null
+    }
 }
 
 internal fun verifyGen3ToGen7Pk7Bytes(
