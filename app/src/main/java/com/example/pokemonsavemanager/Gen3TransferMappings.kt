@@ -21,6 +21,31 @@ internal fun gen3CompatibleOriginTitle(id:Int):String?=when(id){
     else->null
 }
 
+internal fun gen3ToGen7PreflightRejection(p:MainActivity.PokemonEntry):String?=when{
+    !p.checksumValid->"The source PK3 checksum is invalid."
+    p.species !in 1..386->"Species #${p.species} is outside the Generation 3 catalogue."
+    p.species==386->"Deoxys form is title-dependent in Generation 3, so PSE will not guess a native Gen 7 form."
+    p.form!=0->"Form ${p.form} has no verified direct Gen 3 to Gen 7 mapping."
+    p.isEgg->"Eggs do not have a verified Gen 3 to Gen 7 PSE conversion."
+    p.heldItem!=0->"Held item #${p.heldItem} cannot be mapped safely because Generation 3 and Generation 7 item IDs are not interchangeable."
+    canonicalGen3AbilityId(p.species,p.abilityNumber)==null->"The source ability slot has no canonical Generation 3 ability mapping."
+    p.abilityNumber !in 1..2->"The source ability slot is not representable by this route."
+    p.nature !in 0..24->"The source nature is invalid."
+    p.moves.any{it !in 0..354}->"A source move is outside the Generation 3 move catalogue."
+    p.movePP.any{it !in 0..64}->"A source move PP value is outside the native Generation 3 range."
+    p.moves.indices.any{p.moves[it]==0&&p.movePP[it]!=0}->"An empty move slot contains PP data that cannot be preserved."
+    p.ivs.any{it !in 0..31}->"The source IV data is invalid."
+    p.evs.any{it !in 0..255}||p.evs.sum()>510->"The source EV data exceeds destination limits."
+    p.markingValue !in 0..0x0F->"The source Generation 3 marking value cannot be represented safely."
+    p.ball !in 1..12->"Ball ID ${p.ball} has no verified direct Gen 3 to Gen 7 mapping."
+    gen3CompatibleOriginTitle(p.originGame)==null->"Origin game ID ${p.originGame} is not a documented native Generation 3 title."
+    p.language !in setOf(1,2,3,4,5,7)->"Language ID ${p.language} is not a native Generation 3 language value."
+    p.nickname.isBlank()||p.nickname.any{it=='\uFFFD'||it.code<0x20}->"The nickname cannot be represented exactly by the native PK7 writer."
+    p.otName.isBlank()||p.otName.any{it=='\uFFFD'||it.code<0x20}->"The Original Trainer name cannot be represented exactly by the native PK7 writer."
+    p.metLevel !in 0..100->"The source met level is outside the native Generation 3 range."
+    else->null
+}
+
 internal fun gen3ToGen4PidLegaliseRejection(species:Int,pid:Int,abilityNumber:Int):String?{
     if(((pid and 1)+1)==abilityNumber)return null
     return when(species){
