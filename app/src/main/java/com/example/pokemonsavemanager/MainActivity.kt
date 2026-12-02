@@ -12214,7 +12214,9 @@ class MainActivity : Activity() {
             require(gen5DestinationSlotIsStructurallyEmpty(original,target)){"The selected Gen 5 slot is no longer structurally empty. Nonzero records were left unchanged."}
             val save=original.copyOf();pk5.copyInto(save,offset)
             val staged=parsePk5(save.copyOfRange(offset,offset+136),false)?:error("The staged PK5 could not be parsed.")
-            require(sameGen4ToGen5Pk5(staged,p.converted)){"The staged PK5 differs from the reviewed conversion."}
+            require((p.sourceGeneration==3&&save.copyOfRange(offset,offset+136).contentEquals(pk5)&&staged.checksumValid&&
+                gen4Pk4PpUps(save.copyOfRange(offset,offset+136)).contentEquals(gen3MovePpUps(bank)))||
+                (p.sourceGeneration!=3&&sameGen4ToGen5Pk5(staged,p.converted))){"The staged PK5 differs from the reviewed conversion."}
             registerGen1ToGen5Pokedex(save,profile,staged)
             updateGen5BoxChecksum(save,box,profile)
             require(gen5BoxChecksumValid(save,box,profile)&&gen5ChecksumTableValid(save,profile)&&gen1ToGen5DexRegistered(save,profile,staged)){
@@ -12241,7 +12243,9 @@ class MainActivity : Activity() {
             require(gen5BoxChecksumValid(written,box,reopenedProfile)&&gen5ChecksumTableValid(written,reopenedProfile)&&
                 gen1ToGen5DexRegistered(written,reopenedProfile,staged)){"The written Gen 5 save failed checksum or Pokédex validation."}
             val actual=written.copyOfRange(offset,offset+136);val reopened=parsePk5(actual,false)
-            require(actual.contentEquals(pk5)&&reopened!=null&&sameGen4ToGen5Pk5(reopened,p.converted)){
+            require(actual.contentEquals(pk5)&&reopened!=null&&
+                ((p.sourceGeneration==3&&reopened.checksumValid&&gen4Pk4PpUps(actual).contentEquals(gen3MovePpUps(bank)))||
+                    (p.sourceGeneration!=3&&sameGen4ToGen5Pk5(reopened,p.converted)))){
                 "The exact converted PK5 did not persist."
             }
             require(destinationMatches(save)&&genToGen5BankStillBound(p)&&
