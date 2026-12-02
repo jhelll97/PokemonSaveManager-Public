@@ -47227,6 +47227,7 @@ class MainActivity : Activity() {
         p.moves.indices.any{p.moves[it]==0&&p.movePP[it]!=0}->"An empty move slot contains PP data that cannot be preserved."
         p.ivs.any{it !in 0..31}->"The source IV data is invalid."
         p.evs.any{it !in 0..255}||p.evs.sum()>510->"The source EV data exceeds destination limits."
+        p.markingValue !in 0..0x0F->"The source Generation 3 marking value cannot be represented safely."
         p.ball !in 1..12->"Ball ID ${p.ball} has no verified direct Gen 3 to Gen 7 mapping."
         p.originGame !in 1..5->"Origin game ID ${p.originGame} is not a verified Generation 3 title."
         p.language !in setOf(1,2,3,4,5,7,8,9,10)->"Language ID ${p.language} cannot be represented safely in native PK7."

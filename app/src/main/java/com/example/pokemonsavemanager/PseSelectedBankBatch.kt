@@ -2136,6 +2136,7 @@ internal data class BuiltGen3ToGen7Pk7(
     val trainerName:String,
     val baseFriendship:Int,
     val abilityId:Int,
+    val expectedMarkings:Int,
     val handlerGender:Int,
     val metYear:Int,
     val metMonth:Int,
@@ -2172,7 +2173,10 @@ internal fun buildGen3ToGen7Pk7Bytes(
     writeGen1ToGen4U32(pk,0x10,source.experience)
     pk[0x14]=abilityId.toByte()
     pk[0x15]=source.abilityNumber.coerceIn(1,2).toByte()
-    writeGen1ToGen4U16(pk,0x16,0)
+    require(source.markingValue in 0..0x0F){"The source Generation 3 markings cannot be represented safely."}
+    var expectedMarkings=0
+    for(i in 0..3)if(((source.markingValue ushr i) and 1)!=0)expectedMarkings=expectedMarkings or (1 shl(i*2))
+    writeGen1ToGen4U16(pk,0x16,expectedMarkings)
     val pid=forceShinyState(source.pid,source.tid,source.sid,source.shiny)
     writeGen1ToGen4U32(pk,0x18,pid)
     pk[0x1C]=source.nature.coerceIn(0,24).toByte()
@@ -2225,7 +2229,7 @@ internal fun buildGen3ToGen7Pk7Bytes(
     return BuiltGen3ToGen7Pk7(
         encrypt(pk),pid,custom,expectedNickname,expectedMoves,expectedMovePp,
         expectedEvs,expectedIvs,expectedGender,trainerName,baseFriendship,
-        abilityId,handlerGender,metYear,metMonth,metDay
+        abilityId,expectedMarkings,handlerGender,metYear,metMonth,metDay
     )
 }
 
@@ -2265,7 +2269,8 @@ private fun gen3ToGen7Pk7Mismatch(
         readPk6U32(verifiedRaw,0x10)!=source.experience->"experience"
         (verifiedRaw[0x14].toInt() and 0xFF)!=built.abilityId->"ability"
         (verifiedRaw[0x15].toInt() and 0x07)!=source.abilityNumber.coerceIn(1,2)->"ability slot"
-        readPk6U16(verifiedRaw,0x16)!=0->"markings"
+        readPk6U16(verifiedRaw,0x16)!=built.expectedMarkings||
+            pokemon.markingValue!=built.expectedMarkings->"markings"
         pid!=built.pid->"PID"
         (verifiedRaw[0x1C].toInt() and 0xFF)!=source.nature.coerceIn(0,24)->"nature"
         ((genderForm ushr 1) and 3)!=built.expectedGender->"gender"
