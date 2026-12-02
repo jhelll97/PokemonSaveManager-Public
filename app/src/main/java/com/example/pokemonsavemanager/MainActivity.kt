@@ -47123,14 +47123,6 @@ class MainActivity : Activity() {
         }
     }
 
-    internal data class Gen3ToGen7TransferMeta(
-        val speciesName:String,
-        val baseFriendship:Int,
-        val genderRate:Int,
-        val abilityId:Int,
-        val baseFriendshipLegalised:Boolean=false
-    )
-
     private fun loadGen3ToGen7TransferMetaAsync(
         p:PokemonEntry,targetGeneration:Int=7,baseFriendshipOverride:Int?=null,
         done:(Gen3ToGen7TransferMeta?)->Unit
@@ -49415,13 +49407,10 @@ class MainActivity : Activity() {
             if(loading.isShowing)loading.dismiss()
             if(!snapshotsMatch())return@loadGen3ToGen7TransferMetaAsync showDialog("Gen 3 → Gen 7","The destination or Bank record changed during preparation. Nothing was changed.")
             if(meta==null){
-                AlertDialog.Builder(this).setTitle("Gen 3 → Gen 7 Legalise")
-                    .setMessage("PSE resolved the exact Generation 3 species name, gender and canonical ability #$sourceAbility, but could not load the destination species base-friendship value.\n\nLegalise can set native PK7 current-handler friendship to the exact source PK3 friendship ${source.friendship}. Original Trainer friendship remains ${source.friendship} in its separate native PK7 field. This changes destination handling metadata and does not claim an official transfer, legality certification or verified provenance.\n\nCancel leaves the Bank record and destination unchanged.")
-                    .setNegativeButton("Cancel",null)
-                    .setPositiveButton("Use source friendship"){_,_->
-                        if(!snapshotsMatch())showDialog("Gen 3 → Gen 7","The destination or Bank record changed after Legalise review. Nothing was changed.")
-                        else prepareGen3ForwardTransfer(bankFile,shown,legaliseBall,source.friendship)
-                    }.show()
+                showPseGen3ToGen7FriendshipLegaliseDialog(this,sourceAbility,source.friendship){
+                    if(!snapshotsMatch())showDialog("Gen 3 → Gen 7","The destination or Bank record changed after Legalise review. Nothing was changed.")
+                    else prepareGen3ForwardTransfer(bankFile,shown,legaliseBall,source.friendship)
+                }
                 return@loadGen3ToGen7TransferMetaAsync
             }
             val pk7=try{buildGen3ToGen7Pk7(bank,conversionSource,destination,trainer,meta)}catch(e:Exception){

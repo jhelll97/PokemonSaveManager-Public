@@ -3,6 +3,14 @@ package com.example.pokemonsavemanager
 import android.app.Activity
 import android.app.AlertDialog
 
+internal data class Gen3ToGen7TransferMeta(
+    val speciesName:String,
+    val baseFriendship:Int,
+    val genderRate:Int,
+    val abilityId:Int,
+    val baseFriendshipLegalised:Boolean=false
+)
+
 internal fun gen3CompatibleOriginTitle(id:Int):String?=when(id){
     1->"Pokémon Sapphire"
     2->"Pokémon Ruby"
@@ -45,6 +53,17 @@ internal fun showPseGen3BallLegaliseDialog(activity:Activity,targetGeneration:In
         .setMessage("This PK3 stores ball ID 0, which has no native Generation $targetGeneration ball mapping. PSE can map it to Poké Ball ID 4 only after your explicit choice. This changes destination metadata and does not claim official migration, legality certification or verified provenance. Cancel leaves the Bank record and destination unchanged.")
         .setNegativeButton("Cancel",null)
         .setPositiveButton("Poké Ball"){_,_->onConfirm()}
+        .show()
+}
+
+internal fun showPseGen3ToGen7FriendshipLegaliseDialog(
+    activity:Activity,sourceAbility:Int,sourceFriendship:Int,onConfirm:()->Unit
+){
+    AlertDialog.Builder(activity)
+        .setTitle("Gen 3 → Gen 7 Legalise")
+        .setMessage("PSE resolved the exact Generation 3 species name, gender and canonical ability #$sourceAbility, but could not load the destination species base-friendship value.\n\nLegalise can set native PK7 current-handler friendship to the exact source PK3 friendship $sourceFriendship. Original Trainer friendship remains $sourceFriendship in its separate native PK7 field. This changes destination handling metadata and does not claim an official transfer, legality certification or verified provenance.\n\nCancel leaves the Bank record and destination unchanged.")
+        .setNegativeButton("Cancel",null)
+        .setPositiveButton("Use source friendship"){_,_->onConfirm()}
         .show()
 }
 
