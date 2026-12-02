@@ -48552,12 +48552,11 @@ class MainActivity : Activity() {
                     "A hidden or unsupported ability slot cannot be mapped safely."
                 }
                 val sourceAbility=if(sourceGeneration==3){
-                    val ability=canonicalGen3AbilityId(p.species,wanted)
+                    // PK3 stores only the ability slot. Always derive its ability ID
+                    // from canonical Generation 3 species data; PokemonEntry.ability
+                    // is a cache and must never be treated as native PK3 identity.
+                    canonicalGen3AbilityId(p.species,wanted)
                         ?:error("Canonical Generation 3 ability-slot data is unavailable for species #${p.species} in source slot $wanted.")
-                    require(p.ability==0||ability==p.ability){
-                        "The PK3 has nonzero ability #${p.ability} in slot $wanted, but canonical Generation 3 data assigns ability #$ability to that slot."
-                    }
-                    ability
                 }else p.ability
                 val species=fetchJsonObject("https://pokeapi.co/api/v2/pokemon-species/${p.species}")
                     ?:error("Species metadata could not be loaded.")
@@ -48607,8 +48606,8 @@ class MainActivity : Activity() {
                 require(ability in 1..maxAbility){
                     "No exact non-hidden Generation $targetGeneration ability mapping exists for source ability slot $wanted."
                 }
-                require(ability==sourceAbility&&(p.ability==ability||(sourceGeneration==3&&p.ability==0))){
-                    "The Pokémon has ability #${p.ability} in slot $wanted, but Generation $targetGeneration resolves to ability #$ability. PSE will not change its ability or PID silently."
+                require(ability==sourceAbility&&(sourceGeneration==3||p.ability==ability)){
+                    "Source ability slot $wanted resolves to ability #$sourceAbility, but Generation $targetGeneration resolves to ability #$ability. PSE will not change its ability or PID silently."
                 }
                 Gen3ToGen4Meta(
                     prettyApiName(species.optString("name","Pokemon")),
@@ -48881,7 +48880,14 @@ class MainActivity : Activity() {
         if(!source.checksumValid||source.pid!=shown.pid||source.species!=shown.species||
             source.tid!=shown.tid||source.sid!=shown.sid)
             return showDialog("Gen 3 → Gen 5","The selected Bank record changed or failed its checksum. Nothing was changed.")
-        val needsPidLegalise=((source.pid.toInt() and 1)+1)!=source.abilityNumber
+        val sourceAbility=canonicalGen3AbilityId(source.species,source.abilityNumber)
+            ?:return showDialog("Gen 3 → Gen 5 blocked",
+                "Canonical Generation 3 ability-slot data is unavailable for species #${source.species} in source slot ${source.abilityNumber}.\n\nThe Bank record and destination were left unchanged.")
+        // Bind this route to native PK3 identity: species plus the saved ability
+        // slot. PK3 has no stored ability ID, so a stale derived cache cannot
+        // reject the conversion or be written as provenance.
+        val conversionSource=source.copy(ability=sourceAbility)
+        val needsPidLegalise=((conversionSource.pid.toInt() and 1)+1)!=conversionSource.abilityNumber
         if(needsPidLegalise&&!legalisePid){
             AlertDialog.Builder(this).setTitle("Legalise Gen 3 ability PID")
                 .setMessage("The saved PK3 ability flag conflicts with PID parity. PSE can keep the recorded ability slot by changing the PID while preserving nature, gender and shiny state. The reviewed direct Gen 5 conversion will show the final PID. Cancel leaves the Bank record and destination unchanged.")
@@ -48891,7 +48897,7 @@ class MainActivity : Activity() {
                 }.show()
             return
         }
-        gen3ToGen4PreflightRejection(source,legalisePid)?.let{
+        gen3ToGen4PreflightRejection(conversionSource,legalisePid)?.let{
             return showDialog("Gen 3 → Gen 5 blocked","$it\n\nThe Bank record and destination were left unchanged.")
         }
         source.moves.indices.firstOrNull{source.moves[it]==0&&source.movePP[it]!=0}?.let{slot->
@@ -48915,16 +48921,16 @@ class MainActivity : Activity() {
         val loading=AlertDialog.Builder(this).setTitle("Prepare Gen 3 → Gen 5")
             .setMessage("Resolving the destination-valid ability slot and preparing a verified native PK5…")
             .setCancelable(false).create();loading.show()
-        loadGen3ToGen4MetaAsync(source,5,3){meta,reason->
+        loadGen3ToGen4MetaAsync(conversionSource,5,3){meta,reason->
             if(loading.isShowing)loading.dismiss()
             if(!snapshotsMatch())return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 5","The destination or Bank record changed during preparation. Nothing was changed.")
             if(meta==null)return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 5 blocked",
                 (reason?:"Generation 5 conversion metadata could not be verified.")+"\n\nThe Bank record and destination were left unchanged.")
-            val plan=try{makeGen3ToGen4Plan(source,meta,legalisePid)}catch(e:Exception){
+            val plan=try{makeGen3ToGen4Plan(conversionSource,meta,legalisePid)}catch(e:Exception){
                 return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 5 blocked",
                     (e.message?:"No safe mapping is available.")+"\n\nThe Bank record and destination were left unchanged.")
             }
-            val bridge=try{buildGen3ToGen4Pk4(bank,source,destination,plan,false)}catch(e:Exception){
+            val bridge=try{buildGen3ToGen4Pk4(bank,conversionSource,destination,plan,false)}catch(e:Exception){
                 return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 5 blocked",e.message?:"The conversion bridge could not be prepared.")
             }
             val bridgeSource=parsePk4(bridge,false)
@@ -48935,7 +48941,7 @@ class MainActivity : Activity() {
             val converted=parsePk5(pk5,false)
                 ?:return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 5","The prepared PK5 could not be re-read.")
             val prepared=Gen4Gen5Prepared(
-                sourceGeneration=3,bankFile=canonical,bankBytes=bank,source=source,
+                sourceGeneration=3,bankFile=canonical,bankBytes=bank,source=conversionSource,
                 destination=destination,meta=meta,pk5=pk5,converted=converted,
                 destinationFile=file,sourceUri=openedUri,sourceLabel=openedLabel,gen3Plan=plan,
                 sourceBinding=sourceBinding
