@@ -13505,7 +13505,8 @@ class MainActivity : Activity() {
     }
 
     private fun buildGen5ToGen6Pk6(
-        raw:ByteArray,p:PokemonEntry,destination:ByteArray,trainer:TrainerData,targetGeneration:Int=6
+        raw:ByteArray,p:PokemonEntry,destination:ByteArray,trainer:TrainerData,targetGeneration:Int=6,
+        nativeGen3Verification:Boolean=false
     ):ByteArray{
         require(raw.size==136){"The preserved Gen 5 Bank record has an unexpected size."}
         require(
@@ -13540,7 +13541,11 @@ class MainActivity : Activity() {
         writeU16LE(out,0xD8,0);writeU16LE(out,0xDA,30001);out[0xDC]=p.ball.toByte()
         out[0xDD]=((p.metLevel and 0x7F) or ((p.otGender and 1) shl 7)).toByte();out[0xDF]=p.originGame.toByte();out[0xE3]=p.language.toByte()
         updatePk6Checksum(out);val encrypted=encryptPk6(out);val q=parsePk6(encrypted,0,PK6_STORED_SIZE,false,721)?:error("The converted PK6 could not be parsed.")
-        val mismatch=gen5ToGen6Pk6Mismatch(
+        val mismatch=if(nativeGen3Verification)gen3ToGen6Pk6NativeMismatch(
+            encrypted,q,p,pid,gen6Pk6HandlerName(encrypted),trainer.trainerName,
+            if(trainer.gender.equals("Female",true))1 else 0,
+            gen5ToGen6Markings(p.markingValue),gen6Pk6PpUps(encrypted),ups
+        )else gen5ToGen6Pk6Mismatch(
             q,p,pid,gen6Pk6HandlerName(encrypted),trainer.trainerName,
             gen5ToGen6Markings(p.markingValue),gen6Pk6PpUps(encrypted),ups
         )
@@ -49061,7 +49066,7 @@ class MainActivity : Activity() {
                 }
                 val bridge5=parsePk5(pk5,false)
                     ?:return@loadGen3ToGen7TransferMetaAsync showDialog("Gen 3 → Gen 6","The PK5 conversion bridge could not be reopened.")
-                val pk6=try{buildGen5ToGen6Pk6(pk5,bridge5,destination,trainer)}catch(e:Exception){
+                val pk6=try{buildGen5ToGen6Pk6(pk5,bridge5,destination,trainer,nativeGen3Verification=true)}catch(e:Exception){
                     return@loadGen3ToGen7TransferMetaAsync showDialog("Gen 3 → Gen 6 blocked",(e.message?:"No safe native PK6 mapping is available.")+"\n\nNothing was changed.")
                 }
                 val converted=parsePk6(pk6,0,PK6_STORED_SIZE,false,721)
