@@ -12769,7 +12769,7 @@ class MainActivity : Activity() {
         }
         if(confirmedMovePlan!=null&&confirmedMovePlan!=movePlan)
             return showDialog("Gen 5 → Gen 1","The reviewed move-removal plan changed. Nothing was changed.")
-        gen5ToGen2Blocker(source,true)?.let{
+        gen5ToGen2Blocker(source)?.let{
             return showDialog("Gen 5 → Gen 1 blocked","$it\n\nThe Bank record and destination were left unchanged.")
         }
         if(movePlan.removed.isNotEmpty()&&confirmedMovePlan==null){
@@ -13056,14 +13056,13 @@ class MainActivity : Activity() {
 
     private fun gen5ToGen2MovePlan(raw:ByteArray,p:PokemonEntry)=gen5MovePlan(raw,p,251)
 
-    private fun gen5ToGen2Blocker(p:PokemonEntry,allowReviewedMoveRemoval:Boolean=false):String?=when{
+    private fun gen5ToGen2Blocker(p:PokemonEntry):String?=when{
         !p.checksumValid->"The source PK5 checksum is invalid."
         p.species !in 1..251->"Species #${p.species} did not exist in Generation 2."
         p.form!=0->"This form has no verified native Generation 2 representation."
         p.isEgg->"Egg state cannot be represented safely by this backward conversion."
         p.heldItem!=0->"Held item #${p.heldItem} uses a Generation 5 item ID and has no verified Generation 2 mapping."
         p.fatefulEncounter->"Fateful-event provenance cannot be represented in Generation 2."
-        p.moves.any{it !in 0..251}&&!allowReviewedMoveRemoval->"Unsupported destination moves remain blocked until the exact slot/ID/PP/PP-Up removal plan is shown and explicitly accepted."
         p.moves.indices.any{i->p.moves[i]==0&&p.movePP[i]!=0}->"An empty move slot contains PP data that Generation 2 cannot preserve."
         p.moves.indices.any{i->p.moves[i]!=0&&p.movePP[i] !in 0..63}->"A move has invalid current PP."
         p.language!=2->"Only English source text has a verified mapping to the native Generation 2 character table."
@@ -13082,7 +13081,7 @@ class MainActivity : Activity() {
         val movePlan=gen5MovePlan(raw,p,maxMove)
         require(confirmedMovePlan==null||confirmedMovePlan==movePlan){"The reviewed move-removal plan changed."}
         val moveRemovalAccepted=movePlan.removed.isNotEmpty()&&confirmedMovePlan==movePlan
-        gen5ToGen2Blocker(p,moveRemovalAccepted)?.let{error(it)}
+        gen5ToGen2Blocker(p)?.let{error(it)}
         require(movePlan.removed.isEmpty()||moveRemovalAccepted){"Review and explicitly accept every unsupported move removal."}
         val growth=canonicalGen2Growth(p.species)?:error("The Generation 2 growth group is unavailable for this species.")
         val level=gen2LevelForExperience(growth,p.experience).coerceIn(1,100)
@@ -13145,7 +13144,7 @@ class MainActivity : Activity() {
         }
         if(confirmedMovePlan!=null&&confirmedMovePlan!=movePlan)
             return showDialog("Gen 5 → Gen 2","The reviewed move-removal plan changed. Nothing was changed.")
-        gen5ToGen2Blocker(source,movePlan.removed.isNotEmpty())?.let{
+        gen5ToGen2Blocker(source)?.let{
             return showDialog("Gen 5 → Gen 2 blocked","$it\n\nThe Bank record and destination were left unchanged.")
         }
         if(movePlan.removed.isNotEmpty()&&confirmedMovePlan==null){
