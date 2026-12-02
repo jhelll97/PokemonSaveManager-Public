@@ -47134,8 +47134,6 @@ class MainActivity : Activity() {
             val result=try {
                 val speciesJson=fetchJsonObject("https://pokeapi.co/api/v2/pokemon-species/${p.species}")
                     ?: throw IllegalStateException("Species data unavailable")
-                val pokemonJson=fetchJsonObject("https://pokeapi.co/api/v2/pokemon/${p.species}")
-                    ?: throw IllegalStateException("Pokémon data unavailable")
                 val name=prettyApiName(speciesJson.optString("name","Pokemon"))
                 val baseFriendship=speciesJson.optInt("base_happiness",70).coerceIn(0,255)
                 val genderRate=speciesJson.optInt("gender_rate",-1)
@@ -47147,45 +47145,11 @@ class MainActivity : Activity() {
                 // PK3 does not store an ability ID; its species and ability slot are the
                 // source of truth. The parsed PokemonEntry ability is only a derived
                 // cache and may be 0 when the catalogue cannot resolve that slot.
-                fun generationNumber(name:String):Int=when(name.substringAfter("generation-","")){
-                    "i"->1;"ii"->2;"iii"->3;"iv"->4;"v"->5;"vi"->6;"vii"->7;"viii"->8;"ix"->9;else->Int.MAX_VALUE
-                }
-                val currentAbilities=pokemonJson.optJSONArray("abilities")
-                    ?:throw IllegalStateException("Current ability data unavailable")
-                var historicalGeneration=Int.MAX_VALUE
-                var historicalAbilities:org.json.JSONArray?=null
-                val past=pokemonJson.optJSONArray("past_abilities")
-                if(past!=null){
-                    for(i in 0 until past.length()){
-                        val row=past.optJSONObject(i)?:continue
-                        val generation=generationNumber(row.optJSONObject("generation")?.optString("name").orEmpty())
-                        if(generation>=targetGeneration&&generation<historicalGeneration){
-                            historicalGeneration=generation
-                            historicalAbilities=row.optJSONArray("abilities")
-                        }
-                    }
-                }
-                val abilities=historicalAbilities?:currentAbilities
-                var abilityId=0
-                val normalAbilities=LinkedHashSet<Int>()
-                for(i in 0 until abilities.length()){
-                    val item=abilities.optJSONObject(i)?:continue
-                    if(item.optBoolean("is_hidden",false))continue
-                    val ability=item.optJSONObject("ability")?:continue
-                    val id=parseIdFromPokeApiUrl(ability.optString("url"))?:0
-                    val maxAbility=if(targetGeneration<=6)191 else 233
-                    if(id in 1..maxAbility){
-                        normalAbilities.add(id)
-                        if(item.optInt("slot",0)==wantedSlot)abilityId=id
-                    }
-                }
-                if(abilityId==0&&normalAbilities.size==1)abilityId=normalAbilities.first()
                 val maxAbility=if(targetGeneration<=6)191 else 233
-                if(abilityId !in 1..maxAbility)throw IllegalStateException("Exact Generation $targetGeneration ability data unavailable")
-                if(abilityId!=sourceAbility)throw IllegalStateException(
-                    "Source ability slot $wantedSlot resolves to ability #$sourceAbility, but Generation $targetGeneration resolves to ability #$abilityId. PSE will not change the ability silently."
+                if(sourceAbility !in 1..maxAbility)throw IllegalStateException(
+                    "Canonical Generation 3 ability #$sourceAbility cannot be stored in Generation $targetGeneration."
                 )
-                Gen3ToGen7TransferMeta(name,baseFriendship,genderRate,abilityId)
+                Gen3ToGen7TransferMeta(name,baseFriendship,genderRate,sourceAbility)
             } catch(_:Exception){ null }
             mainHandler.post { if(!isFinishing && !isDestroyed) done(result) }
         }

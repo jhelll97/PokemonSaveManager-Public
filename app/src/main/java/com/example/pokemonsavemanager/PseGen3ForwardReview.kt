@@ -5,9 +5,9 @@ internal fun pseGen3AbilityReviewLine(
     destinationAbilityId:Int,
     destinationGeneration:Int
 ):String=if(source.ability==0)
-    "Ability: source slot ${source.abilityNumber}, raw PK3 ability ID 0 was resolved from canonical Generation 3 species data → verified Gen $destinationGeneration ability #$destinationAbilityId.\n"
+    "Ability: source slot ${source.abilityNumber}, raw PK3 ability ID 0 was resolved from canonical Generation 3 species data → ability #$destinationAbilityId stored unchanged in Gen $destinationGeneration.\n"
 else
-    "Ability: source slot ${source.abilityNumber}, ability #${source.ability} → verified Gen $destinationGeneration ability #$destinationAbilityId.\n"
+    "Ability: source slot ${source.abilityNumber}, canonical Generation 3 ability #$destinationAbilityId is stored unchanged in Gen $destinationGeneration.\n"
 
 internal fun buildPseGen3ToGen7Review(
     source:MainActivity.PokemonEntry,
