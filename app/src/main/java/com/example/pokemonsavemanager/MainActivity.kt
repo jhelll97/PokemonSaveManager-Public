@@ -47247,7 +47247,7 @@ class MainActivity : Activity() {
         p.language !in setOf(1,2,3,4,5,7)->"Language ID ${p.language} is not a native Generation 3 language value."
         p.nickname.isBlank()||p.nickname.any{it=='\uFFFD'||it.code<0x20}->"The nickname cannot be represented exactly by the native PK7 writer."
         p.otName.isBlank()||p.otName.any{it=='\uFFFD'||it.code<0x20}->"The Original Trainer name cannot be represented exactly by the native PK7 writer."
-        p.metLevel !in 1..100->"The source met level is outside destination limits."
+        p.metLevel !in 0..100->"The source met level is outside the native Generation 3 range."
         else->null
     }
 
