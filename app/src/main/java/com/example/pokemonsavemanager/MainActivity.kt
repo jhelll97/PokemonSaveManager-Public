@@ -49404,8 +49404,7 @@ class MainActivity : Activity() {
             val pk7=p.pk7
             val reviewed=parsePk6(pk7,0,PK6_STORED_SIZE,false,807)
                 ?:error("The reviewed PK7 could not be reopened before writing.")
-            require(reviewed.checksumValid&&reviewed.species==p.converted.species&&reviewed.pid==p.converted.pid&&
-                reviewed.tid==p.converted.tid&&reviewed.sid==p.converted.sid&&reviewed.shiny==p.converted.shiny){
+            require(reviewed.checksumValid&&gen6Pk6PpUps(pk7).contentEquals(gen3MovePpUps(bank))){
                 "The reviewed PK7 changed before writing."
             }
             val off=info.first+target*PK6_STORED_SIZE
@@ -49415,8 +49414,8 @@ class MainActivity : Activity() {
             val storageLength=info.second*PK6_STORED_SIZE;val beforeStorage=original.copyOfRange(info.first,info.first+storageLength)
             val relative=target*PK6_STORED_SIZE;val save=original.copyOf();pk7.copyInto(save,off)
             val staged=parsePk6(save,off,PK6_STORED_SIZE,false,807)?:error("The staged PK7 could not be parsed.")
-            require(staged.checksumValid&&staged.species==p.converted.species&&staged.pid==p.converted.pid&&
-                staged.tid==p.converted.tid&&staged.sid==p.converted.sid&&staged.shiny==p.converted.shiny){
+            require(save.copyOfRange(off,off+PK6_STORED_SIZE).contentEquals(pk7)&&staged.checksumValid&&
+                gen6Pk6PpUps(pk7).contentEquals(gen3MovePpUps(bank))){
                 "The staged PK7 differs from the reviewed conversion."
             }
             fun pcIsolated(data:ByteArray):Boolean{
@@ -49453,8 +49452,7 @@ class MainActivity : Activity() {
             val written=file.readBytes();require(destinationMatches(save)&&written.contentEquals(save)&&pcIsolated(written)){"The persisted Gen 7 save identity or data differs from the reviewed write scope."}
             val actual=written.copyOfRange(off,off+PK6_STORED_SIZE);val reopened=parsePk6(actual,0,PK6_STORED_SIZE,false,807)
             require(actual.contentEquals(pk7)&&reopened!=null&&reopened.checksumValid&&
-                reopened.species==p.converted.species&&reopened.pid==p.converted.pid&&
-                reopened.tid==p.converted.tid&&reopened.sid==p.converted.sid&&reopened.shiny==p.converted.shiny&&
+                gen6Pk6PpUps(actual).contentEquals(gen3MovePpUps(bank))&&
                 gen7DexRegistered(written,reopened)){"The exact converted PK7 or Pokédex registration did not persist."}
             val writtenChecks=validateGen7CoreChecksums(written);require(writtenChecks.first){writtenChecks.second}
             require(destinationMatches(save)&&p.sourceBinding.matches(p.bankBytes,true)&&
