@@ -48578,7 +48578,7 @@ class MainActivity : Activity() {
                 fun generationNumber(name:String):Int=when(name.substringAfter("generation-","")){
                     "i"->1;"ii"->2;"iii"->3;"iv"->4;"v"->5;"vi"->6;"vii"->7;"viii"->8;"ix"->9;else->Int.MAX_VALUE
                 }
-                val ability=if(sourceGeneration==3&&targetGeneration==5){
+                val ability=if(sourceGeneration==3&&targetGeneration in 4..5){
                     sourceAbility
                 }else if(targetGeneration==3){
                     val targetAbilities=canonicalGen3SpeciesAbilities(p.species)
@@ -48825,7 +48825,7 @@ class MainActivity : Activity() {
             file.readBytes().contentEquals(destination)&&sourceBinding.matches(bank,true)
         }.getOrDefault(false)
         val loading=AlertDialog.Builder(this).setTitle("Gen 3 → Gen 4")
-            .setMessage("Resolving the exact Generation 4 ability slot and preparing a verified native PK4…")
+            .setMessage("Resolving the canonical source ability and preparing a verified native PK4…")
             .setCancelable(false).create();loading.show()
         loadGen3ToGen4MetaAsync(conversionSource,4){meta,reason->
             if(loading.isShowing)loading.dismiss()
