@@ -12749,7 +12749,9 @@ class MainActivity : Activity() {
             return showDialog("Gen 5 → Gen 1",integrity.second)
         val root=runCatching{bankDir().canonicalFile}.getOrNull()
             ?:return showDialog("Gen 5 → Gen 1","The PSE Bank folder could not be verified.")
-        val selected=runCatching{require(bankFile.absoluteFile==bankFile.canonicalFile);bankFile.canonicalFile}.getOrNull()
+        // Android may normalize the app-private path spelling. Bind the canonical
+        // file, then enforce the exact Bank root, type and source identity below.
+        val selected=runCatching{bankFile.canonicalFile}.getOrNull()
             ?:return showDialog("Gen 5 → Gen 1","The selected Bank path could not be verified.")
         if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk5",true))
             return showDialog("Gen 5 → Gen 1","The selected record is outside the Generation 5 PSE Bank.")
