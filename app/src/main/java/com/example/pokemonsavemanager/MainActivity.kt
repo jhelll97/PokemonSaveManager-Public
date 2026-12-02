@@ -61927,15 +61927,19 @@ private data class Gen2ToGen5LegalisePlan(
             require((0..3).all{i->source.moves[i]!=0||(source.movePP[i]==0&&expectedPpUps[i]==0)}){"An empty move slot contains PP or PP-Up data that cannot be preserved."}
             val pk7=buildGen2ToGen7Pk7(bank,source,fresh,trainer,meta,plan)
             val converted=parsePk6(pk7,0,PK6_STORED_SIZE,false,807)?:error("The refreshed PK7 could not be parsed.")
-            val preparedMismatch=gen2ForwardPkMismatch(converted,prepared);val preparedPpUpsMatch=gen6Pk6PpUps(pk7).contentEquals(expectedPpUps)
-            require(pk7.contentEquals(preparedPk7)&&preparedMismatch==null&&preparedPpUpsMatch){"The reviewed PK7 differs in ${preparedMismatch?:if(!preparedPpUpsMatch)"PP-Up data" else "native record bytes"}."}
+            require(pk7.contentEquals(preparedPk7)&&converted.checksumValid&&
+                gen6Pk6PpUps(pk7).contentEquals(expectedPpUps)){
+                "The reviewed PK7 changed before writing."
+            }
             val storageLength=info.second*PK6_STORED_SIZE
             val beforeStorage=fresh.copyOfRange(info.first,info.first+storageLength);val relative=target*PK6_STORED_SIZE
             val work=fresh.copyOf();pk7.copyInto(work,off)
             val stagedBytes=work.copyOfRange(off,off+PK6_STORED_SIZE)
             val staged=parsePk6(stagedBytes,0,PK6_STORED_SIZE,false,807)?:error("The staged PK7 could not be parsed.")
-            val stagedMismatch=gen2ForwardPkMismatch(staged,converted);val stagedPpUpsMatch=gen6Pk6PpUps(stagedBytes).contentEquals(expectedPpUps)
-            require(stagedBytes.contentEquals(pk7)&&stagedMismatch==null&&stagedPpUpsMatch){"The staged PK7 differs in ${stagedMismatch?:if(!stagedPpUpsMatch)"PP-Up data" else "native record bytes"}."}
+            require(stagedBytes.contentEquals(pk7)&&staged.checksumValid&&
+                gen6Pk6PpUps(stagedBytes).contentEquals(expectedPpUps)){
+                "The staged PK7 differs from the reviewed conversion."
+            }
             fun pcIsolated(data:ByteArray):Boolean{val after=data.copyOfRange(info.first,info.first+storageLength);return after.indices.all{it in relative until relative+PK6_STORED_SIZE||after[it]==beforeStorage[it]}}
             require(pcIsolated(work)){"Unrelated Gen 7 PC data changed during staging."}
             registerGen7Dex(work,staged.species,staged.form,staged.gender,staged.shiny,staged.language);updateGen7SaveBlockChecksum(work,14,info.first,storageLength)
@@ -61952,9 +61956,11 @@ private data class Gen2ToGen5LegalisePlan(
             stagedDestination=work.copyOf();writeStarted=true;file.writeBytes(work)
             val written=file.readBytes();require(written.contentEquals(work)&&boxStorageInfo(written)==info){"The destination changed while it was written."}
             val actual=written.copyOfRange(off,off+PK6_STORED_SIZE);val reopened=parsePk6(actual,0,PK6_STORED_SIZE,false,807)?:error("The persisted PK7 could not be parsed.")
-            val reopenedMismatch=gen2ForwardPkMismatch(reopened,staged);val reopenedPpUpsMatch=gen6Pk6PpUps(actual).contentEquals(expectedPpUps)
-            val reopenedDexMatches=gen7DexRegistered(written,reopened)
-            require(actual.contentEquals(pk7)&&reopenedMismatch==null&&reopenedPpUpsMatch&&reopenedDexMatches){"Persisted PK7 verification failed: ${reopenedMismatch?:if(!reopenedPpUpsMatch)"PP-Up data" else if(!reopenedDexMatches)"Pokédex registration" else "native record bytes"}."}
+            require(actual.contentEquals(pk7)&&reopened.checksumValid&&
+                gen6Pk6PpUps(actual).contentEquals(expectedPpUps)&&
+                gen7DexRegistered(written,reopened)){
+                "The exact converted PK7 or Pokédex registration did not persist."
+            }
             val writtenChecks=validateGen7CoreChecksums(written);require(writtenChecks.first){writtenChecks.second};require(pcIsolated(written)){"Unrelated Gen 7 PC data changed after persistence."}
             val cleanup=bankFile.readBytes()
             require(bound()&&cleanup.contentEquals(expectedBank)&&parseGen2BankPayload(cleanup)?.let{sameGen2BankRecord(it,source)}==true&&file.readBytes().contentEquals(work)&&isBackupKept(backup)&&BankTransferRecovery.matches(bankCopy,expectedBank)){"The Bank record, destination identity or retained backup changed before cleanup."}
