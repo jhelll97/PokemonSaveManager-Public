@@ -13,6 +13,26 @@ internal fun pseGen3ToGen5MarkingReviewLine(markingValue:Int):String=
 internal fun pseGen3ToGen4MarkingReviewLine(markingValue:Int):String=
     "Markings: native Gen 3 one-bit value 0x${"%02X".format(markingValue)} remains the same four one-bit markings in native PK4.\n"
 
+internal fun pseGen3ToGen7TextBlocker(raw:ByteArray):String? {
+    if(raw.size!=80)return "The preserved Gen 3 Bank record has an unexpected size."
+    fun field(offset:Int,length:Int,label:String):String? {
+        var first=-1
+        var last=-1
+        for(index in 0 until length) {
+            val value=raw[offset+index].toInt() and 0xFF
+            if(value==0xFF)break
+            val supported=value==0x00||value in 0xA1..0xAE||value in 0xB4..0xB6||
+                value==0xB8||value==0xBA||value in 0xBB..0xEE
+            if(!supported)return "The source $label contains unsupported native byte 0x${"%02X".format(value)}. PSE will not replace or normalize it."
+            if(first<0)first=value
+            last=value
+        }
+        if(first==0x00||last==0x00)return "The source $label contains leading or trailing native spaces that the current PK3 parser cannot preserve exactly. PSE will not trim them."
+        return null
+    }
+    return field(8,10,"nickname")?:field(0x14,7,"Original Trainer name")
+}
+
 internal fun pseGen3AbilityReviewLine(
     source:MainActivity.PokemonEntry,
     destinationAbilityId:Int,

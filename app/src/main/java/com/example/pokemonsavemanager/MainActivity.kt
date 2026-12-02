@@ -47254,6 +47254,7 @@ class MainActivity : Activity() {
     private fun buildGen3ToGen7Pk7(raw:ByteArray,p:PokemonEntry,destinationSave:ByteArray,trainer:TrainerData,meta:Gen3ToGen7TransferMeta):ByteArray{
         require(raw.size==80){"The preserved Gen 3 Bank record has an unexpected size."}
         require(destinationSave.size==SIZE_G7_SM || destinationSave.size==SIZE_G7_USUM){"A Generation 7 destination save is required."}
+        pseGen3ToGen7TextBlocker(raw)?.let{error(it)}
         gen3ToGen7PreflightRejection(p)?.let{error(it)}
         require(trainer.gender=="Male"||trainer.gender=="Female"){"The destination trainer gender is ${trainer.gender}; native PK7 handler metadata cannot be guessed."}
         val ups=gen3MovePpUps(raw)
@@ -49344,6 +49345,9 @@ class MainActivity : Activity() {
             ?:return showDialog("Gen 3 → Gen 7","The selected Bank identity could not be captured.")
         val bank=runCatching{selected.readBytes()}.getOrNull()
             ?:return showDialog("Gen 3 → Gen 7","PSE could not read the preserved Gen 3 Bank entry.")
+        pseGen3ToGen7TextBlocker(bank)?.let{
+            return showDialog("Gen 3 → Gen 7 blocked","$it\n\nThe Bank record and destination were left unchanged.")
+        }
         val source=if(bank.size==80)parsePk3(bank,0,false)else null
         if(source==null||!source.checksumValid||source.pid!=shown.pid||source.species!=shown.species||
             source.tid!=shown.tid||source.sid!=shown.sid)
