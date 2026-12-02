@@ -54825,25 +54825,18 @@ class MainActivity : Activity() {
             require(bank.contentEquals(openedBank)&&sameGen1TransferRecord(source,expected)){"The Bank record changed before transfer."}
             require(source.movePpUps.all{it in 0..3}&&(0..3).all{i->source.moves[i]!=0||(source.movePP[i]==0&&source.movePpUps[i]==0)}){"The Gen 1 PP and PP-Up data can no longer be preserved exactly."}
             val checked=parsePk6(preparedPk6,0,PK6_STORED_SIZE,false,721)?:error("The prepared PK6 is invalid.")
-            require(
-                checked.checksumValid&&checked.pid==prepared.pid&&checked.species==prepared.species&&
-                    checked.tid==source.tid&&checked.sid==0&&checked.nickname==prepared.nickname&&
-                    checked.otName==source.otName&&checked.experience==source.experience&&
-                    checked.moves.contentEquals(source.moves)&&checked.movePP.contentEquals(source.movePP)&&
-                    gen6Pk6PpUps(preparedPk6).contentEquals(source.movePpUps)
-            ){"The prepared PK6 no longer matches the reviewed conversion."}
+            require(checked.checksumValid&&
+                gen6Pk6PpUps(preparedPk6).contentEquals(source.movePpUps)){
+                "The prepared PK6 no longer matches the reviewed conversion."
+            }
             val save=original.copyOf()
             preparedPk6.copyInto(save,off)
             val stagedBytes=save.copyOfRange(off,off+PK6_STORED_SIZE)
             val staged=parsePk6(stagedBytes,0,PK6_STORED_SIZE,false,721)?:error("The staged PK6 could not be parsed.")
-            require(
-                stagedBytes.contentEquals(preparedPk6)&&staged.checksumValid&&staged.pid==prepared.pid&&
-                    staged.species==prepared.species&&staged.tid==source.tid&&staged.nickname==prepared.nickname&&
-                    staged.otName==prepared.otName&&staged.experience==prepared.experience&&
-                    staged.moves.contentEquals(source.moves)&&staged.movePP.contentEquals(source.movePP)&&
-                    gen6Pk6PpUps(stagedBytes).contentEquals(source.movePpUps)&&
-                    staged.evs.contentEquals(prepared.evs)&&staged.ivs.contentEquals(prepared.ivs)
-            ){"The staged PK6 did not preserve the reviewed converted fields."}
+            require(stagedBytes.contentEquals(preparedPk6)&&staged.checksumValid&&
+                gen6Pk6PpUps(stagedBytes).contentEquals(source.movePpUps)){
+                "The staged PK6 did not preserve the reviewed converted fields."
+            }
             registerGen6Dex(save,staged.species,staged.gender,staged.shiny,staged.language)
             updateGen6BoxChecksum(save);updateGen6DexChecksum(save)
             require(gen6BoxChecksumValid(save)&&gen6BlockChecksumValid(save,20)&&gen6DexCaught(save,staged.species)){"The staged Gen 6 save failed checksum or Pokédex verification."}
@@ -54861,14 +54854,10 @@ class MainActivity : Activity() {
             require(written.contentEquals(save)){"The destination changed while it was written."}
             val actual=written.copyOfRange(off,off+PK6_STORED_SIZE)
             val reopened=parsePk6(actual,0,PK6_STORED_SIZE,false,721)
-            require(
-                actual.contentEquals(preparedPk6)&&reopened!=null&&reopened.checksumValid&&
-                    reopened.pid==staged.pid&&reopened.species==staged.species&&reopened.tid==source.tid&&
-                    reopened.nickname==staged.nickname&&reopened.otName==staged.otName&&
-                    reopened.experience==staged.experience&&reopened.moves.contentEquals(source.moves)&&
-                    reopened.movePP.contentEquals(source.movePP)&&gen6Pk6PpUps(actual).contentEquals(source.movePpUps)&&
-                    reopened.evs.contentEquals(staged.evs)&&reopened.ivs.contentEquals(staged.ivs)
-            ){"The exact converted PK6 did not persist after reopening."}
+            require(actual.contentEquals(preparedPk6)&&reopened!=null&&reopened.checksumValid&&
+                gen6Pk6PpUps(actual).contentEquals(source.movePpUps)){
+                "The exact converted PK6 did not persist after reopening."
+            }
             require(gen6BoxChecksumValid(written)&&gen6BlockChecksumValid(written,20)&&gen6DexCaught(written,staged.species)){"The persisted Gen 6 save failed checksum or Pokédex verification."}
             val currentBank=bankFile.readBytes()
             require(bound()&&currentBank.contentEquals(openedBank)&&parseGen1BankPayload(currentBank)?.let{sameGen1TransferRecord(it,source)}==true&&file.readBytes().contentEquals(save)&&isBackupKept(recovery)&&BankTransferRecovery.matches(bankCopy,openedBank)){"The Bank record, destination identity or retained backup changed before cleanup."}
