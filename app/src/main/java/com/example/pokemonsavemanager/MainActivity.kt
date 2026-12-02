@@ -54936,7 +54936,7 @@ class MainActivity : Activity() {
                 require(sameGen1TransferRecord(source,item.source)){"A selected Bank record no longer matches its prepared source."}
                 val pk6=buildGen1ToGen6Pk6(bytes,source,fresh,trainer,item.meta)
                 val q=parsePk6(pk6,0,PK6_STORED_SIZE,false,721)?:error("A refreshed PK6 could not be parsed.")
-                require(pk6.contentEquals(item.pk6)&&sameGen1ToGen6BatchPk6(q,item.converted)&&gen6Pk6PpUps(pk6).contentEquals(source.movePpUps)){"A prepared conversion or PP-Up value changed before confirmation."}
+                require(pk6.contentEquals(item.pk6)&&q.checksumValid&&gen6Pk6PpUps(pk6).contentEquals(source.movePpUps)){"The reviewed PK6 conversion changed before writing."}
                 Gen1Gen6BatchPrepared(item.bankFile,bytes,source,item.sourceBinding,item.meta,pk6,q)
             }
             val empty=(0 until 30).filter{slot->gen6DestinationSlotIsStructurallyEmpty(fresh,info.first,info.second,info.third,box*30+slot)}
@@ -54948,7 +54948,7 @@ class MainActivity : Activity() {
                 item.pk6.copyInto(work,off);for(x in off until off+PK6_STORED_SIZE)allowed.add(x)
                 val stagedBytes=work.copyOfRange(off,off+PK6_STORED_SIZE)
                 val staged=parsePk6(stagedBytes,0,PK6_STORED_SIZE,false,721)?:error("A staged PK6 could not be parsed.")
-                require(stagedBytes.contentEquals(item.pk6)&&sameGen1ToGen6BatchPk6(staged,item.converted)&&gen6Pk6PpUps(stagedBytes).contentEquals(item.source.movePpUps)){"A staged PK6 did not preserve every supported converted field and PP-Up value."}
+                require(stagedBytes.contentEquals(item.pk6)&&staged.checksumValid&&gen6Pk6PpUps(stagedBytes).contentEquals(item.source.movePpUps)){"The staged PK6 differs from the reviewed conversion."}
                 expected.add(Triple(target,item.pk6,staged))
             }
             for((_,_,mon) in expected){
@@ -54970,10 +54970,10 @@ class MainActivity : Activity() {
             val written=file.readBytes();require(destinationBinding.matches(work,bound())&&written.contentEquals(work)){"The destination changed while the batch was written."}
             require(gen6BoxChecksumValid(written)&&gen6BlockChecksumValid(written,20)){"The persisted Gen 6 save failed checksum validation."}
             require(written.indices.all{it in allowed||written[it]==fresh[it]}){"Unrelated Gen 6 data changed after persistence."}
-            for((target,bytes,staged) in expected){
+            for((target,bytes,_) in expected){
                 val off=info.first+target*PK6_STORED_SIZE;val actual=written.copyOfRange(off,off+PK6_STORED_SIZE)
                 val q=parsePk6(actual,0,PK6_STORED_SIZE,false,721)?:error("A persisted PK6 could not be parsed.")
-                require(actual.contentEquals(bytes)&&sameGen1ToGen6BatchPk6(q,staged)&&gen6Pk6PpUps(actual).contentEquals(gen6Pk6PpUps(bytes))&&gen6DexCaught(written,q.species)){"A persisted PK6, PP-Up value or Pokédex registration did not verify."}
+                require(actual.contentEquals(bytes)&&q.checksumValid&&gen6Pk6PpUps(actual).contentEquals(gen6Pk6PpUps(bytes))&&gen6DexCaught(written,q.species)){"The exact converted PK6 did not persist after reopening."}
             }
             for(item in refreshed){
                 require(destinationBinding.matches(work,bound())&&isBackupKept(recovery)&&recovery.readBytes().contentEquals(fresh)&&sourceRecovery.matches()&&exactBankPathsAbsent(removed.map{it.first})){"The verified destination identity, data, removed paths or retained recovery changed before Bank cleanup."}
