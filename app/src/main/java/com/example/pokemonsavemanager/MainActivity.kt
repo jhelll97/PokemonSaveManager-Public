@@ -38547,7 +38547,9 @@ class MainActivity : Activity() {
         val data=runCatching{file.readBytes()}.getOrDefault(ByteArray(0)); val profile=detectGen4Profile(data) ?: return showDialog("Withdraw blocked","Load a valid Gen 4 save to withdraw an original PK4 Bank record.")
         val v=gen4Validation(data,profile); if(!v.generalChecksum || !v.storageChecksum || v.badPk4!=0)return showDialog("Withdraw blocked","The loaded Gen 4 save did not pass validation.")
         val root=runCatching{bankDir().canonicalFile}.getOrNull()?:return showDialog("Withdraw","The PSE Bank folder could not be verified.")
-        val selected=runCatching{require(bankFile.absoluteFile==bankFile.canonicalFile);bankFile.canonicalFile}.getOrNull()
+        // Android may normalize the app-private path spelling. Bind the canonical
+        // file, then enforce the exact Bank root, type and reviewed bytes below.
+        val selected=runCatching{bankFile.canonicalFile}.getOrNull()
             ?:return showDialog("Withdraw","The selected Gen 4 Bank path could not be verified.")
         if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk4",true))return showDialog("Withdraw","The selected record is outside the Generation 4 PSE Bank.")
         val raw=runCatching{selected.readBytes()}.getOrDefault(ByteArray(0)); val source=if(raw.size==136)parsePk4(raw,false)else null
