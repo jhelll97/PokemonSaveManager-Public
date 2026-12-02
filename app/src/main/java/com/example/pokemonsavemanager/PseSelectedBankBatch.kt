@@ -2181,7 +2181,8 @@ internal fun buildGen3ToGen7Pk7Bytes(
     writeGen1ToGen4U32(pk,0x18,pid)
     pk[0x1C]=source.nature.coerceIn(0,24).toByte()
     val expectedGender=transferGender(source,genderRate)
-    pk[0x1D]=((expectedGender and 3) shl 1).toByte()
+    pk[0x1D]=(((expectedGender and 3) shl 1) or
+        (if(source.fatefulEncounter)1 else 0)).toByte()
     val expectedEvs=IntArray(6){source.evs.getOrElse(it){0}.coerceIn(0,255)}
     for(i in 0 until 6)pk[0x1E+i]=expectedEvs[i].toByte()
     pk[0x2B]=(((source.pokerusStrain and 0xF) shl 4) or (source.pokerusDays and 0xF)).toByte()
@@ -2275,7 +2276,8 @@ private fun gen3ToGen7Pk7Mismatch(
         (verifiedRaw[0x1C].toInt() and 0xFF)!=source.nature.coerceIn(0,24)->"nature"
         ((genderForm ushr 1) and 3)!=built.expectedGender->"gender"
         (genderForm ushr 3)!=0->"form"
-        (genderForm and 1)!=0->"fateful encounter flag"
+        (genderForm and 1)!=(if(source.fatefulEncounter)1 else 0)||
+            pokemon.fatefulEncounter!=source.fatefulEncounter->"fateful encounter flag"
         !evs.contentEquals(built.expectedEvs)->"EVs"
         (verifiedRaw[0x2B].toInt() and 0xFF)!=
             (((source.pokerusStrain and 0xF) shl 4) or (source.pokerusDays and 0xF))->"Pokérus"
