@@ -25,7 +25,7 @@ internal fun buildPseGen3ToGen7Review(
         "PID changes $oldPid → $newPid only to preserve the reviewed ${if(source.shiny)"shiny" else "non-shiny"} state under the Gen 7 threshold."
     append("PSE Bank conversion preview\n\n")
     destinationLabel?.let{append(it).append(" The slot is structurally empty; nonzero destination records remain unchanged.\n\n")}
-    append("Preserved: species ($speciesName), TID/SID, nickname and OT, EXP, nature, gender, shiny state, moves, current PP, PP Ups, IVs, EVs, Pokérus, language and source title.\n")
+    append("Preserved: species ($speciesName), TID/SID, nickname, OT name and OT gender, EXP, nature, gender, shiny state, moves, current PP, PP Ups, IVs, EVs, Pokérus, language and source title.\n")
     append(pseGen3BallReviewLine(source.ball,conversionSource.ball,7))
     append("$pidNote\n")
     append(pseGen3AbilityReviewLine(source,abilityId,7))
