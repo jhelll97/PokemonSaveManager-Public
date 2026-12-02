@@ -36877,9 +36877,6 @@ class MainActivity : Activity() {
             return showDialog("Gen 6 → Gen 4","The selected Bank record changed or failed its PK6 checksum.")
         val sourceOriginTitle=gen4CompatibleOriginTitle(source.originGame)
         val originLegalised=sourceOriginTitle==null
-        gen6ToGen5PreflightRejection(source,allowExplicitOriginRewrite=originLegalised)?.let{
-            return showDialog("Gen 6 → Gen 4 blocked","$it\n\nThe Bank record and destination were left unchanged.")
-        }
         val plan=if(sourceOriginTitle!=null)Gen6Gen5Plan(source.originGame,"preserve $sourceOriginTitle (ID ${source.originGame})",false)else requestedPlan
         if(plan==null){
             val ids=listOf(1,2,3,4,5,7,8,10,11,12,15)
@@ -36893,6 +36890,9 @@ class MainActivity : Activity() {
         }
         if(gen4CompatibleOriginTitle(plan.originGame)==null||plan.legalised!=originLegalised)
             return showDialog("Gen 6 → Gen 4 blocked","The reviewed origin title and ID no longer match this record. Nothing was changed.")
+        gen6ToGen5PreflightRejection(source,allowExplicitOriginRewrite=originLegalised)?.let{
+            return showDialog("Gen 6 → Gen 4 blocked","$it\n\nThe Bank record and destination were left unchanged.")
+        }
         val pk5=try{buildGen6ToGen5Pk5(bank,source,ByteArray(0),plan,true)}catch(e:Exception){
             return showDialog("Gen 6 → Gen 4 blocked",(e.message?:"No safe Generation 5 bridge is available.")+"\n\nNothing was changed.")
         }
