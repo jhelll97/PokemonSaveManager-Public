@@ -15,6 +15,8 @@ internal fun pseGen3ToGen4MarkingReviewLine(markingValue:Int):String=
 
 internal fun pseGen3ToGen7TextBlocker(raw:ByteArray):String? {
     if(raw.size!=80)return "The preserved Gen 3 Bank record has an unexpected size."
+    val language=raw[0x12].toInt() and 0xFF
+    if(language!=2)return "Language ID $language uses a PK3 text table that this direct route cannot decode exactly. PSE will not transliterate the nickname or Original Trainer name."
     fun field(offset:Int,length:Int,label:String):String? {
         var first=-1
         var last=-1
