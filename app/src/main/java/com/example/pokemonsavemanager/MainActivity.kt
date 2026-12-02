@@ -49064,7 +49064,7 @@ class MainActivity : Activity() {
                 }
                 val bridge4=parsePk4(pk4,false)
                     ?:return@loadGen3ToGen7TransferMetaAsync showDialog("Gen 3 → Gen 6","The PK4 conversion bridge could not be reopened.")
-                val pk5=try{buildGen4ToGen5Pk5(pk4,bridge4,destination,meta5,false)}catch(e:Exception){
+                val pk5=try{buildGen4ToGen5Pk5(pk4,bridge4,destination,meta5,validateGen5Destination=false,verifyExactNative=true)}catch(e:Exception){
                     return@loadGen3ToGen7TransferMetaAsync showDialog("Gen 3 → Gen 6 blocked",e.message?:"The PK5 conversion bridge could not be prepared.")
                 }
                 val bridge5=parsePk5(pk5,false)
