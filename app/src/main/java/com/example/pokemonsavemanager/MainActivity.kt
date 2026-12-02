@@ -36254,10 +36254,16 @@ class MainActivity : Activity() {
             require(current.checksumValid&&current.pid==source.pid&&current.species==source.species&&current.tid==source.tid&&current.sid==source.sid){"The selected Gen 7 Pokémon changed."}
             val refreshed=buildGen7ToGen2Record(currentBank,current,confirmedFormPlan)
             require(refreshed.first.contentEquals(mon)&&refreshed.second.contentEquals(ot)&&refreshed.third.contentEquals(nick)){"The prepared conversion changed."}
+            val expectedPayload=ByteArray(55).also{payload->payload[0]=mon[0];mon.copyInto(payload,1);ot.copyInto(payload,33);nick.copyInto(payload,44)}
             val work=fresh.copyOf();val slot=appendGen2BoxPokemon(work,targetBox,mon,ot,nick);placedSlot=slot
             markGen2PokedexOwnedSeen(work,profile,source.species);updateGen2PrimaryChecksum(work,profile)
             val stagedProfile=detectGen2Profile(work)?:error("The staged Gen 2 save failed structural validation.")
-            require(stagedProfile.key==profile.key&&verifyGen2SaveIntegrity(work).first&&gen2BoxRawCore(work,targetBox,slot).contentEquals(mon)&&gen2PokedexOwnedSeen(work,stagedProfile,source.species)){"The staged Gen 2 record, Pokédex or checksum did not verify."}
+            val stagedPayloads=gen2LocationPayloads(work,"Box $targetBox",stagedProfile)
+            require(stagedProfile.key==profile.key&&verifyGen2SaveIntegrity(work).first&&
+                stagedPayloads.size==before.size+1&&sameGen2PayloadList(stagedPayloads.take(before.size),before)&&
+                stagedPayloads.getOrNull(slot)?.contentEquals(expectedPayload)==true&&gen2PokedexOwnedSeen(work,stagedProfile,source.species)){
+                "The exact staged Gen 2 base-form record, text, Pokédex or checksum did not verify."
+            }
             require(destinationBinding.matches(fresh,bound())&&sourceBinding.matches(bankBytes,true)){"The source or destination identity changed before recovery was retained."}
             val b=File.createTempFile(backupGameName(file)+"_PreGen7ToGen2_",".backup",backupsDir());backup=b
             b.writeBytes(fresh);require(b.readBytes().contentEquals(fresh)){"The recovery backup did not verify."}
@@ -36277,7 +36283,10 @@ class MainActivity : Activity() {
             val wp=detectGen2Profile(written)?:error("The persisted Gen 2 save failed validation.")
             require(destinationBinding.matches(work,bound())&&written.contentEquals(work)&&wp.key==profileKey&&verifyGen2SaveIntegrity(written).first){"The persisted Gen 2 destination failed verification."}
             val after=gen2LocationPayloads(written,"Box $targetBox",wp)
-            require(after.size==before.size+1&&sameGen2PayloadList(after.take(before.size),before)&&gen2BoxRawCore(written,targetBox,slot).contentEquals(mon)&&gen2PokedexOwnedSeen(written,wp,source.species)){"The exact converted record, existing Box contents or Pokédex registration did not persist."}
+            require(after.size==stagedPayloads.size&&sameGen2PayloadList(after,stagedPayloads)&&
+                after.getOrNull(slot)?.contentEquals(expectedPayload)==true&&gen2PokedexOwnedSeen(written,wp,source.species)){
+                "The exact converted base-form record, text, existing Box contents or Pokédex registration did not persist."
+            }
             require(sourceBinding.matches(bankBytes,true)&&bankFile.readBytes().contentEquals(bankBytes)&&destinationBinding.matches(work,bound())&&
                 isBackupKept(b)&&b.readBytes().contentEquals(fresh)&&bankCopyBinding.matches(bankBytes,true)){
                 "The destination, Bank record or retained recovery snapshots changed before cleanup."
