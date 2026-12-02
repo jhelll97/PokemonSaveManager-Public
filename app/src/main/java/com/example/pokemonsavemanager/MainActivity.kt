@@ -14206,7 +14206,12 @@ class MainActivity : Activity() {
             val base=gen1BoxDataOffset(fresh,targetBox);val count=fresh[base].toInt()and 0xFF
             require(count in 0 until GEN1_PC_SLOTS_PER_BOX){"Gen 1 Box $targetBox is full or structurally invalid."}
             val before=parseGen1Box(fresh,targetBox).pokemon.sortedBy{it.slot};require(before.size==count){"Gen 1 Box $targetBox contains an invalid record."}
+            val beforePayloads=gen1BoxPayloadSnapshot(fresh,targetBox);require(beforePayloads.size==count){"Gen 1 Box $targetBox payloads could not be bound exactly."}
             val(mon,ot,nick)=buildGen2ToGen1Record(bridge,converted,meta,legalise)
+            val expectedPayload=ByteArray(GEN1_BANK_FILE_SIZE).also{payload->
+                payload[0]='P'.code.toByte();payload[1]='S'.code.toByte();payload[2]='E'.code.toByte();payload[3]='1'.code.toByte();payload[4]=1;payload[5]=0
+                mon.copyInto(payload,GEN1_BANK_HEADER_SIZE);ot.copyInto(payload,GEN1_BANK_HEADER_SIZE+GEN1_BOX_MON_SIZE);nick.copyInto(payload,GEN1_BANK_HEADER_SIZE+GEN1_BOX_MON_SIZE+11)
+            }
             val work=fresh.copyOf();val slot=appendGen1BoxPokemon(work,targetBox,mon,ot,nick);placedSlot=slot;markGen1PokedexCaught(work,converted.species);updateGen1MainChecksum(work)
             val pre=verifyGen1WriteState(work,targetBox);require(pre.first){pre.second}
             val staged=parseGen1Box(work,targetBox).pokemon.sortedBy{it.slot};require(staged.size==before.size+1){"The staged Gen 1 box count did not increase by one."}
@@ -14217,8 +14222,9 @@ class MainActivity : Activity() {
                 q.movePpUps.contentEquals(IntArray(4){i->(bridge[GEN2_BANK_HEADER_SIZE+23+i].toInt()ushr 6)and 3})&&
                 q.statExp.contentEquals(converted.statExp)&&q.dvs.contentEquals(converted.dvs)
             val stagedCopy=staged.firstOrNull{it.slot==slot};require(stagedCopy!=null&&matches(stagedCopy)){"The staged Gen 1 conversion did not preserve every supported field."}
-            val stagedBase=gen1BoxDataOffset(work,targetBox)+GEN1_BOX_MONS+slot*GEN1_BOX_MON_SIZE
-            require(work.copyOfRange(stagedBase,stagedBase+GEN1_BOX_MON_SIZE).contentEquals(mon)){"The exact converted Gen 1 record did not stage."}
+            val stagedPayloads=gen1BoxPayloadSnapshot(work,targetBox)
+            require(stagedPayloads.size==beforePayloads.size+1&&sameGen1Payloads(stagedPayloads.take(beforePayloads.size),beforePayloads)&&
+                stagedPayloads.getOrNull(slot)?.contentEquals(expectedPayload)==true){"The exact converted Gen 1 base-form record and text did not stage."}
             val dexIndex=converted.species-1;val dexMask=1 shl(dexIndex and 7)
             require((work[0x25A3+dexIndex/8].toInt()and dexMask)!=0&&(work[0x25B6+dexIndex/8].toInt()and dexMask)!=0){"The Gen 1 Pokédex flags did not stage."}
             require(destinationMatches(fresh)&&sourceBinding.matches(expectedBank,true)&&verifyGen1SaveIntegrity(work).first){"The source, destination or staged integrity changed before backup."}
@@ -14242,8 +14248,9 @@ class MainActivity : Activity() {
             val post=verifyGen1WriteState(written,targetBox);require(post.first){post.second}
             val after=parseGen1Box(written,targetBox).pokemon.sortedBy{it.slot};require(after.size==before.size+1&&after.take(before.size).zip(before).all{(a,b)->sameGen1TransferRecord(a,b)}){"The persisted Gen 1 box changed unexpectedly."}
             val persisted=after.firstOrNull{it.slot==slot};require(persisted!=null&&matches(persisted)){"The persisted Gen 1 conversion did not preserve every supported field."}
-            val actualBase=gen1BoxDataOffset(written,targetBox)+GEN1_BOX_MONS+slot*GEN1_BOX_MON_SIZE
-            require(written.copyOfRange(actualBase,actualBase+GEN1_BOX_MON_SIZE).contentEquals(mon)){"The exact Gen 1 record did not persist."}
+            val persistedPayloads=gen1BoxPayloadSnapshot(written,targetBox)
+            require(persistedPayloads.size==stagedPayloads.size&&sameGen1Payloads(persistedPayloads,stagedPayloads)&&
+                persistedPayloads.getOrNull(slot)?.contentEquals(expectedPayload)==true){"The exact Gen 1 base-form record and text did not persist."}
             require((written[0x25A3+dexIndex/8].toInt()and dexMask)!=0&&(written[0x25B6+dexIndex/8].toInt()and dexMask)!=0){"The species was not registered Seen and Caught in Gen 1."}
             require(destinationMatches(work)&&sourceBinding.matches(expectedBank,true)&&verifyGen1SaveIntegrity(written).first&&
                 isBackupKept(backup)&&backup.readBytes().contentEquals(fresh)&&
