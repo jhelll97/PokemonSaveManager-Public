@@ -12462,10 +12462,9 @@ class MainActivity : Activity() {
             return showDialog("Gen 5 Bank withdrawal","The loaded destination is not a checksum-clean native Generation 5 save.")
         val root=runCatching{bankDir().canonicalFile}.getOrNull()
             ?:return showDialog("Gen 5 Bank withdrawal","The PSE Bank folder could not be verified.")
-        val selected=runCatching{
-            require(bankFile.absoluteFile==bankFile.canonicalFile)
-            bankFile.canonicalFile
-        }.getOrNull()
+        // Android may normalize the app-private path spelling. Bind the canonical
+        // file, then enforce the exact Bank root, type and reviewed bytes below.
+        val selected=runCatching{bankFile.canonicalFile}.getOrNull()
             ?:return showDialog("Gen 5 Bank withdrawal","The selected Bank path could not be verified.")
         if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk5",true))
             return showDialog("Gen 5 Bank withdrawal","The selected record is outside the Generation 5 PSE Bank.")
