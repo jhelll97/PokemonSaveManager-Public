@@ -1,5 +1,12 @@
 package com.example.pokemonsavemanager
 
+internal fun pseGen3MarkingBlocker(markingValue:Int):String?=
+    if(markingValue in 0..0x0F)null else
+        "The source marking value 0x${"%02X".format(markingValue)} contains bits outside the four native Generation 3 markings.\n\nNothing was changed."
+
+internal fun pseGen3ToGen6MarkingReviewLine(markingValue:Int):String=
+    "Markings: native Gen 3 one-bit value 0x${"%02X".format(markingValue)} remains the same four one-bit markings in native PK6.\n"
+
 internal fun pseGen3AbilityReviewLine(
     source:MainActivity.PokemonEntry,
     destinationAbilityId:Int,

@@ -49046,6 +49046,9 @@ class MainActivity : Activity() {
         gen3ToGen4PreflightRejection(conversionSource,legalisePid)?.let{
             return showDialog("Gen 3 → Gen 6 blocked","$it\n\nThe Bank record and destination were left unchanged.")
         }
+        pseGen3MarkingBlocker(source.markingValue)?.let{
+            return showDialog("Gen 3 → Gen 6 blocked",it)
+        }
         if(source.moves.indices.any{source.moves[it]==0&&source.movePP[it]!=0})
             return showDialog("Gen 3 → Gen 6 blocked","An empty move slot contains PP data that cannot be preserved.\n\nNothing was changed.")
         val sourceUps=gen3MovePpUps(bank)
@@ -49112,11 +49115,12 @@ class MainActivity : Activity() {
                 val oldMet=if(source.metLocation==0)"none" else "#${source.metLocation}"
                 val preview=buildString{
                     append("PSE Bank conversion preview\n\n")
-                    append("Preserved: species, TID/SID, nickname and OT, EXP, ability slot, nature, gender, shiny state, fateful-encounter marker (${conversionSource.fatefulEncounter}), moves, current PP, PP Ups, IVs, EVs, friendship, Pokérus, language and source title. The marker is retained as source data, not verified event provenance.\n")
+                    append("Preserved: species, TID/SID, nickname and OT, EXP, ability slot, nature, gender, shiny state, fateful-encounter marker (${conversionSource.fatefulEncounter}), moves, current PP, PP Ups, IVs, EVs, friendship, Pokérus, markings, language and source title. The marker is retained as source data, not verified event provenance.\n")
                     append(pseGen3BallReviewLine(source.ball,conversionSource.ball,6))
                     append("$pidNote\n")
                     append(pseGen3AbilityReviewLine(source,meta6.abilityId,6))
-                    append("Required format changes: held items and Eggs are blocked; Gen 3 met location $oldMet, original met/egg details, markings, contest data and ribbons are not represented. Native PK6 uses transfer marker 30001, conversion date 20${plan.metYear.toString().padStart(2,'0')}-${plan.metMonth.toString().padStart(2,'0')}-${plan.metDay.toString().padStart(2,'0')}, current handler ${trainer.trainerName} (${trainer.gender}), empty relearn/geographic fields and Egg location 0.\n\n")
+                    append(pseGen3ToGen6MarkingReviewLine(source.markingValue))
+                    append("Required format changes: held items and Eggs are blocked; Gen 3 met location $oldMet, original met/egg details, contest data and ribbons are not represented. Native PK6 uses transfer marker 30001, conversion date 20${plan.metYear.toString().padStart(2,'0')}-${plan.metMonth.toString().padStart(2,'0')}-${plan.metDay.toString().padStart(2,'0')}, current handler ${trainer.trainerName} (${trainer.gender}), empty relearn/geographic fields and Egg location 0.\n\n")
                     append("This is a PSE conversion, not an in-game trade or a claim of official transfer provenance. The source save stays unchanged. The exact Gen 3 Bank record remains until a retained recovery backup, chosen PK6 slot, Pokédex update, checksums and reopened destination all verify.")
                 }
                 AlertDialog.Builder(this).setTitle("${source.nickname.ifBlank{meta5.speciesName}} • Gen 3 → Gen 6")
