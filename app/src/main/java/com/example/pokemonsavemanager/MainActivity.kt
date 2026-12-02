@@ -48932,6 +48932,9 @@ class MainActivity : Activity() {
         gen3ToGen4PreflightRejection(conversionSource,legalisePid)?.let{
             return showDialog("Gen 3 → Gen 5 blocked","$it\n\nThe Bank record and destination were left unchanged.")
         }
+        pseGen3MarkingBlocker(source.markingValue)?.let{
+            return showDialog("Gen 3 → Gen 5 blocked",it)
+        }
         source.moves.indices.firstOrNull{source.moves[it]==0&&source.movePP[it]!=0}?.let{slot->
             return showDialog("Gen 3 → Gen 5 blocked",
                 "Move slot ${slot+1} is empty but carries ${source.movePP[slot]} current PP. Native PK5 cannot preserve PP without a move, so PSE will not clear it silently.\n\nThe Bank record and destination were left unchanged.")
@@ -48983,9 +48986,10 @@ class MainActivity : Activity() {
                 "PID: ${"%08X".format(source.pid)} → ${"%08X".format(converted.pid)} to preserve the recorded ability slot, nature, gender and shiny state in native PK5."
             val preview=buildString{
                 append("PSE Bank conversion preview\n\n")
-                append("Preserved: species, shiny state, gender, nature, OT/TID/SID, nickname, EXP, friendship, IVs, EVs, moves, current PP, PP Ups, Pokérus, Ball, language, source title and fateful-encounter marker (${conversionSource.fatefulEncounter}). The marker is retained as source data, not verified event provenance.\n")
+                append("Preserved: species, shiny state, gender, nature, OT/TID/SID, nickname, EXP, friendship, IVs, EVs, moves, current PP, PP Ups, Pokérus, markings, Ball, language, source title and fateful-encounter marker (${conversionSource.fatefulEncounter}). The marker is retained as source data, not verified event provenance.\n")
                 append("$pidNotice\n")
                 append(pseGen3AbilityReviewLine(source,meta.abilityId,5))
+                append(pseGen3ToGen5MarkingReviewLine(source.markingValue))
                 append("Required format changes: this route blocks nonzero held items, and empty move slots carrying PP or PP Ups are blocked instead of cleared. Gen 3 met location $oldMet, original met/egg details, contest data and ribbons are not represented by this bounded PK5 conversion. The PK5 uses unspecified met location 0, derived level ${plan.level}, and conversion date 20${plan.metYear.toString().padStart(2,'0')}-${plan.metMonth.toString().padStart(2,'0')}-${plan.metDay.toString().padStart(2,'0')}.\n\n")
                 append("This is a PSE conversion, not an in-game trade or a claim of official transfer provenance. The source save stays unchanged. The exact Gen 3 Bank record remains until the reviewed PK5, Pokédex update, checksums and reopened destination verify; failures restore both sides from the verified recovery path.")
             }
