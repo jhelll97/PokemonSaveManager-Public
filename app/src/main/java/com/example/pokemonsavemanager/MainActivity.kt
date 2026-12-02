@@ -47244,7 +47244,7 @@ class MainActivity : Activity() {
         p.markingValue !in 0..0x0F->"The source Generation 3 marking value cannot be represented safely."
         p.ball !in 1..12->"Ball ID ${p.ball} has no verified direct Gen 3 to Gen 7 mapping."
         p.originGame !in 1..5->"Origin game ID ${p.originGame} is not a verified Generation 3 title."
-        p.language !in setOf(1,2,3,4,5,7,8,9,10)->"Language ID ${p.language} cannot be represented safely in native PK7."
+        p.language !in setOf(1,2,3,4,5,7)->"Language ID ${p.language} is not a native Generation 3 language value."
         p.nickname.isBlank()||p.nickname.any{it=='\uFFFD'||it.code<0x20}->"The nickname cannot be represented exactly by the native PK7 writer."
         p.otName.isBlank()||p.otName.any{it=='\uFFFD'||it.code<0x20}->"The Original Trainer name cannot be represented exactly by the native PK7 writer."
         p.metLevel !in 1..100->"The source met level is outside destination limits."
