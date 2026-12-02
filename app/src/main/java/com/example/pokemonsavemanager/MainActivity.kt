@@ -13658,10 +13658,10 @@ class MainActivity : Activity() {
             require(pk6.contentEquals(p.pk6)){"The reviewed PK6 conversion changed before writing."}
             val save=original.copyOf();pk6.copyInto(save,offset)
             val staged=parsePk6(save,offset,PK6_STORED_SIZE,false,info.third)?:error("The staged PK6 could not be parsed.")
-            val stagedMatches=if(p.sourceGeneration==3)
-                staged.checksumValid&&save.copyOfRange(offset,offset+PK6_STORED_SIZE).contentEquals(pk6)
-            else sameGen5ToGen6Pk6(staged,p.converted)
-            require(stagedMatches&&gen6Pk6PpUps(pk6).contentEquals(sourcePpUps)){
+            require(((p.sourceGeneration==3&&staged.checksumValid&&
+                save.copyOfRange(offset,offset+PK6_STORED_SIZE).contentEquals(pk6))||
+                (p.sourceGeneration!=3&&sameGen5ToGen6Pk6(staged,p.converted)))&&
+                gen6Pk6PpUps(pk6).contentEquals(sourcePpUps)){
                 "The staged PK6 differs from the reviewed conversion."
             }
             val allowed=HashSet<Int>();for(i in offset until offset+PK6_STORED_SIZE)allowed.add(i);val bit=staged.species-1;val bd=bit ushr 3;val shift=staged.gender.coerceIn(0,1) or ((if(staged.shiny)1 else 0) shl 1);allowed.add(0x15000+0x08+bd);allowed.add(0x15000+0x08+0x60*(1+shift)+bd);for(i in 5..8)allowed.add(0x15000+0x08+0x60*i+bd);val boxBlock=if(save.size==SIZE_G6_XY)53 else 56;for(i in 0..1){allowed.add(gen6ChecksumOffset(save,boxBlock)+i);allowed.add(gen6ChecksumOffset(save,20)+i)}
@@ -13682,10 +13682,9 @@ class MainActivity : Activity() {
             require(destinationMatches(save)&&written.contentEquals(save)&&written.indices.all{it in allowed||written[it]==original[it]}){"The persisted Gen 6 save identity or data differs from the reviewed write scope."}
             require(gen6BoxChecksumValid(written)&&gen6BlockChecksumValid(written,20)&&gen6DexCaught(written,staged.species)){"The persisted Gen 6 save failed checksum or Pokédex validation."}
             val actual=written.copyOfRange(offset,offset+PK6_STORED_SIZE);val reopened=parsePk6(actual,0,PK6_STORED_SIZE,false,721)
-            val reopenedMatches=reopened?.let{
-                if(p.sourceGeneration==3)it.checksumValid else sameGen5ToGen6Pk6(it,p.converted)
-            }==true
-            require(actual.contentEquals(pk6)&&reopenedMatches&&
+            require(actual.contentEquals(pk6)&&reopened!=null&&
+                ((p.sourceGeneration==3&&reopened.checksumValid)||
+                    (p.sourceGeneration!=3&&sameGen5ToGen6Pk6(reopened,p.converted)))&&
                 gen6Pk6PpUps(actual).contentEquals(sourcePpUps)){"The exact converted PK6 did not persist after reopening."}
             require(destinationMatches(save)&&genToGen6BankStillBound(p)&&
                 isBackupKept(recovery)&&recovery.readBytes().contentEquals(original)&&
