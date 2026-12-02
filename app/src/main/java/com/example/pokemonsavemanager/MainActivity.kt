@@ -12061,14 +12061,14 @@ class MainActivity : Activity() {
         raw:ByteArray,p:PokemonEntry,destination:ByteArray,meta:Gen3ToGen4Meta,
         validateGen5Destination:Boolean=true,verifyExactNative:Boolean=false
     ):ByteArray{
-        require(raw.size==136){"The preserved Gen 4 Bank record has an unexpected size."}
-        if(validateGen5Destination)detectGen5Profile(destination)?:error("A valid Generation 5 destination save is required.")
+        require(raw.size==136){pk5ConversionMessage(0)}
+        if(validateGen5Destination)detectGen5Profile(destination)?:error(pk5ConversionMessage(1))
         gen4ToGen5PreflightRejection(p)?.let{error(it)}
         require(gen4CompatibleOriginTitle(p.originGame)!=null){"The source origin game ID ${p.originGame} is not a documented native Generation 3–4 title."}
-        require(meta.abilityId==p.ability){"The source ability does not match the verified Generation 5 ability slot."}
-        require(gen3TransferGender(p,meta.genderRate)==p.gender){"The source gender does not match the verified species gender ratio."}
-        val ups=gen4Pk4PpUps(raw);require(ups.all{it in 0..3}){"The source PP-Up values could not be read safely."}
-        val out=decryptPk4(raw)?:error("The source PK4 could not be decrypted.")
+        require(meta.abilityId==p.ability){pk5ConversionMessage(2)}
+        require(gen3TransferGender(p,meta.genderRate)==p.gender){pk5ConversionMessage(3)}
+        val ups=gen4Pk4PpUps(raw);require(ups.all{it in 0..3}){pk5ConversionMessage(4)}
+        val out=decryptPk4(raw)?:error(pk5ConversionMessage(5))
         val targetPid=gen5PidForAbilityAndShiny(p)
         writeU32LE(out,0,targetPid)
         writeU16LE(out,0x08,p.species);writeU16LE(out,0x0A,0)
@@ -12097,7 +12097,7 @@ class MainActivity : Activity() {
         // Gen 4 map-location IDs do not identify the same places in Gen 5.
         writeU16LE(out,0x80,0)
         val encrypted=encryptPk5(out)
-        val q=parsePk5(encrypted,false)?:error("The converted PK5 could not be parsed.")
+        val q=parsePk5(encrypted,false)?:error(pk5ConversionMessage(6))
         if(verifyExactNative)
             requireExactPk5Native(out,decryptPk5(encrypted),q.checksumValid)
         else require(q.checksumValid&&!q.isEgg&&q.pid==targetPid&&q.species==p.species&&q.tid==p.tid&&q.sid==p.sid&&
@@ -12110,7 +12110,7 @@ class MainActivity : Activity() {
             q.pokerusDays==p.pokerusDays&&q.pokerusStrain==p.pokerusStrain&&q.eggLocation==p.eggLocation&&
             q.metLocation==0&&q.ball==p.ball&&q.metLevel==p.metLevel&&q.otGender==p.otGender&&
             q.originGame==p.originGame&&q.metYear==p.metYear&&q.metMonth==p.metMonth&&q.metDay==p.metDay){
-            "The converted PK5 did not preserve every supported field."
+            pk5ConversionMessage(7)
         }
         return encrypted
     }
