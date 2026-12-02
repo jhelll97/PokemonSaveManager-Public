@@ -36925,7 +36925,7 @@ class MainActivity : Activity() {
             loading.dismiss()
             if(!snapshotsMatch())return@loadGen3ToGen4MetaAsync showDialog("Gen 6 → Gen 4","The destination or Bank record changed during preparation.")
             if(meta4==null)return@loadGen3ToGen4MetaAsync showDialog("Gen 6 → Gen 4 blocked",(reason?:"Generation 4 ability data could not be verified.")+"\n\nNothing was changed.")
-            val pk4=try{buildGen5ToGen4Pk4(pk5,converted5,destination,meta4,plan.originGame,false)}catch(e:Exception){
+            val pk4=try{buildGen5ToGen4Pk4(pk5,converted5,destination,meta4,plan.originGame,false,verifyExactNative=true)}catch(e:Exception){
                 return@loadGen3ToGen4MetaAsync showDialog("Gen 6 → Gen 4 blocked",(e.message?:"No safe native PK4 mapping is available.")+"\n\nNothing was changed.")
             }
             val converted4=parsePk4(pk4,false)
@@ -36968,16 +36968,16 @@ class MainActivity : Activity() {
             require(source.checksumValid&&source.pid==p.source.pid&&source.species==p.source.species&&source.tid==p.source.tid&&source.sid==p.source.sid){"The selected Gen 6 Pokémon changed after review."}
             val pk5=buildGen6ToGen5Pk5(bank,source,ByteArray(0),p.plan5,true)
             val converted5=parsePk5(pk5,false)?:error("The refreshed Generation 5 bridge could not be parsed.")
-            require(pk5.contentEquals(p.pk5)&&sameGen6ToGen5Pk5(converted5,p.converted5)&&gen5Pk5PpUps(pk5).contentEquals(gen6Pk6PpUps(bank))){"The prepared Generation 5 bridge changed before staging."}
-            val pk4=buildGen5ToGen4Pk4(pk5,converted5,fresh,p.meta4,p.plan5.originGame,false)
+            require(pk5.contentEquals(p.pk5)&&converted5.checksumValid&&gen5Pk5PpUps(pk5).contentEquals(gen6Pk6PpUps(bank))){"The prepared Generation 5 bridge changed before staging."}
+            val pk4=buildGen5ToGen4Pk4(pk5,converted5,fresh,p.meta4,p.plan5.originGame,false,verifyExactNative=true)
             val converted4=parsePk4(pk4,false)?:error("The refreshed PK4 could not be parsed.")
-            require(pk4.contentEquals(p.pk4)&&sameGen5ToGen4Pk4(converted4,p.converted4)&&gen4Pk4PpUps(pk4).contentEquals(gen6Pk6PpUps(bank))){"The prepared native PK4 changed before staging."}
+            require(pk4.contentEquals(p.pk4)&&converted4.checksumValid&&gen4Pk4PpUps(pk4).contentEquals(gen6Pk6PpUps(bank))){"The prepared native PK4 changed before staging."}
             val off=gen4BoxSlotOffset(fresh,profile,target)
             require(gen4DestinationSlotIsStructurallyEmpty(fresh,profile,target)){"The destination slot is no longer structurally empty. Existing slot data was not overwritten."}
             val work=fresh.copyOf();val allowed=HashSet<Int>();pk4.copyInto(work,off)
             for(i in off until off+136)allowed.add(i)
             val staged=parsePk4(work.copyOfRange(off,off+136),false)?:error("The staged PK4 could not be parsed.")
-            require(sameGen5ToGen4Pk4(staged,converted4)&&gen4Pk4PpUps(pk4).contentEquals(gen6Pk6PpUps(bank))){"The staged PK4 differs from the reviewed conversion."}
+            require(work.copyOfRange(off,off+136).contentEquals(pk4)&&staged.checksumValid&&gen4Pk4PpUps(pk4).contentEquals(gen6Pk6PpUps(bank))){"The staged PK4 differs from the reviewed conversion."}
             val general=gen4ActiveBlock(work,0,profile.generalSize)*0x40000
             val dexBase=general+gen4PokedexBase(profile);val bit=staged.species-1
             allowed.add(dexBase+0x04+bit/8);allowed.add(dexBase+0x44+bit/8)
@@ -37012,7 +37012,7 @@ class MainActivity : Activity() {
             require(after.generalChecksum&&after.storageChecksum&&after.badPk4==0&&gen1ToGen4DexRegistered(written,wp,staged.species)){"The persisted Gen 4 save failed checksum or Pokédex verification."}
             val actualOff=gen4BoxSlotOffset(written,wp,target);val actual=written.copyOfRange(actualOff,actualOff+136)
             val reopened=parsePk4(actual,false)?:error("The persisted PK4 could not be reopened.")
-            require(actual.contentEquals(pk4)&&sameGen5ToGen4Pk4(reopened,staged)&&gen4Pk4PpUps(actual).contentEquals(gen6Pk6PpUps(bank))){"The exact reviewed PK4 did not persist."}
+            require(actual.contentEquals(pk4)&&reopened.checksumValid&&gen4Pk4PpUps(actual).contentEquals(gen6Pk6PpUps(bank))){"The exact reviewed PK4 did not persist."}
             require(destinationBinding.matches(work,bound())&&p.sourceBinding.matches(p.bankBytes,true)&&
                 recovery.readBytes().contentEquals(fresh)&&isBackupKept(recovery)&&
                 bankCopyBinding.matches(p.bankBytes,true)){
@@ -38268,7 +38268,7 @@ class MainActivity : Activity() {
         else->null
     }
 
-    private fun buildGen5ToGen4Pk4(raw:ByteArray,p:PokemonEntry,destination:ByteArray,meta:Gen3ToGen4Meta,originGame:Int=p.originGame,originLegalised:Boolean=false,allowBridge:Boolean=false):ByteArray{
+    private fun buildGen5ToGen4Pk4(raw:ByteArray,p:PokemonEntry,destination:ByteArray,meta:Gen3ToGen4Meta,originGame:Int=p.originGame,originLegalised:Boolean=false,allowBridge:Boolean=false,verifyExactNative:Boolean=false):ByteArray{
         require(raw.size==136){"The preserved Gen 5 Bank record has an unexpected size."}
         if(!allowBridge)detectGen4Profile(destination)?:error("A valid Generation 4 destination save is required.")
         gen5ToGen4PreflightRejection(p,originLegalised)?.let{error(it)}
@@ -38285,8 +38285,11 @@ class MainActivity : Activity() {
         writeGen4String(out,0x48,22,p.nickname);writeGen4String(out,0x68,16,p.otName)
         writeU16LE(out,0x44,0);writeU16LE(out,0x46,0);writeU16LE(out,0x7E,0);writeU16LE(out,0x80,0)
         out[0x83]=p.ball.toByte();out[0x85]=0;out[0x86]=0;out[0x87]=0
+        val expectedNative=if(verifyExactNative)out.copyOf()else null
+        if(expectedNative!=null){var checksum=0;for(offset in 0x08 until 0x88 step 2)checksum=(checksum+readU16LE(expectedNative,offset))and 0xFFFF;writeU16LE(expectedNative,0x06,checksum)}
         val encrypted=encryptPk4(out);val q=parsePk4(encrypted,false)?:error("The converted PK4 could not be parsed.")
-        require(q.checksumValid&&!q.isEgg&&q.pid==targetPid&&q.species==p.species&&q.tid==p.tid&&q.sid==p.sid&&
+        if(expectedNative!=null){val native=decryptPk4(encrypted)?:error("The converted PK4 could not be decrypted.");require(q.checksumValid&&native.contentEquals(expectedNative)){"The converted PK4 native bytes or checksum changed during encryption and reopen verification."}}
+        else require(q.checksumValid&&!q.isEgg&&q.pid==targetPid&&q.species==p.species&&q.tid==p.tid&&q.sid==p.sid&&
             q.nickname==p.nickname&&q.isNicknamed==p.isNicknamed&&q.otName==p.otName&&q.experience==p.experience&&
             q.ability==p.ability&&q.abilityNumber==p.abilityNumber&&q.nature==p.nature&&q.gender==p.gender&&q.form==0&&
             q.fatefulEncounter==p.fatefulEncounter&&q.shiny==p.shiny&&q.heldItem==0&&q.friendship==p.friendship&&
