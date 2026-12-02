@@ -49277,10 +49277,9 @@ class MainActivity : Activity() {
         fun bound()=importedFile?.absolutePath==file.absolutePath&&currentSourceUri==openedUri&&currentSourceLabel==openedLabel
         val root=runCatching{bankDir().canonicalFile}.getOrNull()
             ?:return showDialog("Gen 3 → Gen 7","The PSE Bank path could not be verified.")
-        val selected=runCatching{
-            require(bankFile.absoluteFile==bankFile.canonicalFile)
-            bankFile.canonicalFile
-        }.getOrNull()
+        // Android may normalize the app-private path spelling. Bind the canonical
+        // file, then enforce the exact Bank root, type and source identity below.
+        val selected=runCatching{bankFile.canonicalFile}.getOrNull()
             ?:return showDialog("Gen 3 → Gen 7","The selected Bank path could not be verified.")
         if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk3",true))
             return showDialog("Gen 3 → Gen 7","The selected record is outside the Generation 3 PSE Bank.")
