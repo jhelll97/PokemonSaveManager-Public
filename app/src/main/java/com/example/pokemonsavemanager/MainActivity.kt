@@ -49136,7 +49136,7 @@ class MainActivity : Activity() {
             require(refreshedPlan==p.plan){"The prepared conversion plan no longer matches the source."}
             val refreshedPk4=buildGen3ToGen4Pk4(bank,conversionSource,fresh,refreshedPlan)
             val refreshed=parsePk4(refreshedPk4,false)?:error("The refreshed PK4 could not be parsed.")
-            require(refreshedPk4.contentEquals(p.pk4)&&sameGen3ToGen4Pk4(refreshed,p.converted)&&
+            require(refreshedPk4.contentEquals(p.pk4)&&refreshed.checksumValid&&
                 gen4Pk4PpUps(refreshedPk4).contentEquals(gen4Pk4PpUps(p.pk4))){
                 "The prepared PK4 conversion changed before staging."
             }
@@ -49145,7 +49145,8 @@ class MainActivity : Activity() {
             val work=fresh.copyOf();val allowed=HashSet<Int>()
             refreshedPk4.copyInto(work,off);for(i in off until off+136)allowed.add(i)
             val staged=parsePk4(work.copyOfRange(off,off+136),false)?:error("The staged PK4 could not be parsed.")
-            require(sameGen3ToGen4Pk4(staged,refreshed)&&gen4Pk4PpUps(work.copyOfRange(off,off+136)).contentEquals(gen4Pk4PpUps(refreshedPk4))){
+            require(work.copyOfRange(off,off+136).contentEquals(refreshedPk4)&&staged.checksumValid&&
+                gen4Pk4PpUps(work.copyOfRange(off,off+136)).contentEquals(gen4Pk4PpUps(refreshedPk4))){
                 "The staged PK4 did not preserve every reviewed field."
             }
             val general=gen4ActiveBlock(work,0,profile.generalSize)*0x40000
@@ -49193,7 +49194,7 @@ class MainActivity : Activity() {
             val actualOff=gen4BoxSlotOffset(written,wp,target)
             val actual=written.copyOfRange(actualOff,actualOff+136)
             val reopened=parsePk4(actual,false)?:error("The persisted PK4 could not be reopened.")
-            require(actual.contentEquals(refreshedPk4)&&sameGen3ToGen4Pk4(reopened,staged)&&
+            require(actual.contentEquals(refreshedPk4)&&reopened.checksumValid&&
                 gen4Pk4PpUps(actual).contentEquals(gen4Pk4PpUps(refreshedPk4))){
                 "The exact reviewed PK4 did not persist."
             }
