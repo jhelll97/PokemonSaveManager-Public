@@ -47257,7 +47257,8 @@ class MainActivity : Activity() {
         gen3ToGen7PreflightRejection(p)?.let{error(it)}
         require(trainer.gender=="Male"||trainer.gender=="Female"){"The destination trainer gender is ${trainer.gender}; native PK7 handler metadata cannot be guessed."}
         val ups=gen3MovePpUps(raw)
-        val built=buildGen3ToGen7Pk7Bytes(p,trainer.trainerName,trainer.gender,meta.speciesName,meta.baseFriendship,meta.genderRate,meta.abilityId,ups,PK6_STORED_SIZE,{randomU32(it)},{pid,tid,sid,shiny->forceGen7ShinyState(pid,tid,sid,shiny)},{pokemon,rate->gen3TransferGender(pokemon,rate)},{data,offset,length,text->writeGen6String(data,offset,length,text)},{updatePk6Checksum(it)},{encryptPk6(it)})
+        val sourceSpeciesName=canonicalGen3SpeciesName(p.species)?:meta.speciesName
+        val built=buildGen3ToGen7Pk7Bytes(p,trainer.trainerName,trainer.gender,sourceSpeciesName,meta.baseFriendship,meta.genderRate,meta.abilityId,ups,PK6_STORED_SIZE,{randomU32(it)},{pid,tid,sid,shiny->forceGen7ShinyState(pid,tid,sid,shiny)},{pokemon,rate->gen3TransferGender(pokemon,rate)},{data,offset,length,text->writeGen6String(data,offset,length,text)},{updatePk6Checksum(it)},{encryptPk6(it)})
         return verifyGen3ToGen7Pk7Bytes(built,p,parsePk6(built.encrypted,0,PK6_STORED_SIZE,false,807),gen6Pk6HandlerName(built.encrypted),decryptPk6IfNeeded(built.encrypted),ups)
     }
 
