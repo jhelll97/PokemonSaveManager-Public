@@ -47134,6 +47134,9 @@ class MainActivity : Activity() {
                 if(abilityId==0&&normalAbilities.size==1)abilityId=normalAbilities.first()
                 val maxAbility=if(targetGeneration<=6)191 else 233
                 if(abilityId !in 1..maxAbility)throw IllegalStateException("Exact Generation $targetGeneration ability data unavailable")
+                if(abilityId!=sourceAbility)throw IllegalStateException(
+                    "Source ability slot $wantedSlot resolves to ability #$sourceAbility, but Generation $targetGeneration resolves to ability #$abilityId. PSE will not change the ability silently."
+                )
                 Gen3ToGen7TransferMeta(name,baseFriendship,genderRate,abilityId)
             } catch(_:Exception){ null }
             mainHandler.post { if(!isFinishing && !isDestroyed) done(result) }
@@ -49304,7 +49307,16 @@ class MainActivity : Activity() {
             }
             return
         }
-        val conversionSource=if(legaliseBall)source.copy(ball=4) else source
+        val sourceAbility=canonicalGen3AbilityId(source.species,source.abilityNumber)
+            ?:return showDialog("Gen 3 → Gen 7 blocked",
+                "Canonical Generation 3 ability-slot data is unavailable for species #${source.species} in source slot ${source.abilityNumber}.\n\nThe Bank record and destination were left unchanged.")
+        // PK3 stores species plus the ability slot, not an ability ID. Bind the
+        // conversion snapshot to that canonical native identity before any
+        // Generation 7 preflight, metadata lookup or reviewed write.
+        val conversionSource=source.copy(
+            ball=if(legaliseBall)4 else source.ball,
+            ability=sourceAbility
+        )
         gen3ToGen7PreflightRejection(conversionSource)?.let{
             return showDialog("Gen 3 → Gen 7 blocked","$it\n\nThe Bank record and destination were left unchanged.")
         }
