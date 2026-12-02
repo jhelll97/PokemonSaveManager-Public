@@ -61400,7 +61400,7 @@ private data class Gen2ToGen5LegalisePlan(
         val language=currentGen6LanguageId(destinationSave).coerceIn(1,10);pk[0xE3]=language.toByte()
         updatePk6Checksum(pk);val enc=encryptPk6(pk)
         val q=parsePk6(enc,0,PK6_STORED_SIZE,false,721)?:error("The converted PK6 could not be parsed.")
-        val mismatch=gen2ForwardBuiltPkMismatchBytes(q,p,expectedName,custom,meta.abilityId,meta.abilityNumber,pid,plan.nature,plan.gender,evs,ppUps,ivs,language,false,plan.originGame,gen6Pk6PpUps(enc),gen6Pk6HandlerName(enc),trainer.trainerName)
+        val mismatch=gen2ToGen6BuiltPkMismatchBytes(enc,q,p,expectedName,custom,meta.abilityId,meta.abilityNumber,pid,plan.nature,plan.gender,evs,ppUps,ivs,language,plan.originGame,gen6Pk6PpUps(enc),gen6Pk6HandlerName(enc),trainer.trainerName)
         require(mismatch==null){"The converted PK6 differs in $mismatch."}
         return enc
     }
