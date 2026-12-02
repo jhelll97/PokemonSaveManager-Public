@@ -2979,7 +2979,10 @@ internal fun buildGen1ToGen6Pk6Bytes(
     out[0xDC]=4
     out[0xDD]=source.level.coerceIn(1,100).toByte()
     out[0xDF]=35
-    val language=if(destinationLanguage in setOf(1,2,3,4,5,7,8))destinationLanguage else 2
+    require(destinationLanguage in setOf(1,2,3,4,5,7,8)){
+        "The Generation 6 destination language could not be represented safely."
+    }
+    val language=destinationLanguage
     out[0xE3]=language.toByte()
     updateChecksum(out)
     return BuiltGen1ToGen6Pk6(encrypt(out),dex,shiny,nature,gender,evs,ivs,nickname,custom,language,metYear,metMonth,metDay,trainerName)
