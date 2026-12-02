@@ -48805,6 +48805,8 @@ class MainActivity : Activity() {
             ?:return showDialog("Gen 3 → Gen 4","The selected Bank record is not a valid PK3.")
         if(!source.checksumValid||source.pid!=shown.pid||source.species!=shown.species||source.tid!=shown.tid||source.sid!=shown.sid)
             return showDialog("Gen 3 → Gen 4","The selected Bank record changed or failed its PK3 checksum. Nothing was changed.")
+        val sourceFateful=gen3FatefulEncounter(bank)
+            ?:return showDialog("Gen 3 → Gen 4 blocked","The native Generation 3 event marker could not be read exactly.\n\nThe Bank record and destination were left unchanged.")
         if(legaliseBall&&source.ball!=0)
             return showDialog("Gen 3 → Gen 4","The selected Gen 3 Pokémon changed after review.")
         if(source.ball==0&&!legaliseBall){
@@ -48816,7 +48818,9 @@ class MainActivity : Activity() {
                 }.show()
             return
         }
-        val conversionSource=if(legaliseBall)source.copy(ball=4) else source
+        val conversionSource=(if(legaliseBall)source.copy(ball=4) else source).copy(
+            fatefulEncounter=sourceFateful
+        )
         val needsPidLegalise=((conversionSource.pid.toInt() and 1)+1)!=conversionSource.abilityNumber
         if(needsPidLegalise)gen3ToGen4PidLegaliseRejection(conversionSource.species,conversionSource.pid.toInt(),conversionSource.abilityNumber)?.let{
             return showDialog("Gen 3 → Gen 4 blocked","$it\n\nThe Bank record and destination were left unchanged.")
@@ -48850,7 +48854,7 @@ class MainActivity : Activity() {
             val plan=try{makeGen3ToGen4Plan(conversionSource,meta,legalisePid)}catch(e:Exception){
                 return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 4 blocked",(e.message?:"No safe mapping is available.")+"\n\nThe Bank record and destination were left unchanged.")
             }
-            val pk4=try{buildGen3ToGen4Pk4(bank,conversionSource,destination,plan)}catch(e:Exception){
+            val pk4=try{buildGen3ToGen4Pk4(bank,conversionSource,destination,plan,preserveFatefulEncounter=true)}catch(e:Exception){
                 return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 4",e.message?:"The PK4 conversion could not be prepared.")
             }
             val converted=parsePk4(pk4,false)?:return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 4","The PK4 conversion could not be prepared.")
@@ -48863,7 +48867,7 @@ class MainActivity : Activity() {
             val originTitle=gen3CompatibleOriginTitle(conversionSource.originGame)?:return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 4 blocked","The source origin is no longer a documented native Generation 3 title. Nothing was changed.")
             val preview=buildString{
                 append("PSE Bank conversion preview\n\n")
-                append("Preserved: species, $pidSummary, shiny state, gender, nature, OT/TID/SID, nickname, EXP, friendship, IVs, EVs, moves, current PP, PP Ups and Pokérus.\n")
+                append("Preserved: species, $pidSummary, shiny state, gender, nature, OT/TID/SID, nickname, EXP, friendship, IVs, EVs, moves, current PP, PP Ups, Pokérus and fateful-encounter marker (${conversionSource.fatefulEncounter}). The marker is retained as source data, not verified event provenance.\n")
                 if(legaliseBall){
                     append("This PK3 stores ball ID 0, which has no native Generation 4 ball mapping. PSE can map it to Poké Ball ID 4 only after your explicit choice. This changes destination metadata and does not claim an official migration, legality certification or verified provenance. Cancel leaves the Bank record and destination unchanged.")
                     append('\n')
@@ -49155,14 +49159,17 @@ class MainActivity : Activity() {
             require(source.checksumValid&&source.pid==p.source.pid&&source.species==p.source.species&&source.tid==p.source.tid&&source.sid==p.source.sid){
                 "The selected Gen 3 Pokémon changed after review."
             }
+            require(gen3FatefulEncounter(bank)==p.source.fatefulEncounter){
+                "The selected Gen 3 event marker changed after review."
+            }
             val conversionSource=when{
-                source.ball==p.source.ball->source
-                source.ball==0&&p.source.ball==4->source.copy(ball=4)
+                source.ball==p.source.ball->source.copy(fatefulEncounter=p.source.fatefulEncounter)
+                source.ball==0&&p.source.ball==4->source.copy(ball=4,fatefulEncounter=p.source.fatefulEncounter)
                 else->error("The selected Gen 3 Pokémon changed after review.")
             }
             val refreshedPlan=makeGen3ToGen4PlanWithDate(conversionSource,p.plan.meta,p.plan.metYear,p.plan.metMonth,p.plan.metDay,p.plan.pidLegalised)
             require(refreshedPlan==p.plan){"The prepared conversion plan no longer matches the source."}
-            val refreshedPk4=buildGen3ToGen4Pk4(bank,conversionSource,fresh,refreshedPlan)
+            val refreshedPk4=buildGen3ToGen4Pk4(bank,conversionSource,fresh,refreshedPlan,preserveFatefulEncounter=true)
             val refreshed=parsePk4(refreshedPk4,false)?:error("The refreshed PK4 could not be parsed.")
             require(refreshedPk4.contentEquals(p.pk4)&&refreshed.checksumValid&&
                 gen4Pk4PpUps(refreshedPk4).contentEquals(gen4Pk4PpUps(p.pk4))){
