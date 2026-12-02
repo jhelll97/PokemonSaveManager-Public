@@ -2890,6 +2890,7 @@ internal fun buildGen1ToGen6Pk6Bytes(
     trainerGender:String,
     baseFriendship:Int,
     abilityId:Int,
+    abilityNumber:Int,
     genderRate:Int,
     dex:Int,
     storedSize:Int,
@@ -2904,6 +2905,7 @@ internal fun buildGen1ToGen6Pk6Bytes(
     require(bankBytes.size==expectedBankSize){"The preserved Gen 1 Bank record has an unexpected size."}
     require(destinationSize==xySize||destinationSize==orasSize){"A valid Generation 6 destination save is required."}
     require(trainerGameId in 24..27){"PSE could not identify the loaded Generation 6 title."}
+    require(abilityNumber in 1..2){"The canonical normal ability slot is not representable in Generation 6."}
     require(source.moves.all { it in 0..165 }){"A Gen 1 move could not be represented in Generation 6."}
     require(source.movePpUps.all { it in 0..3 }){"The Gen 1 PP-Up values could not be represented safely."}
     require((0..3).all { i->source.moves[i]!=0||(source.movePP[i]==0&&source.movePpUps[i]==0) }){"An empty Gen 1 move slot contains PP or PP-Up data that cannot be preserved."}
@@ -2916,7 +2918,7 @@ internal fun buildGen1ToGen6Pk6Bytes(
     writeGen1ToGen4U16(out,0x0E,0)
     writeGen1ToGen4U32(out,0x10,source.experience)
     out[0x14]=abilityId.toByte()
-    out[0x15]=1
+    out[0x15]=abilityNumber.toByte()
     val shiny=shinyFromDvs(source.dvs)
     val pid=forceShinyState((ec xor 0xA5A55A5AL) and 0xFFFFFFFFL,source.tid,shiny)
     writeGen1ToGen4U32(out,0x18,pid)
@@ -2983,6 +2985,7 @@ internal fun verifyGen1ToGen6Pk6Bytes(
     converted:MainActivity.PokemonEntry?,
     baseFriendship:Int,
     abilityId:Int,
+    abilityNumber:Int,
     handlerName:String,
     ppUps:IntArray
 ):ByteArray {
@@ -3006,7 +3009,7 @@ internal fun verifyGen1ToGen6Pk6Bytes(
         readPk6String(native,0xB0,26)!=source.otName->"Original Trainer name"
         readPk6U32(native,0x10)!=source.experience->"experience"
         (native[0x14].toInt() and 0xFF)!=abilityId->"ability"
-        (native[0x15].toInt() and 0x07)!=1->"ability slot"
+        (native[0x15].toInt() and 0x07)!=abilityNumber->"ability slot"
         ((native[0x1D].toInt() ushr 1) and 3)!=built.gender->"gender"
         (native[0x1C].toInt() and 0xFF)!=built.nature->"nature"
         shiny!=built.shiny->"shiny state"

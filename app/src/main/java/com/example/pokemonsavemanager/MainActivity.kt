@@ -54378,19 +54378,22 @@ class MainActivity : Activity() {
         selectedBankFiles.clear();bankMultiSelectMode=false;Toast.makeText(this,"Transferred ${prepared.size} Gen 1 Pokémon → Gen 4 and verified$recoveryNotice",Toast.LENGTH_LONG).show();showBank()
     }
 
-    private data class Gen1ToGen5Meta(val baseFriendship:Int,val genderRate:Int,val abilityId:Int)
+    private data class Gen1ToGen5Meta(val baseFriendship:Int,val genderRate:Int,val abilityId:Int,val abilityNumber:Int)
     private fun loadGen1ToGen5MetaAsync(dex:Int,done:(Gen1ToGen5Meta?)->Unit){
         imageExecutor.execute{
             val result=try{
                 val species=fetchJsonObject("https://pokeapi.co/api/v2/pokemon-species/$dex")?:error("Species data unavailable")
                 val pokemon=fetchJsonObject("https://pokeapi.co/api/v2/pokemon/$dex")?:error("Pokémon data unavailable")
-                val abilities=pokemon.optJSONArray("abilities");var ability=0
+                val abilities=pokemon.optJSONArray("abilities");var ability=0;var abilityNumber=0
                 if(abilities!=null)for(i in 0 until abilities.length()){
                     val item=abilities.optJSONObject(i)?:continue;if(item.optBoolean("is_hidden",false))continue
-                    ability=parseIdFromPokeApiUrl(item.optJSONObject("ability")?.optString("url").orEmpty())?:0;if(ability!=0)break
+                    ability=parseIdFromPokeApiUrl(item.optJSONObject("ability")?.optString("url").orEmpty())?:0
+                    abilityNumber=item.optInt("slot",0)
+                    if(ability!=0&&abilityNumber in 1..2)break
                 }
                 require(ability in 1..164){"A Generation 5 ability could not be resolved."}
-                Gen1ToGen5Meta(species.optInt("base_happiness",70).coerceIn(0,255),species.optInt("gender_rate",-1),ability)
+                require(abilityNumber in 1..2){"A canonical normal ability slot could not be resolved."}
+                Gen1ToGen5Meta(species.optInt("base_happiness",70).coerceIn(0,255),species.optInt("gender_rate",-1),ability,abilityNumber)
             }catch(_:Exception){null}
             mainHandler.post{if(!isFinishing&&!isDestroyed)done(result)}
         }
@@ -54705,8 +54708,8 @@ class MainActivity : Activity() {
         val dex=gen1DexFromInternalIndex(p.species)?:error("The Gen 1 species could not be mapped to the National Pokédex.")
         val defaultName=GEN1_NATIONAL_NAMES.getOrElse(dex-1){"Pokemon"}
         val destinationLanguage=currentGen6LanguageId(destination)
-        val built=buildGen1ToGen6Pk6Bytes(bankBytes,p,GEN1_BANK_FILE_SIZE,destination.size,SIZE_G6_XY,SIZE_G6_ORAS,trainer.gameId,trainer.trainerName,trainer.gender,meta.baseFriendship,meta.abilityId,meta.genderRate,dex,PK6_STORED_SIZE,defaultName,destinationLanguage,{gen1WouldBeShinyInGen2(it)},{pid,tid,shiny->forceTransferShinyState(pid,tid,shiny)},{data,offset,length,text->writeGen6String(data,offset,length,text)},{updatePk6Checksum(it)},{encryptPk6(it)})
-        return verifyGen1ToGen6Pk6Bytes(built,p,parsePk6(built.encrypted,0,PK6_STORED_SIZE,false,721),meta.baseFriendship,meta.abilityId,gen6Pk6HandlerName(built.encrypted),gen6Pk6PpUps(built.encrypted))
+        val built=buildGen1ToGen6Pk6Bytes(bankBytes,p,GEN1_BANK_FILE_SIZE,destination.size,SIZE_G6_XY,SIZE_G6_ORAS,trainer.gameId,trainer.trainerName,trainer.gender,meta.baseFriendship,meta.abilityId,meta.abilityNumber,meta.genderRate,dex,PK6_STORED_SIZE,defaultName,destinationLanguage,{gen1WouldBeShinyInGen2(it)},{pid,tid,shiny->forceTransferShinyState(pid,tid,shiny)},{data,offset,length,text->writeGen6String(data,offset,length,text)},{updatePk6Checksum(it)},{encryptPk6(it)})
+        return verifyGen1ToGen6Pk6Bytes(built,p,parsePk6(built.encrypted,0,PK6_STORED_SIZE,false,721),meta.baseFriendship,meta.abilityId,meta.abilityNumber,gen6Pk6HandlerName(built.encrypted),gen6Pk6PpUps(built.encrypted))
     }
     internal fun gen6DestinationSlotIsStructurallyEmpty(data:ByteArray,boxOffset:Int,slotCount:Int,maxSpecies:Int,global:Int):Boolean{
         if(global !in 0 until slotCount)return false
