@@ -13378,7 +13378,7 @@ class MainActivity : Activity() {
                 "The destination trainer gender is ${trainer.gender}. PSE will not guess the native PK7 handling-trainer gender.\n\nThe Bank record and destination were left unchanged.")
         val root=runCatching{bankDir().canonicalFile}.getOrNull()
             ?:return showDialog("Gen 5 → Gen 7","The PSE Bank path could not be verified.")
-        val selected=runCatching{require(bankFile.absoluteFile==bankFile.canonicalFile);bankFile.canonicalFile}.getOrNull()
+        val selected=runCatching{bankFile.canonicalFile}.getOrNull()
             ?:return showDialog("Gen 5 → Gen 7","The selected Bank path could not be verified.")
         if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk5",true))
             return showDialog("Gen 5 → Gen 7","The selected record is outside the Generation 5 PSE Bank.")
@@ -13557,7 +13557,7 @@ class MainActivity : Activity() {
         if((destination.size!=SIZE_G6_XY&&destination.size!=SIZE_G6_ORAS)||!bound()||!gen6BoxChecksumValid(destination)||!gen6BlockChecksumValid(destination,20))return showDialog("Gen 5 → Gen 6","Load a checksum-clean Pokémon X, Y, Omega Ruby or Alpha Sapphire save first.")
         val trainer=analyzeSave(file).trainer?:return showDialog("Gen 5 → Gen 6","PSE could not read the destination trainer identity.")
         if(trainer.gender!="Male"&&trainer.gender!="Female")return showDialog("Gen 5 → Gen 6 blocked","The destination trainer gender is ${trainer.gender}. PSE will not guess the native PK6 handling-trainer gender.\n\nThe Bank record and destination were left unchanged.")
-        val root=runCatching{bankDir().canonicalFile}.getOrNull()?:return;val selected=runCatching{require(bankFile.absoluteFile==bankFile.canonicalFile);bankFile.canonicalFile}.getOrNull()?:return
+        val root=runCatching{bankDir().canonicalFile}.getOrNull()?:return;val selected=runCatching{bankFile.canonicalFile}.getOrNull()?:return
         if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk5",true))return showDialog("Gen 5 → Gen 6","The selected record is outside the Generation 5 PSE Bank.")
         val sourceBinding=PseBankSourceBinding.capture(selected)
             ?:return showDialog("Gen 5 → Gen 6","The selected Bank identity could not be captured.")
@@ -13770,10 +13770,7 @@ class MainActivity : Activity() {
             return showDialog("Gen 6 Bank withdrawal","The loaded destination is not a checksum-clean native Generation 6 save.")
         val root=runCatching{bankDir().canonicalFile}.getOrNull()
             ?:return showDialog("Gen 6 Bank withdrawal","The PSE Bank folder could not be verified.")
-        val selected=runCatching{
-            require(bankFile.absoluteFile==bankFile.canonicalFile)
-            bankFile.canonicalFile
-        }.getOrNull()
+        val selected=runCatching{bankFile.canonicalFile}.getOrNull()
             ?:return showDialog("Gen 6 Bank withdrawal","The selected Bank path could not be verified.")
         if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk6",true))
             return showDialog("Gen 6 Bank withdrawal","The selected record is outside the Generation 6 PSE Bank.")
@@ -14323,7 +14320,7 @@ class MainActivity : Activity() {
             return showDialog("Gen 6 → Gen 1",integrity.second)
         val root=runCatching{bankDir().canonicalFile}.getOrNull()
             ?:return showDialog("Gen 6 → Gen 1","The PSE Bank folder could not be verified.")
-        val selected=runCatching{require(bankFile.absoluteFile==bankFile.canonicalFile);bankFile.canonicalFile}.getOrNull()
+        val selected=runCatching{bankFile.canonicalFile}.getOrNull()
             ?:return showDialog("Gen 6 → Gen 1","The selected Bank path could not be verified.")
         if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk6",true))
             return showDialog("Gen 6 → Gen 1","The selected record is outside the Generation 6 PSE Bank.")
@@ -14622,7 +14619,7 @@ class MainActivity : Activity() {
             return showDialog("Gen 6 → Gen 2","The loaded Generation 2 destination failed native checksum or structural validation.")
         val root=runCatching{bankDir().canonicalFile}.getOrNull()
             ?:return showDialog("Gen 6 → Gen 2","The PSE Bank folder could not be verified.")
-        val selected=runCatching{require(bankFile.absoluteFile==bankFile.canonicalFile);bankFile.canonicalFile}.getOrNull()
+        val selected=runCatching{bankFile.canonicalFile}.getOrNull()
             ?:return showDialog("Gen 6 → Gen 2","The selected Bank path could not be verified.")
         if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk6",true))
             return showDialog("Gen 6 → Gen 2","The selected record is outside the Generation 6 PSE Bank.")
@@ -14841,7 +14838,7 @@ class MainActivity : Activity() {
             return showDialog("Gen 6 → Gen 3","The loaded destination is not a valid bound Generation 3 save.")
         val root=runCatching{bankDir().canonicalFile}.getOrNull()
             ?:return showDialog("Gen 6 → Gen 3","The PSE Bank folder could not be verified.")
-        val selected=runCatching{require(bankFile.absoluteFile==bankFile.canonicalFile);bankFile.canonicalFile}.getOrNull()
+        val selected=runCatching{bankFile.canonicalFile}.getOrNull()
             ?:return showDialog("Gen 6 → Gen 3","The selected Bank path could not be verified.")
         if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk6",true))
             return showDialog("Gen 6 → Gen 3","The selected record is outside the Generation 6 PSE Bank.")
@@ -35789,10 +35786,7 @@ class MainActivity : Activity() {
             return showDialog("Gen 7 Bank withdrawal","The loaded destination is not a checksum-clean native Generation 7 save.")
         val root=runCatching{bankDir().canonicalFile}.getOrNull()
             ?:return showDialog("Gen 7 Bank withdrawal","The PSE Bank folder could not be verified.")
-        val selected=runCatching{
-            require(bankFile.absoluteFile==bankFile.canonicalFile)
-            bankFile.canonicalFile
-        }.getOrNull()
+        val selected=runCatching{bankFile.canonicalFile}.getOrNull()
             ?:return showDialog("Gen 7 Bank withdrawal","The selected Bank path could not be verified.")
         if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk7",true))
             return showDialog("Gen 7 Bank withdrawal","The selected record is outside the Generation 7 PSE Bank.")
@@ -36362,7 +36356,7 @@ class MainActivity : Activity() {
             return showDialog("Gen 7 → Gen 3","The loaded destination is not a valid bound Generation 3 save.")
         val root=runCatching{bankDir().canonicalFile}.getOrNull()
             ?:return showDialog("Gen 7 → Gen 3","The PSE Bank folder could not be verified.")
-        val selected=runCatching{require(bankFile.absoluteFile==bankFile.canonicalFile);bankFile.canonicalFile}.getOrNull()
+        val selected=runCatching{bankFile.canonicalFile}.getOrNull()
             ?:return showDialog("Gen 7 → Gen 3","The selected Bank path could not be verified.")
         if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk7",true))
             return showDialog("Gen 7 → Gen 3","The selected record is outside the Generation 7 PSE Bank.")
@@ -36621,7 +36615,7 @@ class MainActivity : Activity() {
             return showDialog("Gen 7 → Gen 4","The loaded destination is not a valid, checksum-clean Generation 4 save.")
         val root=runCatching{bankDir().canonicalFile}.getOrNull()
             ?:return showDialog("Gen 7 → Gen 4","The PSE Bank folder could not be verified.")
-        val selected=runCatching{require(bankFile.absoluteFile==bankFile.canonicalFile);bankFile.canonicalFile}.getOrNull()
+        val selected=runCatching{bankFile.canonicalFile}.getOrNull()
             ?:return showDialog("Gen 7 → Gen 4","The selected Bank path could not be verified.")
         if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk7",true))
             return showDialog("Gen 7 → Gen 4","The selected record is outside the Generation 7 PSE Bank.")
@@ -37190,7 +37184,7 @@ class MainActivity : Activity() {
         val destination=runCatching{file.readBytes()}.getOrNull()?:return showDialog("Gen 6 → Gen 5","The destination save could not be read.")
         val profile=detectGen5Profile(destination)?:return showDialog("Gen 6 → Gen 5","Load a valid Black, White, Black 2 or White 2 save first.")
         if(!bound()||!gen5ChecksumTableValid(destination,profile)||(0 until 24).any{!gen5BoxChecksumValid(destination,it,profile)})return showDialog("Gen 6 → Gen 5","The loaded Generation 5 destination did not pass native box and checksum-table validation.")
-        val root=runCatching{bankDir().canonicalFile}.getOrNull()?:return;val selected=runCatching{require(bankFile.absoluteFile==bankFile.canonicalFile);bankFile.canonicalFile}.getOrNull()?:return
+        val root=runCatching{bankDir().canonicalFile}.getOrNull()?:return;val selected=runCatching{bankFile.canonicalFile}.getOrNull()?:return
         if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk6",true))return showDialog("Gen 6 → Gen 5","The selected record is outside the Generation 6 PSE Bank.")
         val sourceBinding=retainedSourceBinding?:PseBankSourceBinding.capture(selected)
         if(sourceBinding==null)return showDialog("Gen 6 → Gen 5","The selected Bank identity could not be captured.")
@@ -37404,7 +37398,7 @@ class MainActivity : Activity() {
         val file=importedFile?:return showDialog("Gen 6 → Gen 7","Load a valid Sun, Moon, Ultra Sun or Ultra Moon destination first.");val openedUri=currentSourceUri;val openedLabel=currentSourceLabel
         fun bound()=importedFile?.absolutePath==file.absolutePath&&currentSourceUri==openedUri&&currentSourceLabel==openedLabel
         val destination=runCatching{file.readBytes()}.getOrNull()?:return showDialog("Gen 6 → Gen 7","The destination save could not be read.");val checks=validateGen7CoreChecksums(destination);if(!bound()||generationForSize(destination.size)!=7||!checks.first)return showDialog("Gen 6 → Gen 7",checks.second)
-        val root=runCatching{bankDir().canonicalFile}.getOrNull()?:return;val selected=runCatching{require(bankFile.absoluteFile==bankFile.canonicalFile);bankFile.canonicalFile}.getOrNull()?:return;if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk6",true))return showDialog("Gen 6 → Gen 7","The selected record is outside the Generation 6 PSE Bank.")
+        val root=runCatching{bankDir().canonicalFile}.getOrNull()?:return;val selected=runCatching{bankFile.canonicalFile}.getOrNull()?:return;if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk6",true))return showDialog("Gen 6 → Gen 7","The selected record is outside the Generation 6 PSE Bank.")
         val sourceBinding=retainedSourceBinding?:PseBankSourceBinding.capture(selected)?:return showDialog("Gen 6 → Gen 7","The selected Bank identity could not be captured.")
         val bank=runCatching{selected.readBytes()}.getOrNull()?:return showDialog("Gen 6 → Gen 7","The Bank record could not be read.");val source=if(bank.size==PK6_STORED_SIZE)parsePk6(bank,0,PK6_STORED_SIZE,false,721)else null
         if(!sourceBinding.matches(bank,true)||source==null||!source.checksumValid||source.pid!=shown.pid||source.species!=shown.species||source.tid!=shown.tid||source.sid!=shown.sid)return showDialog("Gen 6 → Gen 7","The selected Bank record changed or failed its PK6 checksum.");val needsLegalise=gen6CompatibleOriginTitle(source.originGame)==null
@@ -37600,7 +37594,7 @@ class MainActivity : Activity() {
             return showDialog("Gen 7 → Gen 5","The loaded Generation 5 destination did not pass native box and checksum-table validation.")
         val root=runCatching{bankDir().canonicalFile}.getOrNull()
             ?:return showDialog("Gen 7 → Gen 5","The PSE Bank folder could not be verified.")
-        val selected=runCatching{require(bankFile.absoluteFile==bankFile.canonicalFile);bankFile.canonicalFile}.getOrNull()
+        val selected=runCatching{bankFile.canonicalFile}.getOrNull()
             ?:return showDialog("Gen 7 → Gen 5","The selected Bank path could not be verified.")
         if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk7",true))
             return showDialog("Gen 7 → Gen 5","The selected record is outside the Generation 7 PSE Bank.")
@@ -37873,7 +37867,7 @@ class MainActivity : Activity() {
         fun bound()=importedFile?.absolutePath==file.absolutePath&&currentSourceUri==openedUri&&currentSourceLabel==openedLabel
         val destination=runCatching{file.readBytes()}.getOrNull()?:return showDialog("Gen 7 → Gen 6","The destination save could not be read.")
         if(!bound()||generationForSize(destination.size)!=6||!gen6BoxChecksumValid(destination)||!gen6BlockChecksumValid(destination,20))return showDialog("Gen 7 → Gen 6","Load a checksum-clean Pokémon X, Y, Omega Ruby or Alpha Sapphire save first.")
-        val root=runCatching{bankDir().canonicalFile}.getOrNull()?:return;val selected=runCatching{require(bankFile.absoluteFile==bankFile.canonicalFile);bankFile.canonicalFile}.getOrNull()?:return
+        val root=runCatching{bankDir().canonicalFile}.getOrNull()?:return;val selected=runCatching{bankFile.canonicalFile}.getOrNull()?:return
         if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk7",true))return showDialog("Gen 7 → Gen 6","The selected record is outside the Generation 7 PSE Bank.")
         val sourceBinding=retainedSourceBinding?:PseBankSourceBinding.capture(selected)
         if(sourceBinding==null)return showDialog("Gen 7 → Gen 6","The selected Bank identity could not be captured.")
@@ -38022,7 +38016,7 @@ class MainActivity : Activity() {
             return showDialog("Gen 5 → Gen 3","The loaded destination is not a valid bound Generation 3 save.")
         val root=runCatching{bankDir().canonicalFile}.getOrNull()
             ?:return showDialog("Gen 5 → Gen 3","The PSE Bank folder could not be verified.")
-        val selected=runCatching{require(bankFile.absoluteFile==bankFile.canonicalFile);bankFile.canonicalFile}.getOrNull()
+        val selected=runCatching{bankFile.canonicalFile}.getOrNull()
             ?:return showDialog("Gen 5 → Gen 3","The selected Bank path could not be verified.")
         if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk5",true))
             return showDialog("Gen 5 → Gen 3","The selected record is outside the Generation 5 PSE Bank.")
@@ -38306,7 +38300,7 @@ class MainActivity : Activity() {
         val validation=gen4Validation(destination,profile)
         if(!bound()||!validation.generalChecksum||!validation.storageChecksum||validation.badPk4!=0)
             return showDialog("Gen 5 → Gen 4","The loaded destination is not a valid, checksum-clean Generation 4 save.")
-        val root=runCatching{bankDir().canonicalFile}.getOrNull()?:return;val selected=runCatching{require(bankFile.absoluteFile==bankFile.canonicalFile);bankFile.canonicalFile}.getOrNull()?:return
+        val root=runCatching{bankDir().canonicalFile}.getOrNull()?:return;val selected=runCatching{bankFile.canonicalFile}.getOrNull()?:return
         if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk5",true))return showDialog("Gen 5 → Gen 4","The selected record is outside the Generation 5 PSE Bank.")
         val sourceBinding=retainedSourceBinding?:PseBankSourceBinding.capture(selected)
         if(sourceBinding==null)return showDialog("Gen 5 → Gen 4","The selected Bank identity could not be captured.")
@@ -62136,7 +62130,7 @@ private data class Gen2ToGen5LegalisePlan(
             ?:run{showDialog("Gen 2 Bank withdrawal","The destination identity changed. Reopen PSE Bank.");return}
         val bankRoot=runCatching{bankDir().canonicalFile}.getOrNull()
             ?:run{showDialog("Withdraw","The PSE Bank folder could not be verified.");return}
-        val selected=runCatching{require(bankFile.absoluteFile==bankFile.canonicalFile);bankFile.canonicalFile}.getOrNull()
+        val selected=runCatching{bankFile.canonicalFile}.getOrNull()
             ?:run{showDialog("Withdraw","The selected Gen 2 Bank path could not be verified.");return}
         if(selected.parentFile!=bankRoot||!selected.isFile||!selected.extension.equals("pse2",true)){showDialog("Withdraw","The selected record is outside the Generation 2 PSE Bank.");return}
         val sourceBinding=PseBankSourceBinding.capture(selected)
@@ -63423,7 +63417,7 @@ private data class Gen2ToGen5LegalisePlan(
             ?:run{showDialog("Gen 1 Bank withdrawal","The destination identity changed. Reopen PSE Bank.");return}
         val bankRoot=runCatching{bankDir().canonicalFile}.getOrNull()
             ?:run{showDialog("Withdraw","The PSE Bank folder could not be verified.");return}
-        val selected=runCatching{require(bankFile.absoluteFile==bankFile.canonicalFile);bankFile.canonicalFile}.getOrNull()
+        val selected=runCatching{bankFile.canonicalFile}.getOrNull()
             ?:run{showDialog("Withdraw","The selected Gen 1 Bank path could not be verified.");return}
         if(selected.parentFile!=bankRoot||!selected.isFile||!selected.extension.equals("pse1",true)){showDialog("Withdraw","The selected record is outside the Generation 1 PSE Bank.");return}
         val sourceBinding=PseBankSourceBinding.capture(selected)
