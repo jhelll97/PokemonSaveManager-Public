@@ -61523,12 +61523,16 @@ private data class Gen2ToGen5LegalisePlan(
             require((0..3).all{i->source.moves[i]!=0||(source.movePP[i]==0&&expectedPpUps[i]==0)}){"An empty move slot contains PP or PP-Up data that cannot be preserved."}
             val pk6=buildGen2ToGen6Pk6(bank,source,fresh,trainer,meta,plan)
             val converted=parsePk6(pk6,0,PK6_STORED_SIZE,false,721)?:error("The refreshed PK6 could not be parsed.")
-            val preparedMismatch=gen2ForwardPkMismatch(converted,prepared);val preparedPpUpsMatch=gen6Pk6PpUps(pk6).contentEquals(expectedPpUps)
-            require(pk6.contentEquals(preparedPk6)&&preparedMismatch==null&&preparedPpUpsMatch){"The reviewed PK6 differs in ${preparedMismatch?:if(!preparedPpUpsMatch)"PP-Up data" else "native record bytes"}."}
+            require(pk6.contentEquals(preparedPk6)&&converted.checksumValid&&
+                gen6Pk6PpUps(pk6).contentEquals(expectedPpUps)){
+                "The reviewed PK6 conversion changed before writing."
+            }
             val save=fresh.copyOf();pk6.copyInto(save,off)
             val stagedBytes=save.copyOfRange(off,off+PK6_STORED_SIZE);val staged=parsePk6(stagedBytes,0,PK6_STORED_SIZE,false,721)?:error("The staged PK6 could not be parsed.")
-            val stagedMismatch=gen2ForwardPkMismatch(staged,converted);val stagedPpUpsMatch=gen6Pk6PpUps(stagedBytes).contentEquals(expectedPpUps)
-            require(stagedBytes.contentEquals(pk6)&&stagedMismatch==null&&stagedPpUpsMatch){"The staged PK6 differs in ${stagedMismatch?:if(!stagedPpUpsMatch)"PP-Up data" else "native record bytes"}."}
+            require(stagedBytes.contentEquals(pk6)&&staged.checksumValid&&
+                gen6Pk6PpUps(stagedBytes).contentEquals(expectedPpUps)){
+                "The staged PK6 differs from the reviewed conversion."
+            }
             registerGen6Dex(save,staged.species,staged.gender,staged.shiny,staged.language);updateGen6BoxChecksum(save);updateGen6DexChecksum(save)
             require(gen6BoxChecksumValid(save)&&gen6BlockChecksumValid(save,20)&&gen6DexCaught(save,staged.species)){"The staged Gen 6 checksums or Pokédex registration failed verification."}
             require(bound()&&bankFile.readBytes().contentEquals(expectedBank)&&file.readBytes().contentEquals(fresh)){"The source or destination changed during staging."}
@@ -61540,9 +61544,11 @@ private data class Gen2ToGen5LegalisePlan(
             stagedDestination=save.copyOf();writeStarted=true;file.writeBytes(save)
             val written=file.readBytes();require(written.contentEquals(save)){"The destination changed while it was written."}
             val actual=written.copyOfRange(off,off+PK6_STORED_SIZE);val reopened=parsePk6(actual,0,PK6_STORED_SIZE,false,721)?:error("The persisted PK6 could not be parsed.")
-            val reopenedMismatch=gen2ForwardPkMismatch(reopened,staged);val reopenedPpUpsMatch=gen6Pk6PpUps(actual).contentEquals(expectedPpUps)
-            val reopenedDexMatches=gen6DexCaught(written,reopened.species)
-            require(actual.contentEquals(pk6)&&reopenedMismatch==null&&reopenedPpUpsMatch&&reopenedDexMatches){"Persisted PK6 verification failed: ${reopenedMismatch?:if(!reopenedPpUpsMatch)"PP-Up data" else if(!reopenedDexMatches)"Pokédex registration" else "native record bytes"}."}
+            require(actual.contentEquals(pk6)&&reopened.checksumValid&&
+                gen6Pk6PpUps(actual).contentEquals(expectedPpUps)&&
+                gen6DexCaught(written,reopened.species)){
+                "The exact converted PK6 did not persist after reopening."
+            }
             require(gen6BoxChecksumValid(written)&&gen6BlockChecksumValid(written,20)){"The persisted Gen 6 checksum verification failed."}
             val cleanup=bankFile.readBytes()
             require(bound()&&cleanup.contentEquals(expectedBank)&&parseGen2BankPayload(cleanup)?.let{sameGen2BankRecord(it,source)}==true&&file.readBytes().contentEquals(save)&&isBackupKept(backup)&&BankTransferRecovery.matches(bankCopy,expectedBank)){"The Bank record, destination identity or retained backup changed before cleanup."}
