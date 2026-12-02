@@ -2647,7 +2647,10 @@ internal fun buildGen2ToGen7Pk7Bytes(
     pk[0xDC]=4
     pk[0xDD]=(source.level.coerceIn(1,100) and 0x7F).toByte()
     pk[0xDF]=originGame.toByte()
-    val language=destinationLanguage.coerceIn(1,10)
+    require(destinationLanguage in setOf(1,2,3,4,5,7,8,9,10)){
+        "The Generation 7 destination language could not be represented safely."
+    }
+    val language=destinationLanguage
     pk[0xE3]=language.toByte()
     updateChecksum(pk)
     return BuiltGen2ToGen7Pk7(encrypt(pk),pid,language,fateful)
