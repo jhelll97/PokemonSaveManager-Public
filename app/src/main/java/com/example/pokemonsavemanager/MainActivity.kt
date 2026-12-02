@@ -12714,26 +12714,7 @@ class MainActivity : Activity() {
         b.show()
     }
 
-    private fun gen5ToGen1Blocker(p:PokemonEntry):String?=when{
-        !p.checksumValid->"The source PK5 checksum is invalid."
-        p.species !in 1..151->"Species #${p.species} did not exist in Generation 1."
-        p.form!=0->"This form has no verified native Generation 1 representation."
-        p.isEgg->"Egg state cannot be represented safely by this backward conversion."
-        p.heldItem!=0->"Held item #${p.heldItem} uses a Generation 5 item ID and has no verified Generation 1 mapping."
-        p.fatefulEncounter->"Fateful-event provenance cannot be represented in Generation 1."
-        p.moves.indices.any{i->p.moves[i]==0&&p.movePP[i]!=0}->"An empty move slot contains PP data that Generation 1 cannot preserve."
-        p.moves.indices.any{i->p.moves[i]!=0&&p.movePP[i] !in 0..63}->"A move has invalid current PP."
-        p.language!=2->"Only English source text has a verified mapping to the native Generation 1 character table."
-        p.nickname.length>10||p.nickname.any{encodeGen1Char(it)==null}->"The nickname cannot be represented in native Generation 1 text."
-        p.otName.length>10||p.otName.any{encodeGen1Char(it)==null}->"The Original Trainer name cannot be represented in native Generation 1 text."
-        p.evs.size<6||p.evs.any{it !in 0..255}->"The EV data is outside the Generation 5 per-stat range."
-        p.ivs.size<6||p.ivs.any{it !in 0..31}->"The IV data is invalid."
-        p.experience !in 0..0xFFFFFFL->"Experience is outside the Generation 1 record range."
-        else->null
-    }
-
     private fun buildGen5ToGen1Bridge(raw:ByteArray,p:PokemonEntry,confirmedMovePlan:Gen5ToGen2MovePlan?=null):Pair<ByteArray,Gen2Pokemon>{
-        gen5ToGen1Blocker(p)?.let{error(it)}
         val (mon,ot,nick)=buildGen5ToGen2Record(raw,p,confirmedMovePlan,165)
         val bridge=ByteArray(GEN2_BANK_FILE_SIZE)
         bridge[0]='P'.code.toByte();bridge[1]='S'.code.toByte();bridge[2]='E'.code.toByte();bridge[3]='2'.code.toByte()
@@ -12788,7 +12769,7 @@ class MainActivity : Activity() {
         }
         if(confirmedMovePlan!=null&&confirmedMovePlan!=movePlan)
             return showDialog("Gen 5 → Gen 1","The reviewed move-removal plan changed. Nothing was changed.")
-        gen5ToGen1Blocker(source)?.let{
+        gen5ToGen2Blocker(source,true)?.let{
             return showDialog("Gen 5 → Gen 1 blocked","$it\n\nThe Bank record and destination were left unchanged.")
         }
         if(movePlan.removed.isNotEmpty()&&confirmedMovePlan==null){
