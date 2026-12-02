@@ -2371,6 +2371,101 @@ internal fun gen2ToGen6BuiltPkMismatchBytes(
     }
 }
 
+internal fun gen2ToGen7BuiltPkMismatchBytes(
+    encrypted:ByteArray,
+    pokemon:MainActivity.PokemonEntry,
+    source:MainActivity.Gen2Pokemon,
+    expectedName:String,
+    customNickname:Boolean,
+    abilityId:Int,
+    abilityNumber:Int,
+    pid:Long,
+    nature:Int,
+    gender:Int,
+    evs:IntArray,
+    expectedPpUps:IntArray,
+    ivs:IntArray,
+    language:Int,
+    fateful:Boolean,
+    originGame:Int,
+    actualPpUps:IntArray,
+    actualHandlerName:String,
+    expectedHandlerName:String
+):String? {
+    val native=decryptPk6Bytes(encrypted,encrypted.size)
+    val nativePid=readPk6U32(native,0x18)
+    val shiny=(source.tid xor (nativePid.toInt() and 0xFFFF) xor ((nativePid.toInt() ushr 16) and 0xFFFF))<16
+    val genderForm=native[0x1D].toInt() and 0xFF
+    val ivWord=readPk6U32(native,0x74)
+    val nativeMoves=IntArray(4){readPk6U16(native,0x5A+it*2)}
+    val nativeMovePp=IntArray(4){native[0x62+it].toInt() and 0xFF}
+    val nativePpUps=IntArray(4){native[0x66+it].toInt() and 0x03}
+    val nativeEvs=IntArray(6){native[0x1E+it].toInt() and 0xFF}
+    val nativeIvs=IntArray(6){((ivWord ushr (it*5)) and 31L).toInt()}
+    var expectedEc=((source.tid.toLong() shl 16) xor source.experience xor
+        (source.species.toLong() shl 8) xor source.caughtData.toLong() xor 0x47503237L) and 0xFFFFFFFFL
+    if(expectedEc==0L)expectedEc=1L
+    var checksum=0
+    var checksumOffset=0x08
+    while(checksumOffset+1<native.size) {
+        checksum=(checksum+readPk6U16(native,checksumOffset)) and 0xFFFF
+        checksumOffset+=2
+    }
+    return when {
+        !pokemon.checksumValid||readPk6U16(native,0x06)!=checksum->"checksum"
+        readPk6U32(native,0x00)!=expectedEc->"Encryption Constant"
+        readPk6U16(native,0x04)!=0->"sanity field"
+        readPk6U16(native,0x08)!=source.species->"species"
+        readPk6String(native,0x40,26)!=expectedName->"nickname"
+        ((ivWord ushr 31) and 1L)!=(if(customNickname)1L else 0L)->"nickname flag"
+        readPk6U16(native,0x0A)!=0->"held item"
+        readPk6U16(native,0x0C)!=source.tid->"Trainer ID"
+        readPk6U16(native,0x0E)!=0->"Secret ID"
+        readPk6U32(native,0x10)!=source.experience->"experience"
+        (native[0x14].toInt() and 0xFF)!=abilityId->"ability"
+        (native[0x15].toInt() and 0x07)!=abilityNumber->"ability slot"
+        nativePid!=pid->"PID"
+        (native[0x1C].toInt() and 0xFF)!=nature->"nature"
+        ((genderForm ushr 1) and 3)!=gender->"gender"
+        (genderForm ushr 3)!=0->"form"
+        !nativeEvs.contentEquals(evs)->"EVs"
+        !nativeMoves.contentEquals(source.moves)->"moves"
+        !nativeMovePp.contentEquals(source.movePP)->"move PP"
+        !nativePpUps.contentEquals(expectedPpUps)||!actualPpUps.contentEquals(expectedPpUps)->"PP-Up data"
+        !nativeIvs.contentEquals(ivs)->"IVs"
+        ((ivWord ushr 30) and 1L)!=0L->"Egg flag"
+        readPk6String(native,0xB0,26)!=source.otName->"Original Trainer name"
+        (native[0xA2].toInt() and 0xFF)!=source.happiness||
+            (native[0xCA].toInt() and 0xFF)!=source.happiness->"friendship"
+        (native[0x93].toInt() and 0xFF)!=1->"current handler"
+        readPk6String(native,0x78,26)!=expectedHandlerName||
+            actualHandlerName!=expectedHandlerName->"current handler name"
+        (native[0x2B].toInt() and 0xFF)!=(source.pokerus and 0xFF)->"Pokérus"
+        shiny!=source.shiny->"shiny state"
+        (native[0xE3].toInt() and 0xFF)!=language->"language"
+        readPk6U16(native,0x16)!=0->"markings"
+        ((genderForm and 1)!=0)!=fateful->"fateful encounter flag"
+        (0 until 4).any{readPk6U16(native,0x6A+it*2)!=0}->"relearn moves"
+        readPk6U16(native,0xD8)!=0->"Egg location"
+        readPk6U16(native,0xDA)!=30017->"met location"
+        (native[0xDC].toInt() and 0xFF)!=4->"Poké Ball"
+        (native[0xDD].toInt() and 0x7F)!=source.level.coerceIn(1,100)->"met level"
+        ((native[0xDD].toInt() ushr 7) and 1)!=0->"Original Trainer gender"
+        (native[0xDF].toInt() and 0xFF)!=originGame->"origin game"
+        (native[0xE0].toInt() and 0xFF)!=0->"country"
+        (native[0xE1].toInt() and 0xFF)!=0->"region"
+        (native[0xE2].toInt() and 0xFF)!=0->"console region"
+        (native[0xD1].toInt() and 0xFF)!=0||
+            (native[0xD2].toInt() and 0xFF)!=0||
+            (native[0xD3].toInt() and 0xFF)!=0->"Egg date"
+        (native[0xD4].toInt() and 0xFF)!=0||
+            (native[0xD5].toInt() and 0xFF)!=0||
+            (native[0xD6].toInt() and 0xFF)!=0->"met date"
+        (native[0xDE].toInt() and 0xFF)!=0->"Hyper Training flags"
+        else->null
+    }
+}
+
 internal fun gen2ForwardBuiltPkMismatchBytes(
     pokemon:MainActivity.PokemonEntry,
     source:MainActivity.Gen2Pokemon,
