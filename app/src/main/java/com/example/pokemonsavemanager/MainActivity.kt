@@ -36906,7 +36906,7 @@ class MainActivity : Activity() {
         gen6ToGen5PreflightRejection(source,allowExplicitOriginRewrite=originLegalised)?.let{
             return showDialog("Gen 6 → Gen 4 blocked","$it\n\nThe Bank record and destination were left unchanged.")
         }
-        val pk5=try{buildGen6ToGen5Pk5(bank,source,ByteArray(0),plan,true)}catch(e:Exception){
+        val pk5=try{buildGen6ToGen5Pk5(bank,source,ByteArray(0),plan,true,verifyExactNative=true)}catch(e:Exception){
             return showDialog("Gen 6 → Gen 4 blocked",(e.message?:"No safe Generation 5 bridge is available.")+"\n\nNothing was changed.")
         }
         val converted5=parsePk5(pk5,false)
@@ -36966,7 +36966,7 @@ class MainActivity : Activity() {
             val bank=p.bankFile.readBytes();require(p.sourceBinding.matches(p.bankBytes,true)&&bank.contentEquals(p.bankBytes)){"The selected Gen 6 Bank identity or bytes changed after review."}
             val source=parsePk6(bank,0,PK6_STORED_SIZE,false,721)?:error("The selected Gen 6 Bank record is invalid.")
             require(source.checksumValid&&source.pid==p.source.pid&&source.species==p.source.species&&source.tid==p.source.tid&&source.sid==p.source.sid){"The selected Gen 6 Pokémon changed after review."}
-            val pk5=buildGen6ToGen5Pk5(bank,source,ByteArray(0),p.plan5,true)
+            val pk5=buildGen6ToGen5Pk5(bank,source,ByteArray(0),p.plan5,true,verifyExactNative=true)
             val converted5=parsePk5(pk5,false)?:error("The refreshed Generation 5 bridge could not be parsed.")
             require(pk5.contentEquals(p.pk5)&&converted5.checksumValid&&gen5Pk5PpUps(pk5).contentEquals(gen6Pk6PpUps(bank))){"The prepared Generation 5 bridge changed before staging."}
             val pk4=buildGen5ToGen4Pk4(pk5,converted5,fresh,p.meta4,p.plan5.originGame,false,verifyExactNative=true)
@@ -37146,7 +37146,7 @@ class MainActivity : Activity() {
         return pid and 0xFFFFFFFFL
     }
 
-    private fun buildGen6ToGen5Pk5(raw:ByteArray,p:PokemonEntry,destination:ByteArray,plan:Gen6Gen5Plan,allowBridge:Boolean=false):ByteArray{
+    private fun buildGen6ToGen5Pk5(raw:ByteArray,p:PokemonEntry,destination:ByteArray,plan:Gen6Gen5Plan,allowBridge:Boolean=false,verifyExactNative:Boolean=false):ByteArray{
         require(raw.size==PK6_STORED_SIZE){"The preserved Gen 6 Bank record has an unexpected size."}
         val profile=if(allowBridge)null else detectGen5Profile(destination)
         if(!allowBridge&&profile==null)error("A valid Generation 5 destination save is required.")
@@ -37173,7 +37173,8 @@ class MainActivity : Activity() {
         out[0x78]=p.eggYear.toByte();out[0x79]=p.eggMonth.toByte();out[0x7A]=p.eggDay.toByte();out[0x7B]=p.metYear.toByte();out[0x7C]=p.metMonth.toByte();out[0x7D]=p.metDay.toByte()
         writeU16LE(out,0x7E,0);writeU16LE(out,0x80,0);out[0x82]=(((p.pokerusStrain and 0xF) shl 4) or (p.pokerusDays and 0xF)).toByte();out[0x83]=p.ball.toByte();out[0x84]=((p.metLevel and 0x7F) or ((p.otGender and 1) shl 7)).toByte()
         val encrypted=encryptPk5(out);val q=parsePk5(encrypted,false)?:error("The converted PK5 could not be parsed.")
-        require(q.checksumValid&&!q.isEgg&&q.species==p.species&&q.pid==pid&&q.tid==p.tid&&q.sid==p.sid&&q.nickname==p.nickname&&q.isNicknamed==p.isNicknamed&&q.otName==p.otName&&q.experience==p.experience&&q.ability==p.ability&&q.abilityNumber==p.abilityNumber&&q.nature==p.nature&&q.gender==p.gender&&q.form==p.form&&q.shiny==p.shiny&&q.fatefulEncounter==p.fatefulEncounter&&q.heldItem==0&&q.friendship==p.friendship&&q.currentHandler==0&&q.markingValue==gen6ToGen5Markings(p.markingValue)&&q.moves.contentEquals(p.moves)&&q.movePP.contentEquals(p.movePP)&&gen5Pk5PpUps(encrypted).contentEquals(ups)&&q.evs.contentEquals(p.evs)&&q.ivs.contentEquals(p.ivs)&&q.pokerusDays==p.pokerusDays&&q.pokerusStrain==p.pokerusStrain&&q.eggLocation==0&&q.metLocation==0&&q.ball==p.ball&&q.metLevel==p.metLevel&&q.otGender==p.otGender&&q.originGame==plan.originGame&&q.language==p.language&&q.eggYear==p.eggYear&&q.eggMonth==p.eggMonth&&q.eggDay==p.eggDay&&q.metYear==p.metYear&&q.metMonth==p.metMonth&&q.metDay==p.metDay){"The converted PK5 did not preserve every reviewed representable field."}
+        if(verifyExactNative)requireExactPk5Native(out,decryptPk5(encrypted),q.checksumValid)
+        else require(q.checksumValid&&!q.isEgg&&q.species==p.species&&q.pid==pid&&q.tid==p.tid&&q.sid==p.sid&&q.nickname==p.nickname&&q.isNicknamed==p.isNicknamed&&q.otName==p.otName&&q.experience==p.experience&&q.ability==p.ability&&q.abilityNumber==p.abilityNumber&&q.nature==p.nature&&q.gender==p.gender&&q.form==p.form&&q.shiny==p.shiny&&q.fatefulEncounter==p.fatefulEncounter&&q.heldItem==0&&q.friendship==p.friendship&&q.currentHandler==0&&q.markingValue==gen6ToGen5Markings(p.markingValue)&&q.moves.contentEquals(p.moves)&&q.movePP.contentEquals(p.movePP)&&gen5Pk5PpUps(encrypted).contentEquals(ups)&&q.evs.contentEquals(p.evs)&&q.ivs.contentEquals(p.ivs)&&q.pokerusDays==p.pokerusDays&&q.pokerusStrain==p.pokerusStrain&&q.eggLocation==0&&q.metLocation==0&&q.ball==p.ball&&q.metLevel==p.metLevel&&q.otGender==p.otGender&&q.originGame==plan.originGame&&q.language==p.language&&q.eggYear==p.eggYear&&q.eggMonth==p.eggMonth&&q.eggDay==p.eggDay&&q.metYear==p.metYear&&q.metMonth==p.metMonth&&q.metDay==p.metDay){"The converted PK5 did not preserve every reviewed representable field."}
         return encrypted
     }
 
