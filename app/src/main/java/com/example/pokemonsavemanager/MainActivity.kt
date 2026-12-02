@@ -49514,7 +49514,9 @@ class MainActivity : Activity() {
         if(generationForSize(data.size)!=3 || !gen3SaveValid(data)){ showDialog("Withdraw blocked","Load a valid Gen 3 save to withdraw an original PK3 Bank record."); return }
         val raw=openedBank.copyOf()
         val root=runCatching{bankDir().canonicalFile}.getOrNull()?:return showDialog("Withdraw","The PSE Bank folder could not be verified.")
-        val selected=runCatching{require(bankFile.absoluteFile==bankFile.canonicalFile);bankFile.canonicalFile}.getOrNull()
+        // Android may normalize the app-private path spelling. Bind the canonical
+        // file, then enforce the exact Bank root, type and reviewed bytes below.
+        val selected=runCatching{bankFile.canonicalFile}.getOrNull()
             ?:return showDialog("Withdraw","The selected Gen 3 Bank path could not be verified.")
         if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk3",true))return showDialog("Withdraw","The selected record is outside the Generation 3 PSE Bank.")
         val currentBank=runCatching{selected.readBytes()}.getOrNull()
@@ -49566,7 +49568,9 @@ class MainActivity : Activity() {
         if(!destinationBinding.matches(original,bound())||!currentDestination.contentEquals(original))
             return showDialog("Withdraw","The reviewed Gen 3 destination changed while choosing a slot. Reopen the save and try again. Nothing was changed.")
         val root=runCatching{bankDir().canonicalFile}.getOrNull()?:return showDialog("Withdraw","The PSE Bank folder could not be verified.")
-        val selected=runCatching{require(bankFile.absoluteFile==bankFile.canonicalFile);bankFile.canonicalFile}.getOrNull()?:return showDialog("Withdraw","The selected Gen 3 Bank path could not be verified.")
+        // Rebind the canonical path after destination choice, then recheck the
+        // exact Bank root, type, source identity and reviewed bytes below.
+        val selected=runCatching{bankFile.canonicalFile}.getOrNull()?:return showDialog("Withdraw","The selected Gen 3 Bank path could not be verified.")
         if(selected.parentFile!=root||!selected.isFile||!selected.extension.equals("pk3",true))return showDialog("Withdraw","The selected record is outside the Generation 3 PSE Bank.")
         val sourceBinding=PseBankSourceBinding.capture(selected)?:return showDialog("Withdraw","The selected Gen 3 Bank identity could not be captured.")
         val raw=openedBank.copyOf()
