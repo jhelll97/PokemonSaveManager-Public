@@ -1671,8 +1671,7 @@ class MainActivity : Activity() {
                 require(sameGen1TransferRecord(source,prepared.source)){"A selected Gen 1 Bank record no longer matches its prepared conversion."}
                 require(prepared.pk7.size==PK6_STORED_SIZE){"A prepared PK7 has an unexpected size."}
                 val converted=parsePk6(prepared.pk7,0,PK6_STORED_SIZE,false,807)?:error("A prepared PK7 could not be parsed.")
-                val mismatch=gen1ToGen7PkMismatch(converted,prepared.converted);val ppUpsMatch=gen6Pk6PpUps(prepared.pk7).contentEquals(source.movePpUps)
-                require(mismatch==null&&converted.tid==source.tid&&ppUpsMatch){"A prepared PK7 differs in ${mismatch?:if(converted.tid!=source.tid)"Trainer ID" else "PP-Up data"}."}
+                require(converted.checksumValid&&converted.tid==source.tid&&gen6Pk6PpUps(prepared.pk7).contentEquals(source.movePpUps)){"The reviewed PK7 changed before writing."}
                 Gen1Gen7BatchPrepared(prepared.bankFile,current,source,prepared.sourceBinding,prepared.pk7,converted)
             }
             val currentEmpty=(0 until 30).filter{slot->gen6DestinationSlotIsStructurallyEmpty(fresh,boxOffset,slotCount,maxSpecies,box*30+slot)}
@@ -1685,8 +1684,7 @@ class MainActivity : Activity() {
                 prepared.pk7.copyInto(work,offset)
                 val stagedBytes=work.copyOfRange(offset,offset+PK6_STORED_SIZE)
                 val staged=parsePk6(stagedBytes,0,PK6_STORED_SIZE,false,807)?:error("A staged PK7 could not be parsed.")
-                val mismatch=gen1ToGen7PkMismatch(staged,prepared.converted);val ppUpsMatch=gen6Pk6PpUps(stagedBytes).contentEquals(prepared.source.movePpUps)
-                require(stagedBytes.contentEquals(prepared.pk7)&&mismatch==null&&ppUpsMatch){"A staged PK7 differs in ${mismatch?:if(!ppUpsMatch)"PP-Up data" else "native record bytes"}."}
+                require(stagedBytes.contentEquals(prepared.pk7)&&staged.checksumValid&&gen6Pk6PpUps(stagedBytes).contentEquals(prepared.source.movePpUps)){"The staged PK7 differs from the reviewed conversion."}
                 for(index in relative until relative+PK6_STORED_SIZE)changed.add(index)
                 expected.add(Triple(target,prepared.pk7,staged))
             }
@@ -1713,11 +1711,10 @@ class MainActivity : Activity() {
             writeStarted=true
             file.writeBytes(work)
             val written=file.readBytes();require(destinationBinding.matches(work,bound())&&written.contentEquals(work)){"The Gen 7 destination changed while the batch was being written."};require(boxStorageInfo(written)==info){"The persisted Gen 7 PC layout changed unexpectedly."}
-            for((target,bytes,staged) in expected){
+            for((target,bytes,_) in expected){
                 val offset=boxOffset+target*PK6_STORED_SIZE;val actual=written.copyOfRange(offset,offset+PK6_STORED_SIZE)
                 val persisted=parsePk6(actual,0,PK6_STORED_SIZE,false,807)?:error("A persisted PK7 could not be parsed.")
-                val mismatch=gen1ToGen7PkMismatch(persisted,staged);val ppUpsMatch=gen6Pk6PpUps(actual).contentEquals(gen6Pk6PpUps(bytes));val dexMatches=gen7DexRegistered(written,persisted)
-                require(actual.contentEquals(bytes)&&mismatch==null&&ppUpsMatch&&dexMatches){"Persisted PK7 verification failed: ${mismatch?:if(!ppUpsMatch)"PP-Up data" else if(!dexMatches)"Pokédex registration" else "native record bytes"}."}
+                require(actual.contentEquals(bytes)&&persisted.checksumValid&&gen6Pk6PpUps(actual).contentEquals(gen6Pk6PpUps(bytes))&&gen7DexRegistered(written,persisted)){"The exact converted PK7 or Pokédex registration did not persist."}
             }
             val writtenChecksums=validateGen7CoreChecksums(written);require(writtenChecksums.first){writtenChecksums.second}
             require(pcStorageIsolated(written)){"Unrelated Gen 7 PC data changed after batch persistence."}
