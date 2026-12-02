@@ -12059,7 +12059,7 @@ class MainActivity : Activity() {
 
     private fun buildGen4ToGen5Pk5(
         raw:ByteArray,p:PokemonEntry,destination:ByteArray,meta:Gen3ToGen4Meta,
-        validateGen5Destination:Boolean=true
+        validateGen5Destination:Boolean=true,verifyExactNative:Boolean=false
     ):ByteArray{
         require(raw.size==136){"The preserved Gen 4 Bank record has an unexpected size."}
         if(validateGen5Destination)detectGen5Profile(destination)?:error("A valid Generation 5 destination save is required.")
@@ -12098,7 +12098,17 @@ class MainActivity : Activity() {
         writeU16LE(out,0x80,0)
         val encrypted=encryptPk5(out)
         val q=parsePk5(encrypted,false)?:error("The converted PK5 could not be parsed.")
-        require(q.checksumValid&&!q.isEgg&&q.pid==targetPid&&q.species==p.species&&q.tid==p.tid&&q.sid==p.sid&&
+        if(verifyExactNative){
+            val expectedNative=out.copyOf()
+            var expectedChecksum=0
+            for(offset in 0x08 until 0x88 step 2)
+                expectedChecksum=(expectedChecksum+readU16LE(expectedNative,offset)) and 0xFFFF
+            writeU16LE(expectedNative,0x06,expectedChecksum)
+            val native=decryptPk5(encrypted)?:error("The converted PK5 could not be decrypted.")
+            require(q.checksumValid&&native.contentEquals(expectedNative)){
+                "The converted PK5 native bytes or checksum changed during encryption and reopen verification."
+            }
+        }else require(q.checksumValid&&!q.isEgg&&q.pid==targetPid&&q.species==p.species&&q.tid==p.tid&&q.sid==p.sid&&
             q.nickname==p.nickname&&q.isNicknamed==p.isNicknamed&&q.otName==p.otName&&q.experience==p.experience&&
             q.ability==p.ability&&q.abilityNumber==p.abilityNumber&&q.nature==p.nature&&q.gender==p.gender&&
             q.form==p.form&&q.fatefulEncounter==p.fatefulEncounter&&q.shiny==p.shiny&&q.heldItem==0&&
@@ -12201,7 +12211,7 @@ class MainActivity : Activity() {
                     val plan=p.gen3Plan?:error("The reviewed Gen 3 conversion plan is unavailable.")
                     val bridge=buildGen3ToGen4Pk4(bank,source,original,plan,false)
                     val bridgeSource=parsePk4(bridge,false)?:error("The verified PK4 conversion bridge could not be reopened.")
-                    buildGen4ToGen5Pk5(bridge,bridgeSource,original,p.meta)
+                    buildGen4ToGen5Pk5(bridge,bridgeSource,original,p.meta,verifyExactNative=true)
                 }
                 4->{
                     val source=parsePk4(bank,false)?:error("The PK4 Bank record is invalid.")
@@ -48935,7 +48945,7 @@ class MainActivity : Activity() {
             }
             val bridgeSource=parsePk4(bridge,false)
                 ?:return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 5","The conversion bridge could not be reopened.")
-            val pk5=try{buildGen4ToGen5Pk5(bridge,bridgeSource,destination,meta)}catch(e:Exception){
+            val pk5=try{buildGen4ToGen5Pk5(bridge,bridgeSource,destination,meta,verifyExactNative=true)}catch(e:Exception){
                 return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 5 blocked",(e.message?:"No safe native PK5 mapping is available.")+"\n\nNothing was changed.")
             }
             val converted=parsePk5(pk5,false)
