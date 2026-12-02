@@ -2730,41 +2730,52 @@ internal fun verifyGen1ToGen6Pk6Bytes(
     ppUps:IntArray
 ):ByteArray {
     val pokemon=converted?:error("The converted PK6 could not be parsed.")
+    val native=decryptPk6Bytes(built.encrypted,built.encrypted.size)
+    val pid=readPk6U32(native,0x18)
+    val shiny=(source.tid xor (pid.toInt() and 0xFFFF) xor ((pid.toInt() ushr 16) and 0xFFFF))<16
+    val ivWord=readPk6U32(native,0x74)
+    val moves=IntArray(4){readPk6U16(native,0x5A+it*2)}
+    val movePp=IntArray(4){native[0x62+it].toInt() and 0xFF}
+    val nativePpUps=IntArray(4){native[0x66+it].toInt() and 0x03}
+    val evs=IntArray(6){native[0x1E+it].toInt() and 0xFF}
+    val ivs=IntArray(6){((ivWord ushr (it*5)) and 31L).toInt()}
     val mismatch=when {
         !pokemon.checksumValid->"PK6 checksum"
-        pokemon.species!=built.dex->"species"
-        pokemon.tid!=source.tid->"Trainer ID"
-        pokemon.sid!=0->"Secret ID"
-        pokemon.nickname!=built.nickname->"nickname"
-        pokemon.isNicknamed!=built.customNickname->"nickname flag"
-        pokemon.otName!=source.otName->"Original Trainer name"
-        pokemon.experience!=source.experience->"experience"
-        pokemon.ability!=abilityId->"ability"
-        pokemon.abilityNumber!=1->"ability slot"
-        pokemon.gender!=built.gender->"gender"
-        pokemon.nature!=built.nature->"nature"
-        pokemon.shiny!=built.shiny->"shiny state"
-        pokemon.friendship!=baseFriendship->"friendship"
-        pokemon.language!=built.language->"language"
-        pokemon.heldItem!=0->"held item"
-        pokemon.ball!=4->"Poké Ball"
-        pokemon.originGame!=35->"origin game"
-        pokemon.metLocation!=30013->"met location"
-        pokemon.metLevel!=source.level.coerceIn(1,100)->"met level"
-        pokemon.metYear!=built.metYear||pokemon.metMonth!=built.metMonth||pokemon.metDay!=built.metDay->"met date"
-        pokemon.currentHandler!=1->"current handler"
-        handlerName!=built.trainerName->"current handler name"
-        !pokemon.moves.contentEquals(source.moves)->"moves"
-        !pokemon.movePP.contentEquals(source.movePP)->"move PP"
-        !ppUps.contentEquals(source.movePpUps)->"PP-Up data"
-        !pokemon.evs.contentEquals(built.evs)->"EVs"
-        !pokemon.ivs.contentEquals(built.ivs)->"IVs"
-        pokemon.eggLocation!=0->"Egg location"
-        pokemon.isEgg->"Egg flag"
-        pokemon.relearnMoves.any { it!=0 }->"relearn moves"
-        pokemon.country!=0->"country"
-        pokemon.region!=0->"region"
-        pokemon.consoleRegion!=0->"console region"
+        readPk6U16(native,0x08)!=built.dex->"species"
+        readPk6U16(native,0x0C)!=source.tid->"Trainer ID"
+        readPk6U16(native,0x0E)!=0->"Secret ID"
+        readPk6String(native,0x40,26)!=built.nickname->"nickname"
+        ((ivWord ushr 31) and 1L)!=(if(built.customNickname)1L else 0L)->"nickname flag"
+        readPk6String(native,0xB0,26)!=source.otName->"Original Trainer name"
+        readPk6U32(native,0x10)!=source.experience->"experience"
+        (native[0x14].toInt() and 0xFF)!=abilityId->"ability"
+        (native[0x15].toInt() and 0x07)!=1->"ability slot"
+        ((native[0x1D].toInt() ushr 1) and 3)!=built.gender->"gender"
+        (native[0x1C].toInt() and 0xFF)!=built.nature->"nature"
+        shiny!=built.shiny->"shiny state"
+        (native[0xA2].toInt() and 0xFF)!=baseFriendship||(native[0xCA].toInt() and 0xFF)!=baseFriendship->"friendship"
+        (native[0xE3].toInt() and 0xFF)!=built.language->"language"
+        readPk6U16(native,0x0A)!=0->"held item"
+        (native[0xDC].toInt() and 0xFF)!=4->"Poké Ball"
+        (native[0xDF].toInt() and 0xFF)!=35->"origin game"
+        readPk6U16(native,0xDA)!=30013->"met location"
+        (native[0xDD].toInt() and 0x7F)!=source.level.coerceIn(1,100)->"met level"
+        (native[0xD4].toInt() and 0xFF)!=built.metYear||
+            (native[0xD5].toInt() and 0xFF)!=built.metMonth||
+            (native[0xD6].toInt() and 0xFF)!=built.metDay->"met date"
+        (native[0x93].toInt() and 0xFF)!=1->"current handler"
+        readPk6String(native,0x78,26)!=built.trainerName||handlerName!=built.trainerName->"current handler name"
+        !moves.contentEquals(source.moves)->"moves"
+        !movePp.contentEquals(source.movePP)->"move PP"
+        !nativePpUps.contentEquals(source.movePpUps)||!ppUps.contentEquals(source.movePpUps)->"PP-Up data"
+        !evs.contentEquals(built.evs)->"EVs"
+        !ivs.contentEquals(built.ivs)->"IVs"
+        readPk6U16(native,0xD8)!=0->"Egg location"
+        ((ivWord ushr 30) and 1L)!=0L->"Egg flag"
+        (0 until 4).any{readPk6U16(native,0x6A+it*2)!=0}->"relearn moves"
+        (native[0xE0].toInt() and 0xFF)!=0->"country"
+        (native[0xE1].toInt() and 0xFF)!=0->"region"
+        (native[0xE2].toInt() and 0xFF)!=0->"console region"
         else->null
     }
     require(mismatch==null){"The converted PK6 differs in $mismatch."}
