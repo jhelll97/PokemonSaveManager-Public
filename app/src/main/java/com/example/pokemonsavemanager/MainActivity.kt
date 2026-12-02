@@ -47135,11 +47135,6 @@ class MainActivity : Activity() {
     ){
         imageExecutor.execute {
             val result=try {
-                val speciesJson=fetchJsonObject("https://pokeapi.co/api/v2/pokemon-species/${p.species}")
-                    ?: throw IllegalStateException("Species data unavailable")
-                val name=prettyApiName(speciesJson.optString("name","Pokemon"))
-                val baseFriendship=speciesJson.optInt("base_happiness",70).coerceIn(0,255)
-                val genderRate=speciesJson.optInt("gender_rate",-1)
                 val wantedSlot=p.abilityNumber
                 if(wantedSlot !in 1..2)
                     throw IllegalStateException("The source PK3 ability slot is not representable.")
@@ -47152,6 +47147,14 @@ class MainActivity : Activity() {
                 if(sourceAbility !in 1..maxAbility)throw IllegalStateException(
                     "Canonical Generation 3 ability #$sourceAbility cannot be stored in Generation $targetGeneration."
                 )
+                val name=canonicalGen3SpeciesName(p.species)
+                    ?:throw IllegalStateException("Species data unavailable")
+                val genderRate=canonicalGen3GenderRate(p.species)
+                    ?:throw IllegalStateException("Species data unavailable")
+                val speciesJson=fetchJsonObject("https://pokeapi.co/api/v2/pokemon-species/${p.species}")
+                    ?:throw IllegalStateException("Species data unavailable")
+                val baseFriendship=speciesJson.optInt("base_happiness",-1).takeIf{it in 0..255}
+                    ?:throw IllegalStateException("Species data unavailable")
                 Gen3ToGen7TransferMeta(name,baseFriendship,genderRate,sourceAbility)
             } catch(_:Exception){ null }
             mainHandler.post { if(!isFinishing && !isDestroyed) done(result) }
