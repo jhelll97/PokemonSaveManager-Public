@@ -46,6 +46,7 @@ internal fun buildPseGen3ToGen7Review(
     append(pseGen3AbilityReviewLine(source,abilityId,7))
     append("Markings: native Gen 3 one-bit value 0x$sourceMarkingsHex → Gen 7 blue marking states 0x$destinationMarkingsHex.\n")
     append("Language: native Gen 3 ID ${source.language} is stored unchanged in native PK7.\n")
+    append("Origin: ${requireNotNull(gen3CompatibleOriginTitle(source.originGame))} (ID ${source.originGame}) is stored unchanged in native PK7.\n")
     append("Required Gen 7 changes: held items and Eggs are blocked; current handler becomes $trainerName ($trainerGender); current-handler friendship starts at species base friendship $baseFriendship; original OT friendship remains ${source.friendship}; met location becomes transfer marker 30001 with today's conversion date; Egg location, relearn moves and geographic fields start empty. Gen 3 contest data, ribbons and original met/egg details are not represented by this bounded PK7 conversion.\n\n")
     append("This is a PSE conversion, not an in-game trade or a claim of official transfer provenance. The source save stays unchanged. PSE writes only one structurally empty native Gen 7 slot; nonzero destination records remain unchanged. The exact Gen 3 Bank record remains until a verified recovery backup is retained and the reviewed PK7, Pokédex update, checksums and reopened destination all verify.")
 }

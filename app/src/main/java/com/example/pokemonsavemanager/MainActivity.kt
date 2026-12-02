@@ -47243,7 +47243,7 @@ class MainActivity : Activity() {
         p.evs.any{it !in 0..255}||p.evs.sum()>510->"The source EV data exceeds destination limits."
         p.markingValue !in 0..0x0F->"The source Generation 3 marking value cannot be represented safely."
         p.ball !in 1..12->"Ball ID ${p.ball} has no verified direct Gen 3 to Gen 7 mapping."
-        p.originGame !in 1..5->"Origin game ID ${p.originGame} is not a verified Generation 3 title."
+        gen3CompatibleOriginTitle(p.originGame)==null->"Origin game ID ${p.originGame} is not a documented native Generation 3 title."
         p.language !in setOf(1,2,3,4,5,7)->"Language ID ${p.language} is not a native Generation 3 language value."
         p.nickname.isBlank()||p.nickname.any{it=='\uFFFD'||it.code<0x20}->"The nickname cannot be represented exactly by the native PK7 writer."
         p.otName.isBlank()||p.otName.any{it=='\uFFFD'||it.code<0x20}->"The Original Trainer name cannot be represented exactly by the native PK7 writer."
