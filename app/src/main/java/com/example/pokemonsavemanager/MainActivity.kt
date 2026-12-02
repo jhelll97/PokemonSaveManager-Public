@@ -48837,6 +48837,9 @@ class MainActivity : Activity() {
         gen3ToGen4PreflightRejection(conversionSource,legalisePid)?.let{
             return showDialog("Gen 3 → Gen 4 blocked","$it\n\nThe Bank record and destination were left unchanged.")
         }
+        pseGen3MarkingBlocker(source.markingValue)?.let{
+            return showDialog("Gen 3 → Gen 4 blocked",it)
+        }
         val destination=runCatching{file.readBytes()}.getOrNull()
             ?:return showDialog("Gen 3 → Gen 4","The destination save could not be read.")
         if(!validGen2ToGen4Destination(destination))
@@ -48867,7 +48870,7 @@ class MainActivity : Activity() {
             val originTitle=gen3CompatibleOriginTitle(conversionSource.originGame)?:return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 4 blocked","The source origin is no longer a documented native Generation 3 title. Nothing was changed.")
             val preview=buildString{
                 append("PSE Bank conversion preview\n\n")
-                append("Preserved: species, $pidSummary, shiny state, gender, nature, OT/TID/SID, nickname, EXP, friendship, IVs, EVs, moves, current PP, PP Ups, Pokérus and fateful-encounter marker (${conversionSource.fatefulEncounter}). The marker is retained as source data, not verified event provenance.\n")
+                append("Preserved: species, $pidSummary, shiny state, gender, nature, OT/TID/SID, nickname, EXP, friendship, IVs, EVs, moves, current PP, PP Ups, Pokérus, markings and fateful-encounter marker (${conversionSource.fatefulEncounter}). The marker is retained as source data, not verified event provenance.\n")
                 if(legaliseBall){
                     append("This PK3 stores ball ID 0, which has no native Generation 4 ball mapping. PSE can map it to Poké Ball ID 4 only after your explicit choice. This changes destination metadata and does not claim an official migration, legality certification or verified provenance. Cancel leaves the Bank record and destination unchanged.")
                     append('\n')
@@ -48877,6 +48880,7 @@ class MainActivity : Activity() {
                 if(plan.pidLegalised)append("PID: ${"%08X".format(conversionSource.pid)} → ${"%08X".format(plan.pid)}. The saved ability slot, nature, gender and shiny state are preserved.\n")
                 append("\n")
                 append(pseGen3AbilityReviewLine(source,plan.meta.abilityId,4))
+                append(pseGen3ToGen4MarkingReviewLine(source.markingValue))
                 append("Level: ${plan.level}, derived from the preserved EXP.\n")
                 append("Required migration difference: Gen 3 met location $oldMet becomes Gen 4 Pal Park location #55 with migration date 20${plan.metYear.toString().padStart(2,'0')}-${plan.metMonth.toString().padStart(2,'0')}-${plan.metDay.toString().padStart(2,'0')}.\n\n")
                 append("This is a PSE Bank conversion using Gen 4-compatible migration semantics. It is not an in-game trade and does not claim official transfer provenance. The source save stays unchanged. Exact retained destination and Bank recovery snapshots are required before writing and remain byte-bound through final Bank cleanup; failure restores both sides independently.")

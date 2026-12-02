@@ -10,6 +10,9 @@ internal fun pseGen3ToGen6MarkingReviewLine(markingValue:Int):String=
 internal fun pseGen3ToGen5MarkingReviewLine(markingValue:Int):String=
     "Markings: native Gen 3 one-bit value 0x${"%02X".format(markingValue)} remains the same four one-bit markings in native PK5.\n"
 
+internal fun pseGen3ToGen4MarkingReviewLine(markingValue:Int):String=
+    "Markings: native Gen 3 one-bit value 0x${"%02X".format(markingValue)} remains the same four one-bit markings in native PK4.\n"
+
 internal fun pseGen3AbilityReviewLine(
     source:MainActivity.PokemonEntry,
     destinationAbilityId:Int,
