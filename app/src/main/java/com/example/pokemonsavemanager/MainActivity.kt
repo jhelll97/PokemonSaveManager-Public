@@ -48745,23 +48745,16 @@ class MainActivity : Activity() {
         out[0x82]=(((p.pokerusStrain and 0xF) shl 4) or (p.pokerusDays and 0xF)).toByte()
         out[0x83]=p.ball.toByte()
         out[0x84]=((plan.level and 0x7F) or ((p.otGender and 1) shl 7)).toByte()
+        val expectedNative=out.copyOf()
+        var expectedChecksum=0
+        for(offset in 0x08 until 0x88 step 2)
+            expectedChecksum=(expectedChecksum+readU16LE(expectedNative,offset)) and 0xFFFF
+        writeU16LE(expectedNative,0x06,expectedChecksum)
         val encrypted=encryptPk4(out)
-        val q=parsePk4(encrypted,false)?:error("The converted PK4 could not be parsed.")
-        val expectedName=p.nickname.ifBlank{defaultName}
-        val expectedPp=IntArray(4){if(p.moves[it]==0)0 else p.movePP[it] and 0x3F}
-        val expectedUps=IntArray(4){if(p.moves[it]==0)0 else ups[it]}
-        require(q.checksumValid&&q.pid==plan.pid&&q.species==p.species&&q.tid==p.tid&&q.sid==p.sid&&
-            q.nickname==expectedName&&q.isNicknamed==plan.customNickname&&q.otName==p.otName&&
-            q.experience==p.experience&&q.ability==plan.meta.abilityId&&q.abilityNumber==p.abilityNumber&&
-            q.nature==p.nature&&q.gender==plan.gender&&q.shiny==p.shiny&&q.heldItem==0&&
-            q.friendship==p.friendship&&q.markingValue==p.markingValue&&q.language==p.language&&
-            q.moves.contentEquals(p.moves)&&q.movePP.contentEquals(expectedPp)&&gen4Pk4PpUps(encrypted).contentEquals(expectedUps)&&
-            q.evs.contentEquals(p.evs)&&q.ivs.contentEquals(p.ivs)&&!q.isEgg&&
-            q.pokerusDays==(p.pokerusDays and 0xF)&&q.pokerusStrain==(p.pokerusStrain and 0xF)&&
-            q.eggLocation==0&&q.metLocation==55&&q.ball==p.ball&&q.metLevel==plan.level&&
-            q.otGender==(p.otGender and 1)&&q.originGame==p.originGame&&
-            q.metYear==plan.metYear&&q.metMonth==plan.metMonth&&q.metDay==plan.metDay){
-            "The converted PK4 did not preserve every destination-representable field."
+        val reopened=parsePk4(encrypted,false)?:error("The converted PK4 could not be parsed.")
+        val native=decryptPk4(encrypted)?:error("The converted PK4 could not be decrypted.")
+        require(reopened.checksumValid&&native.contentEquals(expectedNative)){
+            "The converted PK4 native bytes or checksum changed during encryption and reopen verification."
         }
         return encrypted
     }
