@@ -47127,11 +47127,13 @@ class MainActivity : Activity() {
         val speciesName:String,
         val baseFriendship:Int,
         val genderRate:Int,
-        val abilityId:Int
+        val abilityId:Int,
+        val baseFriendshipLegalised:Boolean=false
     )
 
     private fun loadGen3ToGen7TransferMetaAsync(
-        p:PokemonEntry,targetGeneration:Int=7,done:(Gen3ToGen7TransferMeta?)->Unit
+        p:PokemonEntry,targetGeneration:Int=7,baseFriendshipOverride:Int?=null,
+        done:(Gen3ToGen7TransferMeta?)->Unit
     ){
         imageExecutor.execute {
             val result=try {
@@ -47151,11 +47153,13 @@ class MainActivity : Activity() {
                     ?:throw IllegalStateException("Species data unavailable")
                 val genderRate=canonicalGen3GenderRate(p.species)
                     ?:throw IllegalStateException("Species data unavailable")
-                val speciesJson=fetchJsonObject("https://pokeapi.co/api/v2/pokemon-species/${p.species}")
-                    ?:throw IllegalStateException("Species data unavailable")
-                val baseFriendship=speciesJson.optInt("base_happiness",-1).takeIf{it in 0..255}
-                    ?:throw IllegalStateException("Species data unavailable")
-                Gen3ToGen7TransferMeta(name,baseFriendship,genderRate,sourceAbility)
+                val baseFriendship=baseFriendshipOverride?.takeIf{it in 0..255}?:run {
+                    val speciesJson=fetchJsonObject("https://pokeapi.co/api/v2/pokemon-species/${p.species}")
+                        ?:throw IllegalStateException("Species data unavailable")
+                    speciesJson.optInt("base_happiness",-1).takeIf{it in 0..255}
+                        ?:throw IllegalStateException("Species data unavailable")
+                }
+                Gen3ToGen7TransferMeta(name,baseFriendship,genderRate,sourceAbility,baseFriendshipOverride!=null)
             } catch(_:Exception){ null }
             mainHandler.post { if(!isFinishing && !isDestroyed) done(result) }
         }
@@ -49332,7 +49336,9 @@ class MainActivity : Activity() {
                     p.sourceBinding.matches(p.bankBytes,true)
             }.getOrDefault(false)
 
-    private fun prepareGen3ForwardTransfer(bankFile:File,shown:PokemonEntry,legaliseBall:Boolean=false){
+    private fun prepareGen3ForwardTransfer(
+        bankFile:File,shown:PokemonEntry,legaliseBall:Boolean=false,baseFriendshipOverride:Int?=null
+    ){
         val file=importedFile?:return showDialog("Gen 3 → Gen 7","Load a Pokémon Sun, Moon, Ultra Sun or Ultra Moon save first.")
         val openedUri=currentSourceUri;val openedLabel=currentSourceLabel
         fun bound()=importedFile?.absolutePath==file.absolutePath&&currentSourceUri==openedUri&&currentSourceLabel==openedLabel
@@ -49357,16 +49363,24 @@ class MainActivity : Activity() {
             return showDialog("Gen 3 → Gen 7","The selected Bank record changed or failed its PK3 checksum.")
         if(legaliseBall&&source.ball!=0)
             return showDialog("Gen 3 → Gen 7","The source PK3 no longer matches the reviewed Pokémon.")
+        if(baseFriendshipOverride!=null&&source.friendship!=baseFriendshipOverride)
+            return showDialog("Gen 3 → Gen 7","The source PK3 friendship changed after Legalise review. Nothing was changed.")
         if(source.ball==0&&!legaliseBall){
             showPseGen3BallLegaliseDialog(this,7){
                 if(!sourceBinding.matches(bank,true))showDialog("Gen 3 → Gen 7","The selected Bank identity changed after Legalise review. Nothing was changed.")
-                else prepareGen3ForwardTransfer(bankFile,shown,true)
+                else prepareGen3ForwardTransfer(bankFile,shown,true,baseFriendshipOverride)
             }
             return
         }
         val sourceAbility=canonicalGen3AbilityId(source.species,source.abilityNumber)
             ?:return showDialog("Gen 3 → Gen 7 blocked",
                 "Canonical Generation 3 ability-slot data is unavailable for species #${source.species} in source slot ${source.abilityNumber}.\n\nThe Bank record and destination were left unchanged.")
+        if(canonicalGen3SpeciesName(source.species)==null)
+            return showDialog("Gen 3 → Gen 7 blocked",
+                "Canonical Generation 3 species-name data is unavailable.\n\nThe Bank record and destination were left unchanged.")
+        if(canonicalGen3GenderRate(source.species)==null)
+            return showDialog("Gen 3 → Gen 7 blocked",
+                "Canonical Generation 3 gender data is unavailable.\n\nThe Bank record and destination were left unchanged.")
         val sourceFateful=gen3FatefulEncounter(bank)
             ?:return showDialog("Gen 3 → Gen 7 blocked",
                 "The native Generation 3 event marker could not be read exactly.\n\nThe Bank record and destination were left unchanged.")
@@ -49395,20 +49409,28 @@ class MainActivity : Activity() {
             file.readBytes().contentEquals(destination)&&sourceBinding.matches(bank,true)
         }.getOrDefault(false)
         val loading=AlertDialog.Builder(this).setTitle("Prepare Gen 3 → Gen 7")
-            .setMessage("Resolving the exact ability mapping and preparing a reviewed native PK7…")
+            .setMessage("Resolving destination friendship and preparing a reviewed native PK7…")
             .setCancelable(false).create();loading.show()
-        loadGen3ToGen7TransferMetaAsync(conversionSource){meta->
+        loadGen3ToGen7TransferMetaAsync(conversionSource,baseFriendshipOverride=baseFriendshipOverride){meta->
             if(loading.isShowing)loading.dismiss()
             if(!snapshotsMatch())return@loadGen3ToGen7TransferMetaAsync showDialog("Gen 3 → Gen 7","The destination or Bank record changed during preparation. Nothing was changed.")
-            if(meta==null)return@loadGen3ToGen7TransferMetaAsync showDialog("Gen 3 → Gen 7 blocked",
-                "PSE could not verify the species and ability conversion data. The Gen 3 Bank entry and destination were not changed.")
+            if(meta==null){
+                AlertDialog.Builder(this).setTitle("Gen 3 → Gen 7 Legalise")
+                    .setMessage("PSE resolved the exact Generation 3 species name, gender and canonical ability #$sourceAbility, but could not load the destination species base-friendship value.\n\nLegalise can set native PK7 current-handler friendship to the exact source PK3 friendship ${source.friendship}. Original Trainer friendship remains ${source.friendship} in its separate native PK7 field. This changes destination handling metadata and does not claim an official transfer, legality certification or verified provenance.\n\nCancel leaves the Bank record and destination unchanged.")
+                    .setNegativeButton("Cancel",null)
+                    .setPositiveButton("Use source friendship"){_,_->
+                        if(!snapshotsMatch())showDialog("Gen 3 → Gen 7","The destination or Bank record changed after Legalise review. Nothing was changed.")
+                        else prepareGen3ForwardTransfer(bankFile,shown,legaliseBall,source.friendship)
+                    }.show()
+                return@loadGen3ToGen7TransferMetaAsync
+            }
             val pk7=try{buildGen3ToGen7Pk7(bank,conversionSource,destination,trainer,meta)}catch(e:Exception){
                 return@loadGen3ToGen7TransferMetaAsync showDialog("Gen 3 → Gen 7 blocked",e.message?:"PSE could not create the PK7 conversion.")
             }
             val converted=parsePk6(pk7,0,PK6_STORED_SIZE,false,807)
                 ?:return@loadGen3ToGen7TransferMetaAsync showDialog("Gen 3 → Gen 7","The prepared PK7 could not be reopened.")
             val prepared=Gen3Gen7Prepared(selected,bank,source,conversionSource,destination,trainer,meta,pk7,converted,file,openedUri,openedLabel,sourceBinding)
-            val preview=buildPseGen3ToGen7Review(source,conversionSource,converted,meta.speciesName,meta.abilityId,meta.baseFriendship,trainer.trainerName,trainer.gender)
+            val preview=buildPseGen3ToGen7Review(source,conversionSource,converted,meta.speciesName,meta.abilityId,meta.baseFriendship,meta.baseFriendshipLegalised,trainer.trainerName,trainer.gender)
             AlertDialog.Builder(this).setTitle("${source.nickname.ifBlank{meta.speciesName}} • Gen 3 → Gen 7")
                 .setMessage(preview).setNegativeButton("Cancel",null)
                 .setPositiveButton("Choose Gen 7 destination"){_,_->

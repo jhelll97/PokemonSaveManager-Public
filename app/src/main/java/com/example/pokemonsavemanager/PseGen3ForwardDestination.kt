@@ -23,7 +23,7 @@ private fun MainActivity.reviewGen3ToGen7Destination(p:MainActivity.Gen3Gen7Prep
     if(!gen3ToGen7StillBound(p))return showDialog("Gen 3 → Gen 7","The destination or Bank record changed before final review. Reopen PSE Bank.")
     val info=boxStorageInfo(p.destination)?:return
     if(info.second!=GEN7_PC_CAPACITY||target !in 0 until GEN7_PC_CAPACITY||!gen6DestinationSlotIsStructurallyEmpty(p.destination,info.first,info.second,info.third,target))return showDialog("Gen 3 → Gen 7","The selected destination is invalid or no longer structurally empty. Existing or nonzero slot data was left unchanged.")
-    val preview=buildPseGen3ToGen7Review(p.originalSource,p.source,p.converted,p.meta.speciesName,p.meta.abilityId,p.meta.baseFriendship,p.trainer.trainerName,p.trainer.gender,gen3ToGen7CapacityLabel(6,target))
+    val preview=buildPseGen3ToGen7Review(p.originalSource,p.source,p.converted,p.meta.speciesName,p.meta.abilityId,p.meta.baseFriendship,p.meta.baseFriendshipLegalised,p.trainer.trainerName,p.trainer.gender,gen3ToGen7CapacityLabel(6,target))
     var consumed=false
     AlertDialog.Builder(this).setTitle("${p.source.nickname.ifBlank{p.meta.speciesName}} • Gen 3 → Gen 7").setMessage(preview)
         .setPositiveButton("Transfer • Box ${target/GEN7_PC_SLOTS_PER_BOX+1} of $GEN7_PC_BOX_COUNT / Slot ${target%GEN7_PC_SLOTS_PER_BOX+1} of $GEN7_PC_SLOTS_PER_BOX"){_,_->
