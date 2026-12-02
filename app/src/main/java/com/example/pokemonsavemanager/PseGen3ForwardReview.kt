@@ -27,7 +27,7 @@ internal fun buildPseGen3ToGen7Review(
     val destinationMarkingsHex="%04X".format(converted.markingValue)
     append("PSE Bank conversion preview\n\n")
     destinationLabel?.let{append(it).append(" The slot is structurally empty; nonzero destination records remain unchanged.\n\n")}
-    append("Preserved: species ($speciesName), TID/SID, nickname, OT name and OT gender, EXP, nature, gender, shiny state, fateful-encounter marker (${source.fatefulEncounter}), moves, current PP, PP Ups, IVs, EVs, Pokérus, markings, language and source title. The marker is retained as source data, not verified event provenance.\n")
+    append("Preserved: species ($speciesName), TID/SID, nickname, OT name and OT gender, EXP, nature, gender, shiny state, fateful-encounter marker (${conversionSource.fatefulEncounter}), moves, current PP, PP Ups, IVs, EVs, Pokérus, markings, language and source title. The marker is retained as source data, not verified event provenance.\n")
     append(pseGen3BallReviewLine(source.ball,conversionSource.ball,7))
     append("$pidNote\n")
     append(pseGen3AbilityReviewLine(source,abilityId,7))

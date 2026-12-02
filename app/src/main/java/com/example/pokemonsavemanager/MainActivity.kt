@@ -47212,6 +47212,17 @@ class MainActivity : Activity() {
         return IntArray(4){(packed ushr (it*2)) and 3}
     }
 
+    private fun gen3FatefulEncounter(raw:ByteArray):Boolean?{
+        if(raw.size!=80)return null
+        val pid=readU32LE(raw,0);val oid=readU32LE(raw,4);val key=(pid xor oid).toInt()
+        val dec=raw.copyOfRange(0x20,0x50)
+        var x=0
+        while(x<48){val v=readU32LE(dec,x).toInt() xor key;writeU32LE(dec,x,v.toLong() and 0xFFFFFFFFL);x+=4}
+        val mi=gen3Orders[(pid%24L).toInt()].indexOf('M')
+        if(mi<0)return null
+        return ((readU32LE(dec,mi*12+8) ushr 31) and 1L)!=0L
+    }
+
     private fun gen3ToGen7PreflightRejection(p:PokemonEntry):String?=when{
         !p.checksumValid->"The source PK3 checksum is invalid."
         p.species !in 1..386->"Species #${p.species} is outside the Generation 3 catalogue."
@@ -49319,12 +49330,16 @@ class MainActivity : Activity() {
         val sourceAbility=canonicalGen3AbilityId(source.species,source.abilityNumber)
             ?:return showDialog("Gen 3 → Gen 7 blocked",
                 "Canonical Generation 3 ability-slot data is unavailable for species #${source.species} in source slot ${source.abilityNumber}.\n\nThe Bank record and destination were left unchanged.")
+        val sourceFateful=gen3FatefulEncounter(bank)
+            ?:return showDialog("Gen 3 → Gen 7 blocked",
+                "The native Generation 3 event marker could not be read exactly.\n\nThe Bank record and destination were left unchanged.")
         // PK3 stores species plus the ability slot, not an ability ID. Bind the
         // conversion snapshot to that canonical native identity before any
         // Generation 7 preflight, metadata lookup or reviewed write.
         val conversionSource=source.copy(
             ball=if(legaliseBall)4 else source.ball,
-            ability=sourceAbility
+            ability=sourceAbility,
+            fatefulEncounter=sourceFateful
         )
         gen3ToGen7PreflightRejection(conversionSource)?.let{
             return showDialog("Gen 3 → Gen 7 blocked","$it\n\nThe Bank record and destination were left unchanged.")
@@ -49406,6 +49421,7 @@ class MainActivity : Activity() {
             val source=if(bank.size==80)parsePk3(bank,0,false)else null
             require(source!=null&&source.checksumValid&&source.pid==p.source.pid&&source.species==p.source.species&&
                 source.tid==p.source.tid&&source.sid==p.source.sid&&
+                gen3FatefulEncounter(bank)==p.source.fatefulEncounter&&
                 (source.ball==p.source.ball||(source.ball==0&&p.source.ball==4))){
                 "The source PK3 no longer matches the reviewed Pokémon."
             }
