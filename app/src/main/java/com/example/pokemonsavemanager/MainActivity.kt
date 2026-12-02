@@ -12196,9 +12196,11 @@ class MainActivity : Activity() {
                 3->{
                     val source=parsePk3(bank,0,false)?:error("The PK3 Bank record is invalid.")
                     require(source.checksumValid&&source.pid==p.source.pid&&source.species==p.source.species&&
-                        source.tid==p.source.tid&&source.sid==p.source.sid){"The source PK3 no longer matches the reviewed Pokémon."}
+                        source.tid==p.source.tid&&source.sid==p.source.sid&&
+                        canonicalGen3AbilityId(source.species,source.abilityNumber)==p.source.ability&&
+                        gen3FatefulEncounter(bank)==p.source.fatefulEncounter){"The source PK3 no longer matches the reviewed Pokémon."}
                     val plan=p.gen3Plan?:error("The reviewed Gen 3 conversion plan is unavailable.")
-                    val bridge=buildGen3ToGen4Pk4(bank,source,original,plan,false)
+                    val bridge=buildGen3ToGen4Pk4(bank,p.source,original,plan,false,true)
                     val bridgeSource=parsePk4(bridge,false)?:error("The verified PK4 conversion bridge could not be reopened.")
                     buildGen4ToGen5Pk5(bridge,bridgeSource,original,p.meta,verifyExactNative=true)
                 }
@@ -48907,10 +48909,12 @@ class MainActivity : Activity() {
         val sourceAbility=canonicalGen3AbilityId(source.species,source.abilityNumber)
             ?:return showDialog("Gen 3 → Gen 5 blocked",
                 "Canonical Generation 3 ability-slot data is unavailable for species #${source.species} in source slot ${source.abilityNumber}.\n\nThe Bank record and destination were left unchanged.")
+        val sourceFateful=gen3FatefulEncounter(bank)
+            ?:return showDialog("Gen 3 → Gen 5 blocked","The native Generation 3 event marker could not be read exactly.\n\nThe Bank record and destination were left unchanged.")
         // Bind this route to native PK3 identity: species plus the saved ability
         // slot. PK3 has no stored ability ID, so a stale derived cache cannot
         // reject the conversion or be written as provenance.
-        val conversionSource=source.copy(ability=sourceAbility)
+        val conversionSource=source.copy(ability=sourceAbility,fatefulEncounter=sourceFateful)
         val needsPidLegalise=((conversionSource.pid.toInt() and 1)+1)!=conversionSource.abilityNumber
         if(needsPidLegalise&&!legalisePid){
             AlertDialog.Builder(this).setTitle("Legalise Gen 3 ability PID")
@@ -48954,7 +48958,7 @@ class MainActivity : Activity() {
                 return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 5 blocked",
                     (e.message?:"No safe mapping is available.")+"\n\nThe Bank record and destination were left unchanged.")
             }
-            val bridge=try{buildGen3ToGen4Pk4(bank,conversionSource,destination,plan,false)}catch(e:Exception){
+            val bridge=try{buildGen3ToGen4Pk4(bank,conversionSource,destination,plan,false,true)}catch(e:Exception){
                 return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 5 blocked",e.message?:"The conversion bridge could not be prepared.")
             }
             val bridgeSource=parsePk4(bridge,false)
@@ -48975,10 +48979,10 @@ class MainActivity : Activity() {
                 "PID: ${"%08X".format(source.pid)} → ${"%08X".format(converted.pid)} to preserve the recorded ability slot, nature, gender and shiny state in native PK5."
             val preview=buildString{
                 append("PSE Bank conversion preview\n\n")
-                append("Preserved: species, shiny state, gender, nature, OT/TID/SID, nickname, EXP, friendship, IVs, EVs, moves, current PP, PP Ups, Pokérus, Ball, language and source title.\n")
+                append("Preserved: species, shiny state, gender, nature, OT/TID/SID, nickname, EXP, friendship, IVs, EVs, moves, current PP, PP Ups, Pokérus, Ball, language, source title and fateful-encounter marker (${conversionSource.fatefulEncounter}). The marker is retained as source data, not verified event provenance.\n")
                 append("$pidNotice\n")
                 append(pseGen3AbilityReviewLine(source,meta.abilityId,5))
-                append("Required format changes: this route blocks nonzero held items, and empty move slots carrying PP or PP Ups are blocked instead of cleared. Gen 3 met location $oldMet, original met/egg details, contest data, ribbons and event marker are not represented by this bounded PK5 conversion. The PK5 uses unspecified met location 0, derived level ${plan.level}, and conversion date 20${plan.metYear.toString().padStart(2,'0')}-${plan.metMonth.toString().padStart(2,'0')}-${plan.metDay.toString().padStart(2,'0')}.\n\n")
+                append("Required format changes: this route blocks nonzero held items, and empty move slots carrying PP or PP Ups are blocked instead of cleared. Gen 3 met location $oldMet, original met/egg details, contest data and ribbons are not represented by this bounded PK5 conversion. The PK5 uses unspecified met location 0, derived level ${plan.level}, and conversion date 20${plan.metYear.toString().padStart(2,'0')}-${plan.metMonth.toString().padStart(2,'0')}-${plan.metDay.toString().padStart(2,'0')}.\n\n")
                 append("This is a PSE conversion, not an in-game trade or a claim of official transfer provenance. The source save stays unchanged. The exact Gen 3 Bank record remains until the reviewed PK5, Pokédex update, checksums and reopened destination verify; failures restore both sides from the verified recovery path.")
             }
             AlertDialog.Builder(this).setTitle("${source.nickname.ifBlank{meta.speciesName}} • Gen 3 → Gen 5")
