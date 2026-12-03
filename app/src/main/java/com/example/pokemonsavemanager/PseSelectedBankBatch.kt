@@ -2639,7 +2639,7 @@ internal fun buildGen2ToGen7Pk7Bytes(
     for(i in 0..3) {
         val move=source.moves[i]
         writeGen1ToGen4U16(pk,0x5A+i*2,move)
-        pk[0x62+i]=if(move==0)0 else source.movePP[i].coerceIn(0,63).toByte()
+        pk[0x62+i]=if(move==0)0 else source.movePP[i].toByte()
         pk[0x66+i]=if(move==0)0 else ppUps[i].toByte()
     }
     var ivWord=0L
