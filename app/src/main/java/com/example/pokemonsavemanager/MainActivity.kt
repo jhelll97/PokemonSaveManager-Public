@@ -49032,7 +49032,7 @@ class MainActivity : Activity() {
                 return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 6 blocked",
                     (reason5?:"Generation 5 ability data could not be verified.")+"\n\nNothing was changed.")
             }
-            loadGen3ToGen7TransferMetaAsync(conversionSource,6){meta6->
+            loadGen3ToGen7TransferMetaAsync(conversionSource,6,conversionSource.friendship){meta6->
                 if(loading.isShowing)loading.dismiss()
                 if(!snapshotsMatch())return@loadGen3ToGen7TransferMetaAsync showDialog("Gen 3 → Gen 6","The destination or Bank record changed during preparation. Nothing was changed.")
                 if(meta6==null||meta6.abilityId!=meta5.abilityId)
