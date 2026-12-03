@@ -3128,6 +3128,7 @@ internal fun verifyGen1ToGen6Pk6Bytes(
         !nativePpUps.contentEquals(source.movePpUps)||!ppUps.contentEquals(source.movePpUps)->"PP-Up data"
         !evs.contentEquals(built.evs)->"EVs"
         (0 until 6).any{(native[0x24+it].toInt() and 0xFF)!=0}->"contest stats"
+        (0x2C until 0x40).any{(native[it].toInt() and 0xFF)!=0}->"ribbon and training metadata"
         !ivs.contentEquals(built.ivs)->"IVs"
         (native[0xD1].toInt() and 0xFF)!=0||
             (native[0xD2].toInt() and 0xFF)!=0||
