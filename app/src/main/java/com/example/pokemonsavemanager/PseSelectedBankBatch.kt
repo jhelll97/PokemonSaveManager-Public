@@ -2181,6 +2181,9 @@ internal fun buildGen3ToGen7Pk7Bytes(
     require(source.ivs.size==6&&source.ivs.all{it in 0..31}){
         "The source Generation 3 IV values are incomplete or outside the native 0–31 range."
     }
+    require(source.friendship in 0..255){
+        "The source Generation 3 friendship is outside the native 0–255 range."
+    }
     val pk=ByteArray(storedSize)
     writeGen1ToGen4U32(pk,0x00,randomU32(java.security.SecureRandom()))
     writeGen1ToGen4U16(pk,0x04,0)
@@ -2226,7 +2229,7 @@ internal fun buildGen3ToGen7Pk7Bytes(
     pk[0x93]=1
     pk[0xA2]=baseFriendship.toByte()
     writeString(pk,0xB0,26,source.otName)
-    pk[0xCA]=source.friendship.coerceIn(0,255).toByte()
+    pk[0xCA]=source.friendship.toByte()
     val calendar=java.util.Calendar.getInstance()
     val metYear=(calendar.get(java.util.Calendar.YEAR)-2000).coerceIn(0,255)
     val metMonth=calendar.get(java.util.Calendar.MONTH)+1
@@ -2313,7 +2316,7 @@ private fun gen3ToGen7Pk7Mismatch(
         (verifiedRaw[0x93].toInt() and 0xFF)!=1->"current handler"
         (verifiedRaw[0xA2].toInt() and 0xFF)!=built.baseFriendship->"current handler friendship"
         readPk6String(verifiedRaw,0xB0,26)!=source.otName->"Original Trainer name"
-        (verifiedRaw[0xCA].toInt() and 0xFF)!=source.friendship.coerceIn(0,255)->"Original Trainer friendship"
+        (verifiedRaw[0xCA].toInt() and 0xFF)!=source.friendship->"Original Trainer friendship"
         (verifiedRaw[0xD1].toInt() and 0xFF)!=0||
             (verifiedRaw[0xD2].toInt() and 0xFF)!=0||
             (verifiedRaw[0xD3].toInt() and 0xFF)!=0->"Egg date"
