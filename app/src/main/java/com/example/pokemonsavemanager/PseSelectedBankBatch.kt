@@ -2911,6 +2911,7 @@ internal fun verifyGen1ToGen7Pk7Bytes(
         (native[0x2B].toInt() and 0xFF)!=0->"Pokérus"
         shiny!=built.shiny->"shiny state"
         (native[0xE3].toInt() and 0xFF)!=built.language->"language"
+        (native[0x2A].toInt() and 0xFF)!=0->"markings byte"
         readPk6U16(native,0x16)!=0->"markings"
         ((genderForm and 1)!=0)!=built.fateful->"fateful encounter flag"
         (0 until 4).any{readPk6U16(native,0x6A+it*2)!=0}->"relearn moves"
