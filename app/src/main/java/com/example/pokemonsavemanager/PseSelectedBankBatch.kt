@@ -2509,7 +2509,7 @@ internal fun gen2ToGen7BuiltPkMismatchBytes(
         readPk6U16(native,0xD8)!=0->"Egg location"
         readPk6U16(native,0xDA)!=30017->"met location"
         (native[0xDC].toInt() and 0xFF)!=4->"Poké Ball"
-        (native[0xDD].toInt() and 0x7F)!=source.level.coerceIn(1,100)->"met level"
+        (native[0xDD].toInt() and 0x7F)!=source.level->"met level"
         ((native[0xDD].toInt() ushr 7) and 1)!=0->"Original Trainer gender"
         (native[0xDF].toInt() and 0xFF)!=originGame->"origin game"
         (native[0xE0].toInt() and 0xFF)!=0->"country"
@@ -2618,6 +2618,7 @@ internal fun buildGen2ToGen7Pk7Bytes(
     updateChecksum:(ByteArray)->Unit,
     encrypt:(ByteArray)->ByteArray
 ):BuiltGen2ToGen7Pk7 {
+    require(source.level in 1..100){"The Gen 2 source level is outside the native 1–100 range."}
     val pk=ByteArray(storedSize)
     var ec=((source.tid.toLong() shl 16) xor source.experience xor (source.species.toLong() shl 8) xor source.caughtData.toLong() xor 0x47503237L) and 0xFFFFFFFFL
     if(ec==0L)ec=1L
@@ -2658,7 +2659,7 @@ internal fun buildGen2ToGen7Pk7Bytes(
     writeGen1ToGen4U16(pk,0xD8,0)
     writeGen1ToGen4U16(pk,0xDA,30017)
     pk[0xDC]=4
-    pk[0xDD]=(source.level.coerceIn(1,100) and 0x7F).toByte()
+    pk[0xDD]=source.level.toByte()
     pk[0xDF]=originGame.toByte()
     require(destinationLanguage in setOf(1,2,3,4,5,7,8,9,10)){
         "The Generation 7 destination language could not be represented safely."
