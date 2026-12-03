@@ -2522,7 +2522,7 @@ internal fun gen2ToGen7BuiltPkMismatchBytes(
         readPk6U16(native,0x0E)!=0->"Secret ID"
         readPk6U32(native,0x10)!=source.experience->"experience"
         (native[0x14].toInt() and 0xFF)!=abilityId->"ability"
-        (native[0x15].toInt() and 0x07)!=abilityNumber->"ability slot"
+        (native[0x15].toInt() and 0xFF)!=abilityNumber->"ability slot"
         nativePid!=pid->"PID"
         (native[0x1C].toInt() and 0xFF)!=nature->"nature"
         ((genderForm ushr 1) and 3)!=gender->"gender"
