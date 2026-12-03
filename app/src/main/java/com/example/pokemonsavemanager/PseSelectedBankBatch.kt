@@ -3101,7 +3101,7 @@ internal fun verifyGen1ToGen6Pk6Bytes(
         (native[0xDC].toInt() and 0xFF)!=4->"Poké Ball"
         (native[0xDF].toInt() and 0xFF)!=35->"origin game"
         readPk6U16(native,0xDA)!=30013->"met location"
-        (native[0xDD].toInt() and 0x7F)!=source.level->"met level"
+        (native[0xDD].toInt() and 0xFF)!=source.level->"met level and Original Trainer gender"
         (native[0xD4].toInt() and 0xFF)!=built.metYear||
             (native[0xD5].toInt() and 0xFF)!=built.metMonth||
             (native[0xD6].toInt() and 0xFF)!=built.metDay->"met date"
