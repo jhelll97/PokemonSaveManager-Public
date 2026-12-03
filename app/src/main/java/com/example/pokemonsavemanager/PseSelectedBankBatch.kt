@@ -2175,6 +2175,9 @@ internal fun buildGen3ToGen7Pk7Bytes(
     require(source.nature in 0..24){
         "The source Generation 3 nature is outside the native 0–24 range."
     }
+    require(source.evs.size==6&&source.evs.all{it in 0..255}){
+        "The source Generation 3 EV bytes are incomplete or outside the native 0–255 range."
+    }
     val pk=ByteArray(storedSize)
     writeGen1ToGen4U32(pk,0x00,randomU32(java.security.SecureRandom()))
     writeGen1ToGen4U16(pk,0x04,0)
@@ -2195,7 +2198,7 @@ internal fun buildGen3ToGen7Pk7Bytes(
     val expectedGender=transferGender(source,genderRate)
     pk[0x1D]=(((expectedGender and 3) shl 1) or
         (if(source.fatefulEncounter)1 else 0)).toByte()
-    val expectedEvs=IntArray(6){source.evs.getOrElse(it){0}.coerceIn(0,255)}
+    val expectedEvs=source.evs.copyOf()
     for(i in 0 until 6)pk[0x1E+i]=expectedEvs[i].toByte()
     pk[0x2B]=(((source.pokerusStrain and 0xF) shl 4) or (source.pokerusDays and 0xF)).toByte()
     val custom=source.nickname.isNotBlank()&&!source.nickname.equals(speciesName,true)
