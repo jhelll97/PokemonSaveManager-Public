@@ -3136,6 +3136,7 @@ internal fun verifyGen1ToGen6Pk6Bytes(
         readPk6U16(native,0xD8)!=0->"Egg location"
         ((ivWord ushr 30) and 1L)!=0L->"Egg flag"
         (0 until 4).any{readPk6U16(native,0x6A+it*2)!=0}->"relearn moves"
+        readPk6U16(native,0x72)!=0->"Secret Super Training flags"
         (native[0xE0].toInt() and 0xFF)!=0->"country"
         (native[0xE1].toInt() and 0xFF)!=0->"region"
         (native[0xE2].toInt() and 0xFF)!=0->"console region"
