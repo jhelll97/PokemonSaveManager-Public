@@ -2166,6 +2166,9 @@ internal fun buildGen3ToGen7Pk7Bytes(
     require(source.movePP.all { it in 0..64 }){
         "The source current-PP data cannot be preserved exactly."
     }
+    require(source.abilityNumber in 1..2){
+        "The reviewed Generation 3 ability slot cannot be represented exactly."
+    }
     val pk=ByteArray(storedSize)
     writeGen1ToGen4U32(pk,0x00,randomU32(java.security.SecureRandom()))
     writeGen1ToGen4U16(pk,0x04,0)
@@ -2175,7 +2178,7 @@ internal fun buildGen3ToGen7Pk7Bytes(
     writeGen1ToGen4U16(pk,0x0E,source.sid)
     writeGen1ToGen4U32(pk,0x10,source.experience)
     pk[0x14]=abilityId.toByte()
-    pk[0x15]=source.abilityNumber.coerceIn(1,2).toByte()
+    pk[0x15]=source.abilityNumber.toByte()
     require(source.markingValue in 0..0x0F){"The source Generation 3 markings cannot be represented safely."}
     var expectedMarkings=0
     for(i in 0..3)if(((source.markingValue ushr i) and 1)!=0)expectedMarkings=expectedMarkings or (1 shl(i*2))
@@ -2272,7 +2275,7 @@ private fun gen3ToGen7Pk7Mismatch(
         shiny!=source.shiny->"shiny state"
         readPk6U32(verifiedRaw,0x10)!=source.experience->"experience"
         (verifiedRaw[0x14].toInt() and 0xFF)!=built.abilityId->"ability"
-        (verifiedRaw[0x15].toInt() and 0x07)!=source.abilityNumber.coerceIn(1,2)->"ability slot"
+        (verifiedRaw[0x15].toInt() and 0x07)!=source.abilityNumber->"ability slot"
         readPk6U16(verifiedRaw,0x16)!=built.expectedMarkings||
             pokemon.markingValue!=built.expectedMarkings->"markings"
         pid!=built.pid->"PID"
