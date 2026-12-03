@@ -2882,6 +2882,7 @@ internal fun verifyGen1ToGen7Pk7Bytes(
     val mismatch=when {
         !pokemon.checksumValid||readPk6U16(native,0x06)!=checksum->"PK7 checksum"
         readPk6U32(native,0x00)!=built.encryptionConstant->"Encryption Constant"
+        readPk6U16(native,0x04)!=0->"sanity field"
         readPk6U16(native,0x08)!=built.dex->"species"
         readPk6String(native,0x40,26)!=built.nickname->"nickname"
         ((ivWord ushr 31) and 1L)!=(if(built.customNickname)1L else 0L)->"nickname flag"
