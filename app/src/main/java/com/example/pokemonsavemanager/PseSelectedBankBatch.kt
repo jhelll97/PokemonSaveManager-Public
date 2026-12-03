@@ -2717,6 +2717,7 @@ internal fun buildGen2ToGen7Pk7Bytes(
 
 internal data class BuiltGen1ToGen7Pk7(
     val encrypted:ByteArray,
+    val encryptionConstant:Long,
     val dex:Int,
     val nature:Int,
     val transferExperience:Long,
@@ -2851,7 +2852,7 @@ internal fun buildGen1ToGen7Pk7Bytes(
     val language=destinationLanguage
     pk[0xE3]=language.toByte()
     updateChecksum(pk)
-    return BuiltGen1ToGen7Pk7(encrypt(pk),dex,nature,transferExperience,pid,shiny,gender,fateful,nickname,custom,healedPp,ivs,language,metYear,metMonth,metDay,trainerName,handlerGender,transferMeta.baseFriendship,transferMeta.abilityId,transferMeta.abilityNumber)
+    return BuiltGen1ToGen7Pk7(encrypt(pk),ec,dex,nature,transferExperience,pid,shiny,gender,fateful,nickname,custom,healedPp,ivs,language,metYear,metMonth,metDay,trainerName,handlerGender,transferMeta.baseFriendship,transferMeta.abilityId,transferMeta.abilityNumber)
 }
 
 internal fun verifyGen1ToGen7Pk7Bytes(
@@ -2880,6 +2881,7 @@ internal fun verifyGen1ToGen7Pk7Bytes(
     }
     val mismatch=when {
         !pokemon.checksumValid||readPk6U16(native,0x06)!=checksum->"PK7 checksum"
+        readPk6U32(native,0x00)!=built.encryptionConstant->"Encryption Constant"
         readPk6U16(native,0x08)!=built.dex->"species"
         readPk6String(native,0x40,26)!=built.nickname->"nickname"
         ((ivWord ushr 31) and 1L)!=(if(built.customNickname)1L else 0L)->"nickname flag"
