@@ -2301,7 +2301,7 @@ private fun gen3ToGen7Pk7Mismatch(
         shiny!=source.shiny->"shiny state"
         readPk6U32(verifiedRaw,0x10)!=source.experience->"experience"
         (verifiedRaw[0x14].toInt() and 0xFF)!=built.abilityId->"ability"
-        (verifiedRaw[0x15].toInt() and 0x07)!=source.abilityNumber->"ability slot"
+        (verifiedRaw[0x15].toInt() and 0xFF)!=source.abilityNumber->"ability slot"
         readPk6U16(verifiedRaw,0x16)!=built.expectedMarkings||
             pokemon.markingValue!=built.expectedMarkings->"markings"
         pid!=built.pid->"PID"
