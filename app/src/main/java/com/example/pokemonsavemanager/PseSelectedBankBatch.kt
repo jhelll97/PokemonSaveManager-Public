@@ -2184,6 +2184,9 @@ internal fun buildGen3ToGen7Pk7Bytes(
     require(source.friendship in 0..255){
         "The source Generation 3 friendship is outside the native 0–255 range."
     }
+    require(source.pokerusStrain in 0..15&&source.pokerusDays in 0..15){
+        "The source Generation 3 Pokérus fields are outside their native four-bit ranges."
+    }
     val pk=ByteArray(storedSize)
     writeGen1ToGen4U32(pk,0x00,randomU32(java.security.SecureRandom()))
     writeGen1ToGen4U16(pk,0x04,0)
@@ -2206,7 +2209,7 @@ internal fun buildGen3ToGen7Pk7Bytes(
         (if(source.fatefulEncounter)1 else 0)).toByte()
     val expectedEvs=source.evs.copyOf()
     for(i in 0 until 6)pk[0x1E+i]=expectedEvs[i].toByte()
-    pk[0x2B]=(((source.pokerusStrain and 0xF) shl 4) or (source.pokerusDays and 0xF)).toByte()
+    pk[0x2B]=((source.pokerusStrain shl 4) or source.pokerusDays).toByte()
     val custom=source.nickname.isNotBlank()&&!source.nickname.equals(speciesName,true)
     val expectedNickname=if(source.nickname.isBlank())speciesName else source.nickname
     writeString(pk,0x40,26,expectedNickname)
@@ -2301,7 +2304,7 @@ private fun gen3ToGen7Pk7Mismatch(
             pokemon.fatefulEncounter!=source.fatefulEncounter->"fateful encounter flag"
         !evs.contentEquals(built.expectedEvs)->"EVs"
         (verifiedRaw[0x2B].toInt() and 0xFF)!=
-            (((source.pokerusStrain and 0xF) shl 4) or (source.pokerusDays and 0xF))->"Pokérus"
+            ((source.pokerusStrain shl 4) or source.pokerusDays)->"Pokérus"
         readPk6String(verifiedRaw,0x40,26)!=built.expectedNickname->"nickname"
         ((ivWord ushr 31) and 1L)!=(if(built.customNickname)1L else 0L)->"nickname flag"
         !moves.contentEquals(built.expectedMoves)->"moves"
