@@ -2160,11 +2160,15 @@ internal fun buildGen3ToGen7Pk7Bytes(
     updateChecksum:(ByteArray)->Unit,
     encrypt:(ByteArray)->ByteArray
 ):BuiltGen3ToGen7Pk7 {
+    require(source.moves.size==4){
+        "The source Generation 3 move array does not contain exactly four native slots."
+    }
     require(ppUps.all { it in 0..3 }&&(0..3).all { source.moves[it]!=0||ppUps[it]==0 }){
         "The source PP-Up data cannot be preserved exactly."
     }
-    require(source.movePP.all { it in 0..64 }){
-        "The source current-PP data cannot be preserved exactly."
+    require(source.movePP.size==4&&source.movePP.all { it in 0..64 }&&
+        (0..3).all { source.moves[it]!=0||source.movePP[it]==0 }){
+        "The source current-PP array cannot be preserved as exactly four native slots."
     }
     require(source.abilityNumber in 1..2){
         "The reviewed Generation 3 ability slot cannot be represented exactly."
@@ -2189,9 +2193,6 @@ internal fun buildGen3ToGen7Pk7Bytes(
     }
     require(source.otGender in 0..1){
         "The source Generation 3 Original Trainer gender is outside the native one-bit range."
-    }
-    require(source.moves.size==4){
-        "The source Generation 3 move array does not contain exactly four native slots."
     }
     val pk=ByteArray(storedSize)
     writeGen1ToGen4U32(pk,0x00,randomU32(java.security.SecureRandom()))
@@ -2220,7 +2221,7 @@ internal fun buildGen3ToGen7Pk7Bytes(
     val expectedNickname=if(source.nickname.isBlank())speciesName else source.nickname
     writeString(pk,0x40,26,expectedNickname)
     val expectedMoves=source.moves.copyOf()
-    val expectedMovePp=IntArray(4){i->if(expectedMoves[i]==0)0 else source.movePP.getOrElse(i){0}}
+    val expectedMovePp=source.movePP.copyOf()
     for(i in 0..3) {
         val move=expectedMoves[i]
         writeGen1ToGen4U16(pk,0x5A+i*2,move)
