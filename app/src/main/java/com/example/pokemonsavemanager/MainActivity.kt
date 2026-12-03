@@ -13045,7 +13045,7 @@ class MainActivity : Activity() {
 
     private fun gen5MovePlan(raw:ByteArray,p:PokemonEntry,maxMove:Int):Gen5ToGen2MovePlan{
         require(maxMove in 1..251){"The destination move catalogue is invalid."}
-        require(raw.size==136&&p.moves.size>=4&&p.movePP.size>=4){"The preserved PK5 move data is incomplete."}
+        require(raw.size==136&&p.moves.size==4&&p.movePP.size==4){"The preserved PK5 move data must contain exactly four native move and PP slots."}
         val moves=(0..3).map{p.moves[it]};val pp=(0..3).map{p.movePP[it]};val ups=gen5Pk5PpUps(raw).toList()
         require(ups.size==4&&ups.all{it in 0..3}){"The source PP-Up values could not be read safely."}
         require((0..3).all{i->moves[i]!=0||(pp[i]==0&&ups[i]==0)}){"An empty move slot contains PP or PP-Up data that the destination cannot preserve."}
