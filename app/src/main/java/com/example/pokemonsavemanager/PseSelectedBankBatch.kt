@@ -2914,6 +2914,7 @@ internal fun verifyGen1ToGen7Pk7Bytes(
         (native[0x2A].toInt() and 0xFF)!=0->"markings byte"
         readPk6U16(native,0x16)!=0->"markings"
         (0 until 6).any{(native[0x24+it].toInt() and 0xFF)!=0}->"contest stats"
+        (0x2C until 0x40).any{(native[it].toInt() and 0xFF)!=0}->"ribbon and training metadata"
         ((genderForm and 1)!=0)!=built.fateful->"fateful encounter flag"
         (0 until 4).any{readPk6U16(native,0x6A+it*2)!=0}->"relearn moves"
         readPk6U16(native,0xD8)!=0->"Egg location"
