@@ -3073,6 +3073,8 @@ internal fun verifyGen1ToGen6Pk6Bytes(
 ):ByteArray {
     val pokemon=converted?:error("The converted PK6 could not be parsed.")
     val native=decryptPk6Bytes(built.encrypted,built.encrypted.size)
+    val derivedEc=((source.tid.toLong() shl 16) xor source.experience xor built.dex.toLong() xor 0x47503136L) and 0xFFFFFFFFL
+    val expectedEc=if(derivedEc==0L)1L else derivedEc
     val pid=readPk6U32(native,0x18)
     val shiny=(source.tid xor (pid.toInt() and 0xFFFF) xor ((pid.toInt() ushr 16) and 0xFFFF))<16
     val ivWord=readPk6U32(native,0x74)
@@ -3083,6 +3085,7 @@ internal fun verifyGen1ToGen6Pk6Bytes(
     val ivs=IntArray(6){((ivWord ushr (it*5)) and 31L).toInt()}
     val mismatch=when {
         !pokemon.checksumValid->"PK6 checksum"
+        readPk6U32(native,0x00)!=expectedEc->"Encryption Constant"
         readPk6U16(native,0x04)!=0->"sanity field"
         readPk6U16(native,0x08)!=built.dex->"species"
         readPk6U16(native,0x0C)!=source.tid->"Trainer ID"
