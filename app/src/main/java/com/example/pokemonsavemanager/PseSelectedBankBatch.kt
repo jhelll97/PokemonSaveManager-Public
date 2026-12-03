@@ -2730,6 +2730,7 @@ internal data class BuiltGen1ToGen7Pk7(
     val metMonth:Int,
     val metDay:Int,
     val trainerName:String,
+    val trainerGender:Int,
     val baseFriendship:Int,
     val abilityId:Int,
     val abilityNumber:Int
@@ -2764,6 +2765,9 @@ internal fun buildGen1ToGen7Pk7Bytes(
     require(sourceBankBytes.size==expectedBankSize){"The preserved Gen 1 Bank record has an unexpected size."}
     require(source.moves.all { it in 0..165 }){"A Gen 1 move could not be represented in Generation 7."}
     require(source.level in 1..100){"The Gen 1 source level is outside the native 1–100 range."}
+    require(trainerGender.equals("Male",true)||trainerGender.equals("Female",true)){
+        "PSE could not represent the loaded Generation 7 trainer gender exactly."
+    }
     require(source.movePpUps.all { it in 0..3 }){"The Gen 1 PP-Up values could not be represented safely."}
     require((0..3).all { i->source.moves[i]!=0||(source.movePP[i]==0&&source.movePpUps[i]==0) }){"An empty Gen 1 move slot contains PP or PP-Up data that cannot be preserved."}
     val rng=java.security.SecureRandom()
@@ -2816,7 +2820,8 @@ internal fun buildGen1ToGen7Pk7Bytes(
     if(custom)ivWord=ivWord or 0x80000000L
     writeGen1ToGen4U32(pk,0x74,ivWord)
     writeString(pk,0x78,26,trainerName)
-    pk[0x92]=if(trainerGender.equals("Female",true))1 else 0
+    val handlerGender=if(trainerGender.equals("Female",true))1 else 0
+    pk[0x92]=handlerGender.toByte()
     pk[0x93]=1
     pk[0xA2]=transferMeta.baseFriendship.toByte()
     writeString(pk,0xB0,26,source.otName)
@@ -2843,7 +2848,7 @@ internal fun buildGen1ToGen7Pk7Bytes(
     val language=destinationLanguage
     pk[0xE3]=language.toByte()
     updateChecksum(pk)
-    return BuiltGen1ToGen7Pk7(encrypt(pk),dex,nature,transferExperience,pid,shiny,gender,fateful,nickname,custom,healedPp,ivs,language,metYear,metMonth,metDay,trainerName,transferMeta.baseFriendship,transferMeta.abilityId,transferMeta.abilityNumber)
+    return BuiltGen1ToGen7Pk7(encrypt(pk),dex,nature,transferExperience,pid,shiny,gender,fateful,nickname,custom,healedPp,ivs,language,metYear,metMonth,metDay,trainerName,handlerGender,transferMeta.baseFriendship,transferMeta.abilityId,transferMeta.abilityNumber)
 }
 
 internal fun verifyGen1ToGen7Pk7Bytes(
@@ -2896,6 +2901,7 @@ internal fun verifyGen1ToGen7Pk7Bytes(
             (native[0xCA].toInt() and 0xFF)!=built.baseFriendship->"friendship"
         (native[0x93].toInt() and 0xFF)!=1->"current handler"
         readPk6String(native,0x78,26)!=built.trainerName||handlerName!=built.trainerName->"current handler name"
+        (native[0x92].toInt() and 0xFF)!=built.trainerGender->"current handler gender"
         (native[0x2B].toInt() and 0xFF)!=0->"Pokérus"
         shiny!=built.shiny->"shiny state"
         (native[0xE3].toInt() and 0xFF)!=built.language->"language"
