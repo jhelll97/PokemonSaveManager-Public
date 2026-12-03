@@ -2720,6 +2720,7 @@ internal fun buildGen1ToGen7Pk7Bytes(
     require(destinationSize==smSize||destinationSize==usumSize){"A Generation 7 destination save is required."}
     require(sourceBankBytes.size==expectedBankSize){"The preserved Gen 1 Bank record has an unexpected size."}
     require(source.moves.all { it in 0..165 }){"A Gen 1 move could not be represented in Generation 7."}
+    require(source.level in 1..100){"The Gen 1 source level is outside the native 1–100 range."}
     require(source.movePpUps.all { it in 0..3 }){"The Gen 1 PP-Up values could not be represented safely."}
     require((0..3).all { i->source.moves[i]!=0||(source.movePP[i]==0&&source.movePpUps[i]==0) }){"An empty Gen 1 move slot contains PP or PP-Up data that cannot be preserved."}
     val rng=java.security.SecureRandom()
@@ -2787,7 +2788,7 @@ internal fun buildGen1ToGen7Pk7Bytes(
     writeGen1ToGen4U16(pk,0xD8,0)
     writeGen1ToGen4U16(pk,0xDA,30013)
     pk[0xDC]=4
-    pk[0xDD]=(source.level.coerceIn(1,100) and 0x7F).toByte()
+    pk[0xDD]=source.level.toByte()
     pk[0xDE]=0
     pk[0xDF]=35
     pk[0xE0]=0
@@ -2861,7 +2862,7 @@ internal fun verifyGen1ToGen7Pk7Bytes(
         readPk6U16(native,0xD8)!=0->"Egg location"
         readPk6U16(native,0xDA)!=30013->"met location"
         (native[0xDC].toInt() and 0xFF)!=4->"Poké Ball"
-        (native[0xDD].toInt() and 0x7F)!=source.level.coerceIn(1,100)->"met level"
+        (native[0xDD].toInt() and 0x7F)!=source.level->"met level"
         ((native[0xDD].toInt() ushr 7) and 1)!=0->"Original Trainer gender"
         (native[0xDF].toInt() and 0xFF)!=35->"origin game"
         (native[0xE0].toInt() and 0xFF)!=0->"country"
