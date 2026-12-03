@@ -2909,6 +2909,7 @@ internal fun verifyGen1ToGen7Pk7Bytes(
         readPk6String(native,0x78,26)!=built.trainerName||handlerName!=built.trainerName->"current handler name"
         (native[0x92].toInt() and 0xFF)!=built.trainerGender->"current handler gender"
         (0x94 until 0xA2).any{(native[it].toInt() and 0xFF)!=0}->"geographic history"
+        (0xA3 until 0xB0).any{(native[it].toInt() and 0xFF)!=0}->"current handler affection and memory"
         (native[0x2B].toInt() and 0xFF)!=0->"Pokérus"
         shiny!=built.shiny->"shiny state"
         (native[0xE3].toInt() and 0xFF)!=built.language->"language"
