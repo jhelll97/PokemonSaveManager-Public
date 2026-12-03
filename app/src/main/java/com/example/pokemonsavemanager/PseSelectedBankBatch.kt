@@ -2169,6 +2169,9 @@ internal fun buildGen3ToGen7Pk7Bytes(
     require(source.abilityNumber in 1..2){
         "The reviewed Generation 3 ability slot cannot be represented exactly."
     }
+    require(source.metLevel in 0..100){
+        "The source Generation 3 met level is outside the native 0–100 range."
+    }
     val pk=ByteArray(storedSize)
     writeGen1ToGen4U32(pk,0x00,randomU32(java.security.SecureRandom()))
     writeGen1ToGen4U16(pk,0x04,0)
@@ -2225,7 +2228,7 @@ internal fun buildGen3ToGen7Pk7Bytes(
     writeGen1ToGen4U16(pk,0xD8,0)
     writeGen1ToGen4U16(pk,0xDA,30001)
     pk[0xDC]=source.ball.toByte()
-    pk[0xDD]=((source.metLevel and 0x7F) or ((source.otGender and 1) shl 7)).toByte()
+    pk[0xDD]=(source.metLevel or ((source.otGender and 1) shl 7)).toByte()
     pk[0xDE]=0
     pk[0xDF]=source.originGame.toByte()
     pk[0xE0]=0
@@ -2311,7 +2314,7 @@ private fun gen3ToGen7Pk7Mismatch(
         readPk6U16(verifiedRaw,0xD8)!=0->"Egg location"
         readPk6U16(verifiedRaw,0xDA)!=30001->"met location"
         (verifiedRaw[0xDC].toInt() and 0xFF)!=source.ball->"Ball"
-        (verifiedRaw[0xDD].toInt() and 0x7F)!=(source.metLevel and 0x7F)->"met level"
+        (verifiedRaw[0xDD].toInt() and 0x7F)!=source.metLevel->"met level"
         ((verifiedRaw[0xDD].toInt() ushr 7) and 1)!=(source.otGender and 1)->"Original Trainer gender"
         (verifiedRaw[0xDE].toInt() and 0xFF)!=0->"Hyper Training flags"
         (verifiedRaw[0xDF].toInt() and 0xFF)!=source.originGame->"origin game"
