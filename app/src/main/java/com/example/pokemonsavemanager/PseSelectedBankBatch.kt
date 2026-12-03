@@ -2905,6 +2905,7 @@ internal fun verifyGen1ToGen7Pk7Bytes(
         readPk6String(native,0xB0,26)!=source.otName->"Original Trainer name"
         (native[0xA2].toInt() and 0xFF)!=built.baseFriendship||
             (native[0xCA].toInt() and 0xFF)!=built.baseFriendship->"friendship"
+        (0xCB until 0xD1).any{(native[it].toInt() and 0xFF)!=0}->"Original Trainer affection and memory"
         (native[0x93].toInt() and 0xFF)!=1->"current handler"
         readPk6String(native,0x78,26)!=built.trainerName||handlerName!=built.trainerName->"current handler name"
         (native[0x92].toInt() and 0xFF)!=built.trainerGender->"current handler gender"
