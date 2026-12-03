@@ -2926,6 +2926,7 @@ internal fun buildGen1ToGen6Pk6Bytes(
     require(trainerGameId in 24..27){"PSE could not identify the loaded Generation 6 title."}
     require(abilityNumber in 1..2){"The canonical normal ability slot is not representable in Generation 6."}
     require(source.moves.all { it in 0..165 }){"A Gen 1 move could not be represented in Generation 6."}
+    require(source.level in 1..100){"The Gen 1 source level is outside the native 1–100 range."}
     require(source.movePP.all { it in 0..63 }){"A Gen 1 current-PP value is outside the native stored range."}
     require(source.movePpUps.all { it in 0..3 }){"The Gen 1 PP-Up values could not be represented safely."}
     require((0..3).all { i->source.moves[i]!=0||(source.movePP[i]==0&&source.movePpUps[i]==0) }){"An empty Gen 1 move slot contains PP or PP-Up data that cannot be preserved."}
@@ -2991,7 +2992,7 @@ internal fun buildGen1ToGen6Pk6Bytes(
     writeGen1ToGen4U16(out,0xD8,0)
     writeGen1ToGen4U16(out,0xDA,30013)
     out[0xDC]=4
-    out[0xDD]=source.level.coerceIn(1,100).toByte()
+    out[0xDD]=source.level.toByte()
     out[0xDF]=35
     require(destinationLanguage in setOf(1,2,3,4,5,7,8)){
         "The Generation 6 destination language could not be represented safely."
@@ -3042,7 +3043,7 @@ internal fun verifyGen1ToGen6Pk6Bytes(
         (native[0xDC].toInt() and 0xFF)!=4->"Poké Ball"
         (native[0xDF].toInt() and 0xFF)!=35->"origin game"
         readPk6U16(native,0xDA)!=30013->"met location"
-        (native[0xDD].toInt() and 0x7F)!=source.level.coerceIn(1,100)->"met level"
+        (native[0xDD].toInt() and 0x7F)!=source.level->"met level"
         (native[0xD4].toInt() and 0xFF)!=built.metYear||
             (native[0xD5].toInt() and 0xFF)!=built.metMonth||
             (native[0xD6].toInt() and 0xFF)!=built.metDay->"met date"
