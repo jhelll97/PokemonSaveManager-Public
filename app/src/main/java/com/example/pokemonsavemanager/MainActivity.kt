@@ -61836,6 +61836,7 @@ private data class Gen2ToGen5LegalisePlan(
     private fun gen2ToGen7Rejection(p:Gen2Pokemon,plan:Gen2ToGen7LegalisePlan?=null,meta:Gen1ToGen7TransferMeta?=null,bankBytes:ByteArray?=null):String? = when {
         p.isEgg -> "Gen 2 Egg state cannot yet be converted into a verified native Gen 7 Egg."
         p.species !in 1..251 -> "Species #${p.species} is not a valid Generation 2 species."
+        p.level !in 1..100 -> "The Gen 2 source level is outside the native 1–100 range and cannot be preserved exactly in Gen 7."
         p.moves.any{it !in 0..251} -> "This Pokémon contains a move outside the Generation 2 move catalogue."
         p.movePP.any{it !in 0..63} -> "This Pokémon contains current PP outside the native Generation 2 six-bit range."
         p.heldItem in GEN2_MAIL_ITEM_IDS -> "Held Mail and its message state cannot be represented safely by this Gen 7 conversion."
