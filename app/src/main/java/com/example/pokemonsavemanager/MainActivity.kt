@@ -13048,8 +13048,9 @@ class MainActivity : Activity() {
         require(raw.size==136&&p.moves.size==4&&p.movePP.size==4){"The preserved PK5 move data must contain exactly four native move and PP slots."}
         val moves=(0..3).map{p.moves[it]};val pp=(0..3).map{p.movePP[it]};val ups=gen5Pk5PpUps(raw).toList()
         require(ups.size==4&&ups.all{it in 0..3}){"The source PP-Up values could not be read safely."}
+        require(pp.all{it in 0..255}){"A source move has current PP outside the native PK5 byte range."}
         require((0..3).all{i->moves[i]!=0||(pp[i]==0&&ups[i]==0)}){"An empty move slot contains PP or PP-Up data that the destination cannot preserve."}
-        require((0..3).all{i->moves[i]==0||pp[i] in 0..63}){"A move has invalid current PP."}
+        require((0..3).all{i->moves[i] !in 1..maxMove||pp[i] in 0..63}){"A destination-supported move has current PP outside the native destination range."}
         val removed=(0..3).filter{moves[it] !in 0..maxMove}.map{Gen5ToGen2RemovedMove(it,moves[it],pp[it],ups[it])}
         val kept=(0..3).filter{moves[it] in 1..maxMove}
         val order=if(removed.isEmpty())(0..3).toList() else kept
@@ -13069,7 +13070,6 @@ class MainActivity : Activity() {
         p.heldItem!=0->"Held item #${p.heldItem} uses a Generation 5 item ID and has no verified Generation 2 mapping."
         p.fatefulEncounter->"Fateful-event provenance cannot be represented in Generation 2."
         p.moves.indices.any{i->p.moves[i]==0&&p.movePP[i]!=0}->"An empty move slot contains PP data that Generation 2 cannot preserve."
-        p.moves.indices.any{i->p.moves[i]!=0&&p.movePP[i] !in 0..63}->"A move has invalid current PP."
         p.language!=2->"Only English source text has a verified mapping to the native Generation 2 character table."
         p.nickname.length>10||p.nickname.any{encodeGen1Char(it)==null}->"The nickname cannot be represented in native Generation 2 text."
         p.otName.length>10||p.otName.any{encodeGen1Char(it)==null}->"The Original Trainer name cannot be represented in native Generation 2 text."
