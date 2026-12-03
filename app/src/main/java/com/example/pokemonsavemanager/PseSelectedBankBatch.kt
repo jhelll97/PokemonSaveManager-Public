@@ -2195,6 +2195,9 @@ internal fun buildGen3ToGen7Pk7Bytes(
     require(source.otGender in 0..1){
         "The source Generation 3 Original Trainer gender is outside the native one-bit range."
     }
+    require(trainerGender.equals("Male",true)||trainerGender.equals("Female",true)){
+        "PSE could not represent the loaded Generation 7 trainer gender exactly."
+    }
     val pk=ByteArray(storedSize)
     writeGen1ToGen4U32(pk,0x00,randomU32(java.security.SecureRandom()))
     writeGen1ToGen4U16(pk,0x04,0)
