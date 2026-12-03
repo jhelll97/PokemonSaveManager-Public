@@ -3125,6 +3125,9 @@ internal fun verifyGen1ToGen6Pk6Bytes(
         !nativePpUps.contentEquals(source.movePpUps)||!ppUps.contentEquals(source.movePpUps)->"PP-Up data"
         !evs.contentEquals(built.evs)->"EVs"
         !ivs.contentEquals(built.ivs)->"IVs"
+        (native[0xD1].toInt() and 0xFF)!=0||
+            (native[0xD2].toInt() and 0xFF)!=0||
+            (native[0xD3].toInt() and 0xFF)!=0->"Egg date"
         readPk6U16(native,0xD8)!=0->"Egg location"
         ((ivWord ushr 30) and 1L)!=0L->"Egg flag"
         (0 until 4).any{readPk6U16(native,0x6A+it*2)!=0}->"relearn moves"
