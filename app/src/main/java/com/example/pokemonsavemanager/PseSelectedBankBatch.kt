@@ -2414,7 +2414,7 @@ internal fun gen2ToGen6BuiltPkMismatchBytes(
         readPk6U16(native,0xD8)!=0->"Egg location"
         readPk6U16(native,0xDA)!=30017->"met location"
         (native[0xDC].toInt() and 0xFF)!=4->"Poké Ball"
-        (native[0xDD].toInt() and 0x7F)!=source.level.coerceIn(1,100)->"met level"
+        (native[0xDD].toInt() and 0x7F)!=source.level->"met level"
         ((native[0xDD].toInt() ushr 7) and 1)!=0->"Original Trainer gender"
         (native[0xDF].toInt() and 0xFF)!=originGame->"origin game"
         (native[0xE0].toInt() and 0xFF)!=0->"country"

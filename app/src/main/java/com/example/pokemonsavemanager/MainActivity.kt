@@ -61440,6 +61440,7 @@ private data class Gen2ToGen5LegalisePlan(
         require(bankBytes.size==GEN2_BANK_FILE_SIZE){"The preserved Gen 2 Bank record has an unexpected size."}
         require(destinationSave.size==SIZE_G6_XY||destinationSave.size==SIZE_G6_ORAS){"A Generation 6 destination save is required."}
         require(trainer.gameId in 24..27){"PSE could not identify the loaded Generation 6 title."}
+        require(p.level in 1..100){"The Gen 2 source level is outside the native 1–100 range."}
         gen2ToGen6Rejection(p,plan,meta,bankBytes)?.let{error(it)}
         val ppUps=gen2BankToGen6PpUps(bankBytes)
         require(ppUps.all{it in 0..3}){"The Gen 2 PP-Up values could not be represented safely."}
@@ -61458,7 +61459,7 @@ private data class Gen2ToGen5LegalisePlan(
         val ivs=gen2ToGen6Ivs(p);var iv32=0L
         for(i in 0..5)iv32=iv32 or((ivs[i].toLong()and 31L)shl(i*5));if(custom)iv32=iv32 or 0x80000000L;writeU32LE(pk,0x74,iv32)
         writeGen6String(pk,0x78,26,trainer.trainerName);pk[0x92]=if(trainer.gender.equals("Female",true))1 else 0;pk[0x93]=1;pk[0xA2]=p.happiness.toByte()
-        writeGen6String(pk,0xB0,26,p.otName);pk[0xCA]=p.happiness.toByte();writeU16LE(pk,0xD8,0);writeU16LE(pk,0xDA,30017);pk[0xDC]=4;pk[0xDD]=(p.level.coerceIn(1,100)and 0x7F).toByte();pk[0xDF]=plan.originGame.toByte()
+        writeGen6String(pk,0xB0,26,p.otName);pk[0xCA]=p.happiness.toByte();writeU16LE(pk,0xD8,0);writeU16LE(pk,0xDA,30017);pk[0xDC]=4;pk[0xDD]=p.level.toByte();pk[0xDF]=plan.originGame.toByte()
         val language=currentGen6LanguageId(destinationSave)
         require(language in setOf(1,2,3,4,5,7,8)){"The Generation 6 destination language could not be represented safely."}
         pk[0xE3]=language.toByte()
