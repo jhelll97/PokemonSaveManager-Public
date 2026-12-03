@@ -2923,6 +2923,7 @@ internal fun buildGen1ToGen6Pk6Bytes(
     require(trainerGameId in 24..27){"PSE could not identify the loaded Generation 6 title."}
     require(abilityNumber in 1..2){"The canonical normal ability slot is not representable in Generation 6."}
     require(source.moves.all { it in 0..165 }){"A Gen 1 move could not be represented in Generation 6."}
+    require(source.movePP.all { it in 0..64 }){"A Gen 1 current-PP value is outside the native stored range."}
     require(source.movePpUps.all { it in 0..3 }){"The Gen 1 PP-Up values could not be represented safely."}
     require((0..3).all { i->source.moves[i]!=0||(source.movePP[i]==0&&source.movePpUps[i]==0) }){"An empty Gen 1 move slot contains PP or PP-Up data that cannot be preserved."}
     val out=ByteArray(storedSize)
@@ -2963,7 +2964,7 @@ internal fun buildGen1ToGen6Pk6Bytes(
     writeString(out,0x40,26,nickname)
     for(i in 0..3) {
         writeGen1ToGen4U16(out,0x5A+i*2,source.moves[i])
-        out[0x62+i]=source.movePP[i].coerceIn(0,63).toByte()
+        out[0x62+i]=(if(source.moves[i]==0)0 else source.movePP[i]).toByte()
         out[0x66+i]=source.movePpUps[i].toByte()
     }
     val ivs=intArrayOf(source.dvs[0],source.dvs[1],source.dvs[2],source.dvs[3],source.dvs[4],source.dvs[4]).map { (it*2).coerceIn(0,31) }.toIntArray()
