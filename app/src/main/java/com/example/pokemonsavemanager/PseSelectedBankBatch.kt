@@ -2394,7 +2394,7 @@ internal fun gen2ToGen6BuiltPkMismatchBytes(
     val ivWord=readPk6U32(native,0x74)
     val nativeMoves=IntArray(4){readPk6U16(native,0x5A+it*2)}
     val nativeMovePp=IntArray(4){native[0x62+it].toInt() and 0xFF}
-    val nativePpUps=IntArray(4){native[0x66+it].toInt() and 0x03}
+    val nativePpUps=IntArray(4){native[0x66+it].toInt() and 0xFF}
     val nativeEvs=IntArray(6){native[0x1E+it].toInt() and 0xFF}
     val nativeIvs=IntArray(6){((ivWord ushr (it*5)) and 31L).toInt()}
     var expectedEc=((source.tid.toLong() shl 16) xor source.experience xor
