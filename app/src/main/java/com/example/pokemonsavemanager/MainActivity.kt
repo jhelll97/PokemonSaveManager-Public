@@ -36056,10 +36056,14 @@ class MainActivity : Activity() {
     )
 
     private val gen7AlolanBaseFormSpecies=setOf(19,20,26,27,28,37,38,50,51,52,53,74,75,76,88,89,103,105)
+    private val gen7SingleMegaBaseFormSpecies=setOf(3,9,15,18,65,80,94,115,127,130,142,181,208,212,214,229,248)
+    private val gen7DualMegaBaseFormSpecies=setOf(6,150)
 
     private fun gen7ToOlderBaseFormPlan(p:PokemonEntry):Gen7ToOlderFormPlan?=when{
         (p.form==1&&p.species in gen7AlolanBaseFormSpecies||p.form==2&&(p.species==20||p.species==105))->Gen7ToOlderFormPlan(p.species,p.form,0,"Alolan regional form")
         p.species==25&&p.form in 1..7->Gen7ToOlderFormPlan(p.species,p.form,0,"Generation 7 Pikachu cosmetic form")
+        p.form==1&&p.species in gen7SingleMegaBaseFormSpecies->Gen7ToOlderFormPlan(p.species,p.form,0,"Generation 7 Mega Evolution form")
+        p.form in 1..2&&p.species in gen7DualMegaBaseFormSpecies->Gen7ToOlderFormPlan(p.species,p.form,0,"Generation 7 Mega Evolution form")
         else->null
     }
 
