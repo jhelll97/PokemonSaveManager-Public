@@ -3092,7 +3092,7 @@ internal fun verifyGen1ToGen6Pk6Bytes(
         readPk6U32(native,0x10)!=source.experience->"experience"
         (native[0x14].toInt() and 0xFF)!=abilityId->"ability"
         (native[0x15].toInt() and 0xFF)!=abilityNumber->"ability slot"
-        ((native[0x1D].toInt() ushr 1) and 3)!=built.gender->"gender"
+        (native[0x1D].toInt() and 0xFF)!=((built.gender and 3) shl 1)->"gender, form or fateful encounter flag"
         (native[0x1C].toInt() and 0xFF)!=built.nature->"nature"
         shiny!=built.shiny->"shiny state"
         (native[0xA2].toInt() and 0xFF)!=baseFriendship||(native[0xCA].toInt() and 0xFF)!=baseFriendship->"friendship"
