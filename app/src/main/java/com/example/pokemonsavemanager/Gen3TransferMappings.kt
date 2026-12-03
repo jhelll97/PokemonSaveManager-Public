@@ -21,6 +21,40 @@ internal fun gen3CompatibleOriginTitle(id:Int):String?=when(id){
     else->null
 }
 
+internal fun gen4EncodeChar(c:Char):Int? = when(c){
+    in '0'..'9' -> 0x121 + (c.code-'0'.code)
+    in 'A'..'Z' -> 0x12B + (c.code-'A'.code)
+    in 'a'..'z' -> 0x145 + (c.code-'a'.code)
+    ' ' -> 0x1DE
+    '!' -> 0x1AC; '?' -> 0x1AD; ',' -> 0x1AE; '.' -> 0x1AF
+    '/' -> 0x1B1; '\'' -> 0x1B3; '(' -> 0x1BA; ')' -> 0x1BB; '♂' -> 0x1BD; '♀' -> 0x1BE
+    '+' -> 0x1BF; '-' -> 0x1C0; '*' -> 0x1C1; '=' -> 0x1C3; '&' -> 0x1C4; ':' -> 0x1C6; ';' -> 0x1C7; '@' -> 0x1D0; '%' -> 0x1D2; '_' -> 0x1E9
+    else -> null
+}
+
+internal fun gen3ToGen4PreflightRejection(
+    p:MainActivity.PokemonEntry,allowPidLegalise:Boolean=false
+):String?=when{
+    !p.checksumValid->"The source PK3 checksum is invalid."
+    p.species !in 1..386->"Species #${p.species} is not a valid Generation 3 species."
+    p.species==386->"Deoxys form is title-dependent in Generation 3 and is not encoded explicitly in this PK3. PSE will not guess a Gen 4 form."
+    p.isEgg->"Generation 3 Egg state is blocked until PSE can prove a destination-valid native PK4 Egg conversion."
+    p.heldItem!=0->"Held item #${p.heldItem} is present. Generation 3 and Generation 4 item IDs are not interchangeable, so PSE will not silently remove or remap it."
+    p.language!=2->"This PK3 uses language ID ${p.language}. The current Gen 3 text reader can verify English records only, so nickname and OT text cannot be converted safely."
+    p.moves.any{it !in 0..354}->"The PK3 contains a move outside the Generation 3 move catalogue."
+    p.movePP.any{it !in 0..64}->"A source move PP value is outside the native Generation 3 range."
+    p.evs.any{it !in 0..255}||p.evs.sum()>510->"The PK3 EV data is not destination-valid for Generation 4."
+    p.ivs.any{it !in 0..31}->"The PK3 IV data is invalid."
+    p.ball !in 1..12->"Ball ID ${p.ball} is outside the verified Generation 3 range 1–12; the Bank record and destination were left unchanged."
+    gen3CompatibleOriginTitle(p.originGame)==null->"Origin game ID ${p.originGame} is not a documented native Generation 3 title."
+    p.abilityNumber !in 1..2->"The PK3 ability slot is invalid."
+    allowPidLegalise&&gen3ToGen4PidLegaliseRejection(p.species,p.pid.toInt(),p.abilityNumber)!=null->gen3ToGen4PidLegaliseRejection(p.species,p.pid.toInt(),p.abilityNumber)
+    !allowPidLegalise&&((p.pid.toInt() and 1)+1)!=p.abilityNumber->"The PK3 ability flag does not match its PID ability parity. Choose explicit PID Legalise to preserve the recorded ability slot."
+    p.nickname.any{gen4EncodeChar(it)==null}->"The nickname contains a character that the native Gen 4 writer cannot represent."
+    p.otName.any{gen4EncodeChar(it)==null}->"The Original Trainer name contains a character that the native Gen 4 writer cannot represent."
+    else->null
+}
+
 internal fun gen3ToGen7PreflightRejection(p:MainActivity.PokemonEntry):String?=when{
     !p.checksumValid->"The source PK3 checksum is invalid."
     p.species !in 1..386->"Species #${p.species} is outside the Generation 3 catalogue."
