@@ -13,7 +13,7 @@ internal fun pseGen3ToGen5MarkingReviewLine(markingValue:Int):String=
 internal fun pseGen3ToGen4MarkingReviewLine(markingValue:Int):String=
     "Markings: native Gen 3 one-bit value 0x${"%02X".format(markingValue)} remains the same four one-bit markings in native PK4.\n"
 
-internal fun pseGen3ToGen7TextBlocker(raw:ByteArray):String? {
+internal fun pseGen3ForwardTextBlocker(raw:ByteArray):String? {
     if(raw.size!=80)return "The preserved Gen 3 Bank record has an unexpected size."
     val language=raw[0x12].toInt() and 0xFF
     if(language!=2)return "Language ID $language uses a PK3 text table that this direct route cannot decode exactly. PSE will not transliterate the nickname or Original Trainer name."
