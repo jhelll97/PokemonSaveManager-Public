@@ -3123,6 +3123,7 @@ internal fun verifyGen1ToGen6Pk6Bytes(
         (native[0x93].toInt() and 0xFF)!=1->"current handler"
         (native[0x92].toInt() and 0xFF)!=built.trainerGender->"current handler gender"
         readPk6String(native,0x78,26)!=built.trainerName||handlerName!=built.trainerName->"current handler name"
+        (0x94 until 0xA2).any{(native[it].toInt() and 0xFF)!=0}->"geographic history"
         !moves.contentEquals(source.moves)->"moves"
         !movePp.contentEquals(source.movePP)->"move PP"
         !nativePpUps.contentEquals(source.movePpUps)||!ppUps.contentEquals(source.movePpUps)->"PP-Up data"
