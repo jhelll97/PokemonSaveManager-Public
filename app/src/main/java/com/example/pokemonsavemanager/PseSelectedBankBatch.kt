@@ -3091,7 +3091,7 @@ internal fun verifyGen1ToGen6Pk6Bytes(
         readPk6String(native,0xB0,26)!=source.otName->"Original Trainer name"
         readPk6U32(native,0x10)!=source.experience->"experience"
         (native[0x14].toInt() and 0xFF)!=abilityId->"ability"
-        (native[0x15].toInt() and 0x07)!=abilityNumber->"ability slot"
+        (native[0x15].toInt() and 0xFF)!=abilityNumber->"ability slot"
         ((native[0x1D].toInt() ushr 1) and 3)!=built.gender->"gender"
         (native[0x1C].toInt() and 0xFF)!=built.nature->"nature"
         shiny!=built.shiny->"shiny state"
