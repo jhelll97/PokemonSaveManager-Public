@@ -1754,7 +1754,7 @@ internal fun gen1ToGen5GenderForRate(source:MainActivity.Gen1Pokemon,rate:Int):I
     if(rate<0)return 2
     if(rate<=0)return 0
     if(rate>=8)return 1
-    return if((source.dvs[0]*16)<rate*32)1 else 0
+    return if((source.dvs[1]*16)<rate*32)1 else 0
 }
 
 internal fun buildGen1ToGen5Pk5Bytes(
