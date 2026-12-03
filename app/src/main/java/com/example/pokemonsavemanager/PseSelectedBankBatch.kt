@@ -2381,7 +2381,8 @@ internal fun gen2ToGen6BuiltPkMismatchBytes(
     originGame:Int,
     actualPpUps:IntArray,
     actualHandlerName:String,
-    expectedHandlerName:String
+    expectedHandlerName:String,
+    expectedHandlerGender:Int
 ):String? {
     val native=decryptPk6Bytes(encrypted,encrypted.size)
     val nativePid=readPk6U32(native,0x18)
@@ -2431,6 +2432,7 @@ internal fun gen2ToGen6BuiltPkMismatchBytes(
         (native[0x93].toInt() and 0xFF)!=1->"current handler"
         readPk6String(native,0x78,26)!=expectedHandlerName||
             actualHandlerName!=expectedHandlerName->"current handler name"
+        (native[0x92].toInt() and 0xFF)!=expectedHandlerGender->"current handler gender"
         (native[0x2B].toInt() and 0xFF)!=(source.pokerus and 0xFF)->"Pokérus"
         shiny!=source.shiny->"shiny state"
         (native[0xE3].toInt() and 0xFF)!=language->"language"
@@ -2455,6 +2457,13 @@ internal fun gen2ToGen6BuiltPkMismatchBytes(
         (native[0xDE].toInt() and 0xFF)!=0->"Hyper Training flags"
         else->null
     }
+}
+
+internal fun gen2ToGen6HandlerGenderByte(trainerGender:String):Int {
+    require(trainerGender.equals("Male",true)||trainerGender.equals("Female",true)){
+        "PSE could not represent the loaded Generation 6 trainer gender exactly."
+    }
+    return if(trainerGender.equals("Female",true))1 else 0
 }
 
 internal fun gen2ToGen7BuiltPkMismatchBytes(

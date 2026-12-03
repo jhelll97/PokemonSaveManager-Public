@@ -61472,14 +61472,15 @@ private data class Gen2ToGen5LegalisePlan(
         for(i in 0..3){val move=p.moves[i];writeU16LE(pk,0x5A+i*2,move);pk[0x62+i]=if(move==0)0 else p.movePP[i].toByte();pk[0x66+i]=if(move==0)0 else ppUps[i].toByte()}
         val ivs=gen2ToGen6Ivs(p);var iv32=0L
         for(i in 0..5)iv32=iv32 or((ivs[i].toLong()and 31L)shl(i*5));if(custom)iv32=iv32 or 0x80000000L;writeU32LE(pk,0x74,iv32)
-        writeGen6String(pk,0x78,26,trainer.trainerName);pk[0x92]=if(trainer.gender.equals("Female",true))1 else 0;pk[0x93]=1;pk[0xA2]=p.happiness.toByte()
+        val handlerGender=gen2ToGen6HandlerGenderByte(trainer.gender)
+        writeGen6String(pk,0x78,26,trainer.trainerName);pk[0x92]=handlerGender.toByte();pk[0x93]=1;pk[0xA2]=p.happiness.toByte()
         writeGen6String(pk,0xB0,26,p.otName);pk[0xCA]=p.happiness.toByte();writeU16LE(pk,0xD8,0);writeU16LE(pk,0xDA,30017);pk[0xDC]=4;pk[0xDD]=p.level.toByte();pk[0xDF]=plan.originGame.toByte()
         val language=currentGen6LanguageId(destinationSave)
         require(language in setOf(1,2,3,4,5,7,8)){"The Generation 6 destination language could not be represented safely."}
         pk[0xE3]=language.toByte()
         updatePk6Checksum(pk);val enc=encryptPk6(pk)
         val q=parsePk6(enc,0,PK6_STORED_SIZE,false,721)?:error("The converted PK6 could not be parsed.")
-        val mismatch=gen2ToGen6BuiltPkMismatchBytes(enc,q,p,expectedName,custom,meta.abilityId,meta.abilityNumber,pid,plan.nature,plan.gender,evs,ppUps,ivs,language,plan.originGame,gen6Pk6PpUps(enc),gen6Pk6HandlerName(enc),trainer.trainerName)
+        val mismatch=gen2ToGen6BuiltPkMismatchBytes(enc,q,p,expectedName,custom,meta.abilityId,meta.abilityNumber,pid,plan.nature,plan.gender,evs,ppUps,ivs,language,plan.originGame,gen6Pk6PpUps(enc),gen6Pk6HandlerName(enc),trainer.trainerName,handlerGender)
         require(mismatch==null){"The converted PK6 differs in $mismatch."}
         return enc
     }
