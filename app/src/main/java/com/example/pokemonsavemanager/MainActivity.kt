@@ -61900,6 +61900,7 @@ private data class Gen2ToGen5LegalisePlan(
         var metadataConsumed=false;var legaliseConsumed=false
         if(importedFile?.absolutePath!=openedFile.absolutePath)return showDialog("Gen 2 → Gen 7","The active save changed. Reopen PSE Bank. Nothing was changed.")
         val file=openedFile;val bank=runCatching{bankFile.readBytes()}.getOrNull()?:return showDialog("Gen 2 → Gen 7","PSE could not read the preserved Gen 2 Bank entry.");val source=parseGen2BankPayload(bank)?:return showDialog("Gen 2 → Gen 7","The selected Gen 2 Bank record is invalid.");if(!sameGen2BankRecord(source,shown))return showDialog("Gen 2 → Gen 7","The selected Gen 2 Bank record changed. Nothing was changed.")
+        if(source.level !in 1..100)return showDialog("Gen 2 → Gen 7 blocked","The Gen 2 source level is outside the native 1–100 range and cannot be preserved exactly in Gen 7. The Bank record and destination were left unchanged.")
         val sourcePpUps=gen2BankToGen7PpUps(bank)
         if(sourcePpUps.any{it !in 0..3}||(0..3).any{source.moves[it]==0&&(source.movePP[it]!=0||sourcePpUps[it]!=0)})return showDialog("Gen 2 → Gen 7 blocked","An empty move slot contains PP or PP-Up data that cannot be preserved. The Bank record and destination were left unchanged.")
         val destination=runCatching{file.readBytes()}.getOrNull()?:return showDialog("Gen 2 → Gen 7","PSE could not read the destination save.");val checksumState=validateGen7CoreChecksums(destination);if(generationForSize(destination.size)!=7||!checksumState.first)return showDialog("Gen 2 → Gen 7",checksumState.second);if(source.isEgg||source.heldItem in GEN2_MAIL_ITEM_IDS)return showDialog("Cannot transfer to Gen 7",gen2ToGen7Rejection(source)!!+"\n\nNo safe deterministic Gen 7 representation is available. Both sides were left unchanged.")
@@ -62145,6 +62146,7 @@ private data class Gen2ToGen5LegalisePlan(
                     .setNegativeButton("Cancel",null).show();return
             }
             val selectedItem=selected[index];val bankFile=selectedItem.bankFile;val bankBytes=selectedItem.bankBytes;val source=selectedItem.source
+            if(source.level !in 1..100)return stop("A selected Gen 2 source level is outside the native 1–100 range and cannot be preserved exactly in Gen 7. Every Bank record and the destination were left unchanged.")
             var metadataConsumed=false
             loadGen1ToGen7TransferMetaAsync(source.species,source.moves){meta->
                 if(importedFile?.absolutePath!=file.absolutePath)return@loadGen1ToGen7TransferMetaAsync stop("The active save changed while conversion data was prepared.")
