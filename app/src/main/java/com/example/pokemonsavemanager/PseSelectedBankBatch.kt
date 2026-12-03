@@ -2190,6 +2190,9 @@ internal fun buildGen3ToGen7Pk7Bytes(
     require(source.otGender in 0..1){
         "The source Generation 3 Original Trainer gender is outside the native one-bit range."
     }
+    require(source.moves.size==4){
+        "The source Generation 3 move array does not contain exactly four native slots."
+    }
     val pk=ByteArray(storedSize)
     writeGen1ToGen4U32(pk,0x00,randomU32(java.security.SecureRandom()))
     writeGen1ToGen4U16(pk,0x04,0)
@@ -2216,7 +2219,7 @@ internal fun buildGen3ToGen7Pk7Bytes(
     val custom=source.nickname.isNotBlank()&&!source.nickname.equals(speciesName,true)
     val expectedNickname=if(source.nickname.isBlank())speciesName else source.nickname
     writeString(pk,0x40,26,expectedNickname)
-    val expectedMoves=IntArray(4){source.moves.getOrElse(it){0}}
+    val expectedMoves=source.moves.copyOf()
     val expectedMovePp=IntArray(4){i->if(expectedMoves[i]==0)0 else source.movePP.getOrElse(i){0}}
     for(i in 0..3) {
         val move=expectedMoves[i]
