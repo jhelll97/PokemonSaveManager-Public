@@ -42,7 +42,7 @@ internal fun gen3ToGen6Pk6NativeMismatch(
     val ivWord=gen3ToGen6ReadU32(native,0x74)
     val moves=IntArray(4){gen3ToGen6ReadU16(native,0x5A+it*2)}
     val movePp=IntArray(4){native[0x62+it].toInt() and 0xFF}
-    val nativePpUps=IntArray(4){native[0x66+it].toInt() and 0x03}
+    val nativePpUps=IntArray(4){native[0x66+it].toInt() and 0xFF}
     val evs=IntArray(6){native[0x1E+it].toInt() and 0xFF}
     val ivs=IntArray(6){((ivWord ushr (it*5)) and 31L).toInt()}
     var expectedEc=(source.pid xor (source.tid.toLong() shl 16) xor
