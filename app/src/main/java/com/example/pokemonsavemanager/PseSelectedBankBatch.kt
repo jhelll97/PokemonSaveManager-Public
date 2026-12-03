@@ -3110,6 +3110,7 @@ internal fun verifyGen1ToGen6Pk6Bytes(
         (native[0xA2].toInt() and 0xFF)!=baseFriendship||(native[0xCA].toInt() and 0xFF)!=baseFriendship->"friendship"
         (native[0xE3].toInt() and 0xFF)!=built.language->"language"
         (native[0x2A].toInt() and 0xFF)!=0->"markings"
+        readPk6U16(native,0x16)!=0->"marking flags"
         (native[0x2B].toInt() and 0xFF)!=0->"Pokérus"
         readPk6U16(native,0x0A)!=0->"held item"
         (native[0xDC].toInt() and 0xFF)!=4->"Poké Ball"
