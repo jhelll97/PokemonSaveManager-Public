@@ -2163,8 +2163,9 @@ internal fun buildGen3ToGen7Pk7Bytes(
     require(source.moves.size==4){
         "The source Generation 3 move array does not contain exactly four native slots."
     }
-    require(ppUps.all { it in 0..3 }&&(0..3).all { source.moves[it]!=0||ppUps[it]==0 }){
-        "The source PP-Up data cannot be preserved exactly."
+    require(ppUps.size==4&&ppUps.all { it in 0..3 }&&
+        (0..3).all { source.moves[it]!=0||ppUps[it]==0 }){
+        "The source PP-Up array cannot be preserved as exactly four native slots."
     }
     require(source.movePP.size==4&&source.movePP.all { it in 0..64 }&&
         (0..3).all { source.moves[it]!=0||source.movePP[it]==0 }){
