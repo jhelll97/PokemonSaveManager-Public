@@ -67,7 +67,7 @@ internal fun gen3ToGen6Pk6NativeMismatch(
         gen3ToGen6ReadString(native,0xB0,26)!=source.otName->"Original Trainer name"
         gen3ToGen6ReadU32(native,0x10)!=source.experience->"experience"
         (native[0x14].toInt() and 0xFF)!=source.ability->"ability"
-        (native[0x15].toInt() and 0x07)!=source.abilityNumber->"ability slot"
+        (native[0x15].toInt() and 0xFF)!=source.abilityNumber->"ability slot"
         (native[0x1C].toInt() and 0xFF)!=source.nature->"nature"
         ((genderForm ushr 1) and 3)!=source.gender->"gender"
         (genderForm ushr 3)!=source.form->"form"
