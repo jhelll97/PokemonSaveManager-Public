@@ -12023,7 +12023,7 @@ class MainActivity : Activity() {
             ?:runCatching{p.bankFile.readBytes().contentEquals(p.bankBytes)}.getOrDefault(false)
 
     private fun gen4ToGen5PreflightRejection(
-        p:PokemonEntry,allowNativeGen3CurrentPp64:Boolean=false
+        p:PokemonEntry,nativeGen3Bridge:Boolean=false
     ):String?=when{
         !p.checksumValid->"The source PK4 checksum is invalid."
         p.species !in 1..493->"Only species that exist in Generation 4 can transfer on this route."
@@ -12033,11 +12033,11 @@ class MainActivity : Activity() {
         p.ability !in 1..123->"The source ability ID is outside the Generation 4 ability catalogue."
         p.nature !in 0..24->"The source nature is invalid."
         p.moves.any{it !in 0..559}->"A source move is outside the Generation 5 move catalogue."
-        p.movePP.any{it !in 0..(if(allowNativeGen3CurrentPp64)64 else 63)}->"A source move PP value is invalid."
+        p.movePP.any{it !in 0..(if(nativeGen3Bridge)64 else 63)}->"A source move PP value is invalid."
         p.ivs.any{it !in 0..31}->"The source IV data is invalid."
         p.evs.any{it !in 0..255}||p.evs.sum()>510->"The source EV data exceeds Generation 5 limits."
         p.ball !in 1..25->"Ball ID ${p.ball} has no verified Generation 5 mapping."
-        p.metLevel !in 1..100->"The source met level is outside Generation 5 limits."
+        p.metLevel !in (if(nativeGen3Bridge)0..100 else 1..100)->"The source met level is outside Generation 5 limits."
         p.language !in 1..10->"Language ID ${p.language} is outside Generation 5 limits."
         p.nickname.length>10->"The nickname exceeds the supported Generation 5 name length."
         p.otName.length>7->"The Original Trainer name exceeds the supported Generation 5 name length."
@@ -12048,11 +12048,11 @@ class MainActivity : Activity() {
     private fun buildGen4ToGen5Pk5(
         raw:ByteArray,p:PokemonEntry,destination:ByteArray,meta:Gen3ToGen4Meta,
         validateGen5Destination:Boolean=true,verifyExactNative:Boolean=false,
-        allowNativeGen3CurrentPp64:Boolean=false
+        nativeGen3Bridge:Boolean=false
     ):ByteArray{
         require(raw.size==136){pk5ConversionMessage(0)}
         if(validateGen5Destination)detectGen5Profile(destination)?:error(pk5ConversionMessage(1))
-        gen4ToGen5PreflightRejection(p,allowNativeGen3CurrentPp64)?.let{error(it)}
+        gen4ToGen5PreflightRejection(p,nativeGen3Bridge)?.let{error(it)}
         require(gen4CompatibleOriginTitle(p.originGame)!=null){"The source origin game ID ${p.originGame} is not a documented native Generation 3–4 title."}
         require(meta.abilityId==p.ability){pk5ConversionMessage(2)}
         require(gen3TransferGender(p,meta.genderRate)==p.gender){pk5ConversionMessage(3)}
@@ -12194,7 +12194,7 @@ class MainActivity : Activity() {
                     val plan=p.gen3Plan?:error("The reviewed Gen 3 conversion plan is unavailable.")
                     val bridge=buildGen3ToGen4Pk4(bank,p.source,original,plan,false,true)
                     val bridgeSource=parsePk4(bridge,false)?:error("The verified PK4 conversion bridge could not be reopened.")
-                    buildGen4ToGen5Pk5(bridge,bridgeSource,original,p.meta,verifyExactNative=true,allowNativeGen3CurrentPp64=true)
+                    buildGen4ToGen5Pk5(bridge,bridgeSource,original,p.meta,verifyExactNative=true,nativeGen3Bridge=true)
                 }
                 4->{
                     val source=parsePk4(bank,false)?:error("The PK4 Bank record is invalid.")
@@ -13491,7 +13491,7 @@ class MainActivity : Activity() {
         if(raw.size==PK6_STORED_SIZE)readGen6String(decryptPk6IfNeeded(raw),0x78,26) else ""
 
     private fun gen5ToGen6PreflightRejection(
-        p:PokemonEntry,allowNativeGen3CurrentPp64:Boolean=false
+        p:PokemonEntry,nativeGen3Bridge:Boolean=false
     ):String?=when{
         !p.checksumValid->"The source PK5 checksum is invalid."
         p.species !in 1..649->"Species #${p.species} is outside the Generation 5 catalogue."
@@ -13503,7 +13503,7 @@ class MainActivity : Activity() {
         p.abilityNumber !in intArrayOf(1,2,4)->"Ability slot ${p.abilityNumber} is not a supported normal, secondary, or hidden slot."
         p.nature !in 0..24->"Nature value ${p.nature} is invalid."
         p.moves.any{it !in 0..559}->"A move is outside the Generation 5 move catalogue."
-        p.movePP.any{it !in 0..(if(allowNativeGen3CurrentPp64)64 else 63)}->"A move PP value is invalid."
+        p.movePP.any{it !in 0..(if(nativeGen3Bridge)64 else 63)}->"A move PP value is invalid."
         p.evs.any{it !in 0..255}||p.evs.sum()>510->"The EV data exceeds native Generation 6 limits."
         p.ivs.any{it !in 0..31}->"The IV data is invalid."
         p.friendship !in 0..255->"The friendship value is invalid."
@@ -13512,7 +13512,7 @@ class MainActivity : Activity() {
         p.otName.isBlank()||p.otName.length>12||p.otName.any{it=='\uFFFD'||it.code<0x20}->"The Original Trainer name cannot be represented exactly by the native Gen 6 text writer."
         p.language !in setOf(1,2,3,4,5,7,8)->"Language ID ${p.language} is not a verified Gen 5 language value supported by this Gen 6 writer."
         p.ball !in 1..25->"Ball ID ${p.ball} has no verified Generation 6 mapping on this route."
-        p.metLevel !in 1..100->"The met level is outside Generation 6 limits."
+        p.metLevel !in (if(nativeGen3Bridge)0..100 else 1..100)->"The met level is outside Generation 6 limits."
         gen5CompatibleOriginTitle(p.originGame)==null->"Origin game ID ${p.originGame} is not a documented native Generation 1–5 title."
         !gen5ToGen6DateValid(p.metYear,p.metMonth,p.metDay)->"The met date is not a valid native date."
         !gen5ToGen6DateValid(p.eggYear,p.eggMonth,p.eggDay)->"The Egg date is not a valid native date."
@@ -48953,7 +48953,7 @@ class MainActivity : Activity() {
             }
             val bridgeSource=parsePk4(bridge,false)
                 ?:return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 5","The conversion bridge could not be reopened.")
-            val pk5=try{buildGen4ToGen5Pk5(bridge,bridgeSource,destination,meta,verifyExactNative=true,allowNativeGen3CurrentPp64=true)}catch(e:Exception){
+            val pk5=try{buildGen4ToGen5Pk5(bridge,bridgeSource,destination,meta,verifyExactNative=true,nativeGen3Bridge=true)}catch(e:Exception){
                 return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 5 blocked",(e.message?:"No safe native PK5 mapping is available.")+"\n\nNothing was changed.")
             }
             val converted=parsePk5(pk5,false)
@@ -49088,7 +49088,7 @@ class MainActivity : Activity() {
                 }
                 val bridge4=parsePk4(pk4,false)
                     ?:return@loadGen3ToGen7TransferMetaAsync showDialog("Gen 3 → Gen 6","The PK4 conversion bridge could not be reopened.")
-                val pk5=try{buildGen4ToGen5Pk5(pk4,bridge4,destination,meta5,validateGen5Destination=false,verifyExactNative=true,allowNativeGen3CurrentPp64=true)}catch(e:Exception){
+                val pk5=try{buildGen4ToGen5Pk5(pk4,bridge4,destination,meta5,validateGen5Destination=false,verifyExactNative=true,nativeGen3Bridge=true)}catch(e:Exception){
                     return@loadGen3ToGen7TransferMetaAsync showDialog("Gen 3 → Gen 6 blocked",e.message?:"The PK5 conversion bridge could not be prepared.")
                 }
                 val bridge5=parsePk5(pk5,false)
