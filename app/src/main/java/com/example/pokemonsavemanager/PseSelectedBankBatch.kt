@@ -3120,6 +3120,7 @@ internal fun verifyGen1ToGen6Pk6Bytes(
         (native[0xD4].toInt() and 0xFF)!=built.metYear||
             (native[0xD5].toInt() and 0xFF)!=built.metMonth||
             (native[0xD6].toInt() and 0xFF)!=built.metDay->"met date"
+        (native[0xD7].toInt() and 0xFF)!=0->"met data padding"
         (native[0x93].toInt() and 0xFF)!=1->"current handler"
         (native[0x92].toInt() and 0xFF)!=built.trainerGender->"current handler gender"
         readPk6String(native,0x78,26)!=built.trainerName||handlerName!=built.trainerName->"current handler name"
