@@ -12772,9 +12772,10 @@ class MainActivity : Activity() {
         }
         if(movePlan.removed.isNotEmpty()&&confirmedMovePlan==null){
             val removalReview=buildString{
-                append("Explicit PSE Legalise review. Generation 1 has no native IDs for the following Gen 5 moves, so conversion remains blocked unless you accept removing exactly these entries:\n\n")
+                append("Explicit PSE Legalise review. Generation 1 cannot represent the following exact Gen 5 move entries, so conversion remains blocked unless you accept removing exactly these entries:\n\n")
                 movePlan.removed.forEach{removed->
-                    append("• Source slot ${removed.sourceSlot+1}: move #${removed.move}, PP ${removed.pp}, PP Ups ${removed.ppUps}\n")
+                    val reason=if(removed.move in 1..movePlan.maxMove)"current PP ${removed.pp} is outside the native 0–63 range" else "move #${removed.move} has no native Generation 1 ID"
+                    append("• Source slot ${removed.sourceSlot+1}: move #${removed.move}, PP ${removed.pp}, PP Ups ${removed.ppUps} — $reason\n")
                 }
                 append("\nFinal native Generation 1 move slots after compacting the remaining moves:\n")
                 movePlan.destinationMoves.indices.forEach{i->
@@ -13050,9 +13051,8 @@ class MainActivity : Activity() {
         require(ups.size==4&&ups.all{it in 0..3}){"The source PP-Up values could not be read safely."}
         require(pp.all{it in 0..255}){"A source move has current PP outside the native PK5 byte range."}
         require((0..3).all{i->moves[i]!=0||(pp[i]==0&&ups[i]==0)}){"An empty move slot contains PP or PP-Up data that the destination cannot preserve."}
-        require((0..3).all{i->moves[i] !in 1..maxMove||pp[i] in 0..63}){"A destination-supported move has current PP outside the native destination range."}
-        val removed=(0..3).filter{moves[it] !in 0..maxMove}.map{Gen5ToGen2RemovedMove(it,moves[it],pp[it],ups[it])}
-        val kept=(0..3).filter{moves[it] in 1..maxMove}
+        val removed=(0..3).filter{moves[it] !in 0..maxMove||(moves[it] in 1..maxMove&&pp[it] !in 0..63)}.map{Gen5ToGen2RemovedMove(it,moves[it],pp[it],ups[it])}
+        val kept=(0..3).filter{moves[it] in 1..maxMove&&pp[it] in 0..63}
         val order=if(removed.isEmpty())(0..3).toList() else kept
         val finalMoves=List(4){i->order.getOrNull(i)?.let{moves[it]}?:0}
         val finalPp=List(4){i->order.getOrNull(i)?.let{pp[it]}?:0}
@@ -13154,9 +13154,10 @@ class MainActivity : Activity() {
         }
         if(movePlan.removed.isNotEmpty()&&confirmedMovePlan==null){
             val removalReview=buildString{
-                append("Explicit PSE Legalise review. Generation 2 has no native IDs for the following Gen 5 moves, so conversion remains blocked unless you accept removing exactly these entries:\n\n")
+                append("Explicit PSE Legalise review. Generation 2 cannot represent the following exact Gen 5 move entries, so conversion remains blocked unless you accept removing exactly these entries:\n\n")
                 movePlan.removed.forEach{removed->
-                    append("• Source slot ${removed.sourceSlot+1}: move #${removed.move}, PP ${removed.pp}, PP Ups ${removed.ppUps}\n")
+                    val reason=if(removed.move in 1..movePlan.maxMove)"current PP ${removed.pp} is outside the native 0–63 range" else "move #${removed.move} has no native Generation 2 ID"
+                    append("• Source slot ${removed.sourceSlot+1}: move #${removed.move}, PP ${removed.pp}, PP Ups ${removed.ppUps} — $reason\n")
                 }
                 append("\nFinal native Generation 2 move slots after compacting the remaining moves:\n")
                 movePlan.destinationMoves.indices.forEach{i->
