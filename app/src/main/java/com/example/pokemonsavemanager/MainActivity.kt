@@ -61421,6 +61421,7 @@ private data class Gen2ToGen5LegalisePlan(
         p.isEgg -> "Gen 2 Egg state cannot yet be converted into a verified native Gen 6 Egg."
         p.species !in 1..251 -> "Species #${p.species} is not a valid Generation 2 species."
         p.moves.any{it !in 0..251} -> "This Pokémon contains a move outside the Generation 2 move catalogue."
+        p.movePP.any{it !in 0..63} -> "This Pokémon contains current PP outside the native Generation 2 six-bit range."
         p.heldItem in GEN2_MAIL_ITEM_IDS -> "Held Mail and its message state cannot be represented safely by this Gen 6 conversion."
         meta==null||bankBytes==null -> "Verified species, ability, gender and source metadata are required before this conversion can be prepared."
         plan==null -> "Generation 2 DVs, Stat Exp, nature/ability absence, item IDs and caught-origin data cannot transfer unchanged into a native PK6."
@@ -61453,7 +61454,7 @@ private data class Gen2ToGen5LegalisePlan(
         val speciesName=GEN2_NATIONAL_NAMES.getOrElse(p.species-1){error("The Gen 2 species name is unavailable.")}
         val custom=p.nickname.isNotBlank()&&!p.nickname.equals(speciesName,true);val expectedName=if(custom)p.nickname else speciesName
         writeGen6String(pk,0x40,26,expectedName)
-        for(i in 0..3){val move=p.moves[i];writeU16LE(pk,0x5A+i*2,move);pk[0x62+i]=if(move==0)0 else p.movePP[i].coerceIn(0,63).toByte();pk[0x66+i]=if(move==0)0 else ppUps[i].toByte()}
+        for(i in 0..3){val move=p.moves[i];writeU16LE(pk,0x5A+i*2,move);pk[0x62+i]=if(move==0)0 else p.movePP[i].toByte();pk[0x66+i]=if(move==0)0 else ppUps[i].toByte()}
         val ivs=gen2ToGen6Ivs(p);var iv32=0L
         for(i in 0..5)iv32=iv32 or((ivs[i].toLong()and 31L)shl(i*5));if(custom)iv32=iv32 or 0x80000000L;writeU32LE(pk,0x74,iv32)
         writeGen6String(pk,0x78,26,trainer.trainerName);pk[0x92]=if(trainer.gender.equals("Female",true))1 else 0;pk[0x93]=1;pk[0xA2]=p.happiness.toByte()
