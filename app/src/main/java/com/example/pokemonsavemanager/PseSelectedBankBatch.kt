@@ -3083,6 +3083,7 @@ internal fun verifyGen1ToGen6Pk6Bytes(
     val ivs=IntArray(6){((ivWord ushr (it*5)) and 31L).toInt()}
     val mismatch=when {
         !pokemon.checksumValid->"PK6 checksum"
+        readPk6U16(native,0x04)!=0->"sanity field"
         readPk6U16(native,0x08)!=built.dex->"species"
         readPk6U16(native,0x0C)!=source.tid->"Trainer ID"
         readPk6U16(native,0x0E)!=0->"Secret ID"
