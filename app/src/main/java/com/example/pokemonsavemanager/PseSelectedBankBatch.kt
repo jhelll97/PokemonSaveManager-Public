@@ -2485,7 +2485,8 @@ internal fun gen2ToGen7BuiltPkMismatchBytes(
     originGame:Int,
     actualPpUps:IntArray,
     actualHandlerName:String,
-    expectedHandlerName:String
+    expectedHandlerName:String,
+    expectedHandlerGender:Int
 ):String? {
     val native=decryptPk6Bytes(encrypted,encrypted.size)
     val nativePid=readPk6U32(native,0x18)
@@ -2535,6 +2536,7 @@ internal fun gen2ToGen7BuiltPkMismatchBytes(
         (native[0x93].toInt() and 0xFF)!=1->"current handler"
         readPk6String(native,0x78,26)!=expectedHandlerName||
             actualHandlerName!=expectedHandlerName->"current handler name"
+        (native[0x92].toInt() and 0xFF)!=expectedHandlerGender->"current handler gender"
         (native[0x2B].toInt() and 0xFF)!=(source.pokerus and 0xFF)->"Pokérus"
         shiny!=source.shiny->"shiny state"
         (native[0xE3].toInt() and 0xFF)!=language->"language"
@@ -2630,7 +2632,8 @@ internal data class BuiltGen2ToGen7Pk7(
     val encrypted:ByteArray,
     val pid:Long,
     val language:Int,
-    val fateful:Boolean
+    val fateful:Boolean,
+    val handlerGender:Int
 )
 
 internal fun buildGen2ToGen7Pk7Bytes(
@@ -2654,6 +2657,9 @@ internal fun buildGen2ToGen7Pk7Bytes(
     encrypt:(ByteArray)->ByteArray
 ):BuiltGen2ToGen7Pk7 {
     require(source.level in 1..100){"The Gen 2 source level is outside the native 1–100 range."}
+    require(trainerGender.equals("Male",true)||trainerGender.equals("Female",true)){
+        "PSE could not represent the loaded Generation 7 trainer gender exactly."
+    }
     val pk=ByteArray(storedSize)
     var ec=((source.tid.toLong() shl 16) xor source.experience xor (source.species.toLong() shl 8) xor source.caughtData.toLong() xor 0x47503237L) and 0xFFFFFFFFL
     if(ec==0L)ec=1L
@@ -2686,7 +2692,8 @@ internal fun buildGen2ToGen7Pk7Bytes(
     if(customNickname)ivWord=ivWord or 0x80000000L
     writeGen1ToGen4U32(pk,0x74,ivWord)
     writeString(pk,0x78,26,trainerName)
-    pk[0x92]=if(trainerGender.equals("Female",true))1 else 0
+    val handlerGender=if(trainerGender.equals("Female",true))1 else 0
+    pk[0x92]=handlerGender.toByte()
     pk[0x93]=1
     pk[0xA2]=source.happiness.toByte()
     writeString(pk,0xB0,26,source.otName)
@@ -2702,7 +2709,7 @@ internal fun buildGen2ToGen7Pk7Bytes(
     val language=destinationLanguage
     pk[0xE3]=language.toByte()
     updateChecksum(pk)
-    return BuiltGen2ToGen7Pk7(encrypt(pk),pid,language,fateful)
+    return BuiltGen2ToGen7Pk7(encrypt(pk),pid,language,fateful,handlerGender)
 }
 
 internal data class BuiltGen1ToGen7Pk7(

@@ -61883,7 +61883,7 @@ private data class Gen2ToGen5LegalisePlan(
         val evs=gen2ToGen3Evs(p)
         val built=buildGen2ToGen7Pk7Bytes(p,trainer.trainerName,trainer.gender,meta,plan.nature,plan.gender,plan.originGame,ppUps,evs,ivs,expectedName,custom,PK6_STORED_SIZE,currentGen7LanguageId(destinationSave),{pid,tid,shiny->forceTransferShinyState(pid,tid,shiny)},{data,offset,length,text->writeGen6String(data,offset,length,text)},{updatePk6Checksum(it)},{encryptPk6(it)})
         val q=parsePk6(built.encrypted,0,PK6_STORED_SIZE,false,807)?:error("The converted PK7 could not be parsed.")
-        val mismatch=gen2ToGen7BuiltPkMismatchBytes(built.encrypted,q,p,expectedName,custom,meta.abilityId,meta.abilityNumber,built.pid,plan.nature,plan.gender,evs,ppUps,ivs,built.language,built.fateful,plan.originGame,gen6Pk6PpUps(built.encrypted),gen6Pk6HandlerName(built.encrypted),trainer.trainerName)
+        val mismatch=gen2ToGen7BuiltPkMismatchBytes(built.encrypted,q,p,expectedName,custom,meta.abilityId,meta.abilityNumber,built.pid,plan.nature,plan.gender,evs,ppUps,ivs,built.language,built.fateful,plan.originGame,gen6Pk6PpUps(built.encrypted),gen6Pk6HandlerName(built.encrypted),trainer.trainerName,built.handlerGender)
         require(mismatch==null){"The converted PK7 differs in $mismatch."}
         return built.encrypted
     }
