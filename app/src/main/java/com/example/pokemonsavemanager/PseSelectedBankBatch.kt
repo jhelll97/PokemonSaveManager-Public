@@ -2888,7 +2888,7 @@ internal fun verifyGen1ToGen7Pk7Bytes(
         readPk6U16(native,0x0E)!=0->"Secret ID"
         readPk6U32(native,0x10)!=built.transferExperience->"experience"
         (native[0x14].toInt() and 0xFF)!=built.abilityId->"ability"
-        (native[0x15].toInt() and 0x07)!=built.abilityNumber->"ability slot"
+        (native[0x15].toInt() and 0xFF)!=built.abilityNumber->"ability slot"
         pid!=built.pid->"PID"
         (native[0x1C].toInt() and 0xFF)!=built.nature->"nature"
         ((genderForm ushr 1) and 3)!=built.gender->"gender"
