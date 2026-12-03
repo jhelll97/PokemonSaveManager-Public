@@ -3083,8 +3083,14 @@ internal fun verifyGen1ToGen6Pk6Bytes(
     val nativePpUps=IntArray(4){native[0x66+it].toInt() and 0xFF}
     val evs=IntArray(6){native[0x1E+it].toInt() and 0xFF}
     val ivs=IntArray(6){((ivWord ushr (it*5)) and 31L).toInt()}
+    var checksum=0
+    var checksumOffset=0x08
+    while(checksumOffset+1<native.size) {
+        checksum=(checksum+readPk6U16(native,checksumOffset)) and 0xFFFF
+        checksumOffset+=2
+    }
     val mismatch=when {
-        !pokemon.checksumValid->"PK6 checksum"
+        !pokemon.checksumValid||readPk6U16(native,0x06)!=checksum->"PK6 checksum"
         readPk6U32(native,0x00)!=expectedEc->"Encryption Constant"
         readPk6U16(native,0x04)!=0->"sanity field"
         readPk6U16(native,0x08)!=built.dex->"species"
