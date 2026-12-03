@@ -106,6 +106,31 @@ internal fun canonicalGen3AbilityId(species:Int,slot:Int):Int? {
         ?:abilities.firstOrNull{it in 1..77}
 }
 
+internal fun gen2UnownFormFromDvs(dvs:IntArray):Int? {
+    if(dvs.size<5||dvs.any{it !in 0..15})return null
+    val encoded=((dvs[1] and 6) shl 5) or ((dvs[2] and 6) shl 3) or
+        ((dvs[3] and 6) shl 1) or ((dvs[4] and 6) ushr 1)
+    return encoded/10
+}
+
+internal fun gen2DvsForUnownForm(source:IntArray,form:Int):IntArray? {
+    if(source.size<5||source.any{it !in 0..15}||form !in 0..25)return null
+    val current=((source[1] and 6) shl 5) or ((source[2] and 6) shl 3) or
+        ((source[3] and 6) shl 1) or ((source[4] and 6) ushr 1)
+    val end=(form*10+9).coerceAtMost(255)
+    val encoded=(form*10..end).minWithOrNull(compareBy<Int>(
+        {Integer.bitCount(it xor current)},{kotlin.math.abs(it-current)},{it}
+    ))?:return null
+    val out=source.copyOf()
+    out[1]=(out[1] and 9) or ((encoded ushr 5) and 6)
+    out[2]=(out[2] and 9) or ((encoded ushr 3) and 6)
+    out[3]=(out[3] and 9) or ((encoded ushr 1) and 6)
+    out[4]=(out[4] and 9) or ((encoded shl 1) and 6)
+    out[0]=((out[1] and 1) shl 3) or ((out[2] and 1) shl 2) or
+        ((out[3] and 1) shl 1) or (out[4] and 1)
+    return out.takeIf{gen2UnownFormFromDvs(it)==form}
+}
+
 internal fun showPseGen3BallLegaliseDialog(activity:Activity,targetGeneration:Int,onConfirm:()->Unit){
     AlertDialog.Builder(activity)
         .setTitle("Gen 3 → Gen $targetGeneration")

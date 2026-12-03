@@ -36070,7 +36070,7 @@ class MainActivity : Activity() {
     private fun gen7ToGen2Blocker(p:PokemonEntry,confirmedFormPlan:Gen7ToOlderFormPlan?=null):String?=when{
         !p.checksumValid->"The source PK7 checksum is invalid."
         p.species !in 1..251->"Species #${p.species} did not exist in Generation 2."
-        p.form!=0&&confirmedFormPlan!=gen7ToOlderBaseFormPlan(p)->"Selected form has no reviewed Gen 1/2 base mapping. Documented Alolan/Pikachu forms open a cancellable Legalise review."
+        p.form!=0&&!(p.species==201&&p.form in 0..25)&&confirmedFormPlan!=gen7ToOlderBaseFormPlan(p)->"Selected form has no reviewed Gen 1/2 mapping. Documented Alolan, Pikachu and Mega forms open a cancellable base-form Legalise review; Unown A–Z retains its exact native Generation 2 letter."
         p.isEgg->"Egg state cannot be represented safely by this backward conversion."
         p.heldItem!=0->"Held item #${p.heldItem} uses a Generation 7 item ID and has no verified Generation 2 mapping."
         p.fatefulEncounter->"Fateful-event provenance cannot be represented in Generation 2."
@@ -36096,7 +36096,9 @@ class MainActivity : Activity() {
         gen7ToGen2Blocker(p,confirmedFormPlan)?.let{error(it)}
         val growth=canonicalGen2Growth(p.species)?:error("The Generation 2 growth group is unavailable for this species.")
         val level=gen2LevelForExperience(growth,p.experience).coerceIn(1,100)
-        val dvs=IntArray(5){i->(p.ivs[i]/2).coerceIn(0,15)}
+        val projectedDvs=IntArray(5){i->(p.ivs[i]/2).coerceIn(0,15)}
+        val dvs=if(p.species==201)gen2DvsForUnownForm(projectedDvs,p.form)
+            ?:error("This Unown form has no exact native Generation 2 A–Z representation.") else projectedDvs
         val statExp=IntArray(5){i->
             val ev=when(i){0->p.evs[0];1->p.evs[1];2->p.evs[2];3->p.evs[3];else->(p.evs[4]+p.evs[5])/2}
             (ev*257).coerceIn(0,65535)
@@ -36183,9 +36185,10 @@ class MainActivity : Activity() {
             return showDialog("Gen 7 → Gen 2 blocked",(e.message?:"No safe native Generation 2 mapping is available.")+"\n\nNothing was changed.")
         }
         val(mon,ot,nick)=conversion
-        val sourceDvs=source.ivs.take(5).map{it/2}
-        val hpDv=((sourceDvs[1]and 1)shl 3)or((sourceDvs[2]and 1)shl 2)or((sourceDvs[3]and 1)shl 1)or(sourceDvs[4]and 1)
-        val finalDvs=intArrayOf(hpDv,sourceDvs[1],sourceDvs[2],sourceDvs[3],sourceDvs[4])
+        val atkDv=(mon[21].toInt() ushr 4)and 0xF;val defDv=mon[21].toInt()and 0xF
+        val speedDv=(mon[22].toInt() ushr 4)and 0xF;val specialDv=mon[22].toInt()and 0xF
+        val hpDv=((atkDv and 1)shl 3)or((defDv and 1)shl 2)or((speedDv and 1)shl 1)or(specialDv and 1)
+        val finalDvs=intArrayOf(hpDv,atkDv,defDv,speedDv,specialDv)
         val statExp=IntArray(5){i->readU16BE(mon,11+i*2)}
         val finalShiny=gen2Shiny(finalDvs)
         val omitted=gen6ToGen5OmittedMetadata(bank,source)
@@ -36195,7 +36198,8 @@ class MainActivity : Activity() {
             append("PSE backward conversion; this is not an in-game trade, official migration or provenance claim. The source save stays unchanged, and the exact PK7 remains in Bank until the native Gen 2 write reopens successfully.\n\n")
             append("Preserved: species, nickname, OT name/TID, EXP, moves, current PP, PP Ups, friendship and Pokérus. Gen 7 IVs ")
             append(source.ivs.joinToString("/")).append(" become Gen 2 DVs ").append(finalDvs.joinToString("/"))
-            append("; Atk, Def, Speed and Special use floor(IV ÷ 2), HP DV is derived from their low bits, and independent Gen 7 HP and SpD IVs have no Gen 2 fields. EVs ")
+            if(source.species==201)append("; the native Attack, Defense, Speed and Special DV form bits are selected to preserve exact Unown form ID ${source.form}, while every unaffected DV bit retains floor(IV ÷ 2). HP DV is derived from the final low bits, and independent Gen 7 HP and SpD IVs have no Gen 2 fields. EVs ")
+            else append("; Atk, Def, Speed and Special use floor(IV ÷ 2), HP DV is derived from their low bits, and independent Gen 7 HP and SpD IVs have no Gen 2 fields. EVs ")
             append(source.evs.joinToString("/")).append(" become Stat Exp ").append(statExp.joinToString("/"))
             append("; Special uses the integer average of SpA/SpD EVs, rounded down. The experience-based level becomes ").append(mon[31].toInt()and 0xFF).append(".\n\n")
             append("The destination DV pattern is ").append(if(finalShiny)"shiny" else "not shiny").append("; the source is ").append(if(source.shiny)"shiny" else "not shiny")
