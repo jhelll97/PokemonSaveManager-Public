@@ -13487,7 +13487,9 @@ class MainActivity : Activity() {
     private fun gen6Pk6HandlerName(raw:ByteArray):String=
         if(raw.size==PK6_STORED_SIZE)readGen6String(decryptPk6IfNeeded(raw),0x78,26) else ""
 
-    private fun gen5ToGen6PreflightRejection(p:PokemonEntry):String?=when{
+    private fun gen5ToGen6PreflightRejection(
+        p:PokemonEntry,allowNativeGen3CurrentPp64:Boolean=false
+    ):String?=when{
         !p.checksumValid->"The source PK5 checksum is invalid."
         p.species !in 1..649->"Species #${p.species} is outside the Generation 5 catalogue."
         p.isEgg->"Egg records do not have a verified Gen 5 to Gen 6 PSE Bank mapping."
@@ -13498,7 +13500,7 @@ class MainActivity : Activity() {
         p.abilityNumber !in intArrayOf(1,2,4)->"Ability slot ${p.abilityNumber} is not a supported normal, secondary, or hidden slot."
         p.nature !in 0..24->"Nature value ${p.nature} is invalid."
         p.moves.any{it !in 0..559}->"A move is outside the Generation 5 move catalogue."
-        p.movePP.any{it !in 0..63}->"A move PP value is invalid."
+        p.movePP.any{it !in 0..(if(allowNativeGen3CurrentPp64)64 else 63)}->"A move PP value is invalid."
         p.evs.any{it !in 0..255}||p.evs.sum()>510->"The EV data exceeds native Generation 6 limits."
         p.ivs.any{it !in 0..31}->"The IV data is invalid."
         p.friendship !in 0..255->"The friendship value is invalid."
@@ -13528,7 +13530,7 @@ class MainActivity : Activity() {
         }
         require(trainer.trainerName.isNotBlank()&&trainer.trainerName.length<=12&&trainer.trainerName.none{it=='\uFFFD'||it.code<0x20}){"The destination trainer name cannot be represented exactly as the Gen 6 handling trainer."}
         require(trainer.gender=="Male"||trainer.gender=="Female"){"The destination trainer gender is ${trainer.gender}; native PK6 handler metadata cannot be guessed."}
-        gen5ToGen6PreflightRejection(p)?.let{error(it)}
+        gen5ToGen6PreflightRejection(p,nativeGen3Verification)?.let{error(it)}
         require(gen5CompatibleOriginTitle(p.originGame)!=null){"The source origin game ID ${p.originGame} is not a documented native Generation 1–5 title."}
         val ups=gen5Pk5PpUps(raw);require(ups.all{it in 0..3}){"The PK5 PP-Up values could not be verified."}
         val out=ByteArray(PK6_STORED_SIZE)
