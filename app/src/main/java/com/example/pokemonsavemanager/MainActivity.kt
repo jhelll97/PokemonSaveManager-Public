@@ -48864,6 +48864,9 @@ class MainActivity : Activity() {
             ?:return showDialog("Gen 3 → Gen 5","The selected Bank identity could not be captured.")
         val bank=runCatching{canonical.readBytes()}.getOrNull()
             ?:return showDialog("Gen 3 → Gen 5","The selected Bank record could not be read.")
+        pseGen3ForwardTextBlocker(bank)?.let{
+            return showDialog("Gen 3 → Gen 5 blocked","$it\n\nThe Bank record and destination were left unchanged.")
+        }
         val source=(if(bank.size==80)parsePk3(bank,0,false)else null)
             ?:return showDialog("Gen 3 → Gen 5","The selected Bank record is not a valid PK3.")
         if(!source.checksumValid||source.pid!=shown.pid||source.species!=shown.species||
