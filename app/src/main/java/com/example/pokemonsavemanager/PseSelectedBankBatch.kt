@@ -2938,6 +2938,7 @@ internal data class BuiltGen1ToGen6Pk6(
     val dex:Int,
     val shiny:Boolean,
     val nature:Int,
+    val pid:Long,
     val gender:Int,
     val evs:IntArray,
     val ivs:IntArray,
@@ -3058,7 +3059,7 @@ internal fun buildGen1ToGen6Pk6Bytes(
     val language=destinationLanguage
     out[0xE3]=language.toByte()
     updateChecksum(out)
-    return BuiltGen1ToGen6Pk6(encrypt(out),dex,shiny,nature,gender,evs,ivs,nickname,custom,language,metYear,metMonth,metDay,trainerName,handlerGender)
+    return BuiltGen1ToGen6Pk6(encrypt(out),dex,shiny,nature,pid,gender,evs,ivs,nickname,custom,language,metYear,metMonth,metDay,trainerName,handlerGender)
 }
 
 internal fun verifyGen1ToGen6Pk6Bytes(
@@ -3102,6 +3103,7 @@ internal fun verifyGen1ToGen6Pk6Bytes(
         readPk6U32(native,0x10)!=source.experience->"experience"
         (native[0x14].toInt() and 0xFF)!=abilityId->"ability"
         (native[0x15].toInt() and 0xFF)!=abilityNumber->"ability slot"
+        pid!=built.pid->"PID"
         (native[0x1D].toInt() and 0xFF)!=((built.gender and 3) shl 1)->"gender, form or fateful encounter flag"
         (native[0x1C].toInt() and 0xFF)!=built.nature->"nature"
         shiny!=built.shiny->"shiny state"
