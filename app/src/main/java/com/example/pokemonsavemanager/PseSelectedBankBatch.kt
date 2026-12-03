@@ -2758,7 +2758,7 @@ internal fun buildGen1ToGen7Pk7Bytes(
             val base=transferMeta.moveBasePp[move]?:error("Move #$move has no documented Generation 7 base-PP mapping.")
             require(base in 1..63){"Move #$move has an invalid Generation 7 base-PP mapping."}
             val ppUps=source.movePpUps[i]
-            healedPp[i]=(base*(5+ppUps)/5).coerceIn(1,63)
+            healedPp[i]=(base*(5+ppUps)/5).coerceIn(1,64)
             pk[0x62+i]=healedPp[i].toByte()
             pk[0x66+i]=ppUps.toByte()
         }
