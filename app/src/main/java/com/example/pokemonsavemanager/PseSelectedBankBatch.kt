@@ -2922,7 +2922,8 @@ internal data class BuiltGen1ToGen6Pk6(
     val metYear:Int,
     val metMonth:Int,
     val metDay:Int,
-    val trainerName:String
+    val trainerName:String,
+    val trainerGender:Int
 )
 
 internal fun buildGen1ToGen6Pk6Bytes(
@@ -2952,6 +2953,9 @@ internal fun buildGen1ToGen6Pk6Bytes(
     require(bankBytes.size==expectedBankSize){"The preserved Gen 1 Bank record has an unexpected size."}
     require(destinationSize==xySize||destinationSize==orasSize){"A valid Generation 6 destination save is required."}
     require(trainerGameId in 24..27){"PSE could not identify the loaded Generation 6 title."}
+    require(trainerGender.equals("Male",true)||trainerGender.equals("Female",true)){
+        "PSE could not represent the loaded Generation 6 trainer gender exactly."
+    }
     require(abilityNumber in 1..2){"The canonical normal ability slot is not representable in Generation 6."}
     require(source.moves.all { it in 0..165 }){"A Gen 1 move could not be represented in Generation 6."}
     require(source.level in 1..100){"The Gen 1 source level is outside the native 1–100 range."}
@@ -3005,7 +3009,8 @@ internal fun buildGen1ToGen6Pk6Bytes(
     if(custom)ivWord=ivWord or 0x80000000L
     writeGen1ToGen4U32(out,0x74,ivWord)
     writeString(out,0x78,26,trainerName)
-    out[0x92]=if(trainerGender.equals("Female",true))1 else 0
+    val handlerGender=if(trainerGender.equals("Female",true))1 else 0
+    out[0x92]=handlerGender.toByte()
     out[0x93]=1
     out[0xA2]=baseFriendship.toByte()
     writeString(out,0xB0,26,source.otName)
@@ -3028,7 +3033,7 @@ internal fun buildGen1ToGen6Pk6Bytes(
     val language=destinationLanguage
     out[0xE3]=language.toByte()
     updateChecksum(out)
-    return BuiltGen1ToGen6Pk6(encrypt(out),dex,shiny,nature,gender,evs,ivs,nickname,custom,language,metYear,metMonth,metDay,trainerName)
+    return BuiltGen1ToGen6Pk6(encrypt(out),dex,shiny,nature,gender,evs,ivs,nickname,custom,language,metYear,metMonth,metDay,trainerName,handlerGender)
 }
 
 internal fun verifyGen1ToGen6Pk6Bytes(
@@ -3076,6 +3081,7 @@ internal fun verifyGen1ToGen6Pk6Bytes(
             (native[0xD5].toInt() and 0xFF)!=built.metMonth||
             (native[0xD6].toInt() and 0xFF)!=built.metDay->"met date"
         (native[0x93].toInt() and 0xFF)!=1->"current handler"
+        (native[0x92].toInt() and 0xFF)!=built.trainerGender->"current handler gender"
         readPk6String(native,0x78,26)!=built.trainerName||handlerName!=built.trainerName->"current handler name"
         !moves.contentEquals(source.moves)->"moves"
         !movePp.contentEquals(source.movePP)->"move PP"
