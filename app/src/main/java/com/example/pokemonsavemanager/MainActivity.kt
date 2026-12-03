@@ -48553,8 +48553,10 @@ class MainActivity : Activity() {
                     canonicalGen3AbilityId(p.species,wanted)
                         ?:error("Canonical Generation 3 ability-slot data is unavailable for species #${p.species} in source slot $wanted.")
                 }else p.ability
-                val species=fetchJsonObject("https://pokeapi.co/api/v2/pokemon-species/${p.species}")
-                    ?:error("Species metadata could not be loaded.")
+                val localGen3Metadata=sourceGeneration==3&&targetGeneration in 4..5
+                val species=if(localGen3Metadata)null else
+                    fetchJsonObject("https://pokeapi.co/api/v2/pokemon-species/${p.species}")
+                        ?:error("Species metadata could not be loaded.")
                 fun generationNumber(name:String):Int=when(name.substringAfter("generation-","")){
                     "i"->1;"ii"->2;"iii"->3;"iv"->4;"v"->5;"vi"->6;"vii"->7;"viii"->8;"ix"->9;else->Int.MAX_VALUE
                 }
@@ -48607,9 +48609,15 @@ class MainActivity : Activity() {
                     "Source ability slot $wanted resolves to ability #$sourceAbility, but Generation $targetGeneration resolves to ability #$ability. PSE will not change its ability or PID silently."
                 }
                 Gen3ToGen4Meta(
-                    prettyApiName(species.optString("name","Pokemon")),
-                    species.optInt("base_happiness",70).coerceIn(0,255),
-                    species.optInt("gender_rate",-1),ability
+                    if(localGen3Metadata)canonicalGen3SpeciesName(p.species)
+                        ?:error("Canonical Generation 3 species-name data is unavailable.")
+                    else prettyApiName(species!!.optString("name","Pokemon")),
+                    if(localGen3Metadata)p.friendship.takeIf{it in 0..255}
+                        ?:error("The source friendship is outside the native Generation 3 range.")
+                    else species!!.optInt("base_happiness",70).coerceIn(0,255),
+                    if(localGen3Metadata)canonicalGen3GenderRate(p.species)
+                        ?:error("Canonical Generation 3 gender data is unavailable.")
+                    else species!!.optInt("gender_rate",-1),ability
                 )
             }catch(e:Exception){reason=e.message?:"Ability conversion metadata could not be verified.";null}
             mainHandler.post{if(!isFinishing&&!isDestroyed)done(result,reason)}
