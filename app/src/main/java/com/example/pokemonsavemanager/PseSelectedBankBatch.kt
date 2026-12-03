@@ -2283,7 +2283,7 @@ private fun gen3ToGen7Pk7Mismatch(
     val ivWord=readPk6U32(verifiedRaw,0x74)
     val moves=IntArray(4){readPk6U16(verifiedRaw,0x5A+it*2)}
     val movePp=IntArray(4){verifiedRaw[0x62+it].toInt() and 0xFF}
-    val nativePpUps=IntArray(4){verifiedRaw[0x66+it].toInt() and 0x03}
+    val nativePpUps=IntArray(4){verifiedRaw[0x66+it].toInt() and 0xFF}
     val evs=IntArray(6){verifiedRaw[0x1E+it].toInt() and 0xFF}
     val ivs=IntArray(6){((ivWord ushr (it*5)) and 31L).toInt()}
     var checksum=0
