@@ -1601,6 +1601,7 @@ class MainActivity : Activity() {
                 return
             }
             val item=selected[index];val bankFile=item.bankFile;val bankBytes=item.bankBytes;val source=item.source
+            if(source.level !in 1..100){stop("A selected Gen 1 source level is outside the native 1–100 range and cannot be preserved exactly in Gen 7. Every Bank record and the destination were left unchanged.");return}
             val dex=gen1DexFromInternalIndex(source.species)?:run{stop("A selected Gen 1 species could not be mapped to the National Pokédex. Nothing was changed.");return}
             loadGen1MoveSourcesAsync(dex) movesDone@{moveSources->
                 if(moveSources==null){stop("PSE could not load the Gen 1 move-legality data. Check your connection and try again; no Bank record was changed.");return@movesDone}
@@ -55683,6 +55684,8 @@ class MainActivity : Activity() {
             ?:return showDialog("Gen 1 → Gen 7","The selected Gen 1 Bank record is invalid.")
         if(!sameGen1TransferRecord(source,p))
             return showDialog("Gen 1 → Gen 7","The selected Gen 1 Bank record changed. Nothing was changed.")
+        if(source.level !in 1..100)
+            return showDialog("Gen 1 → Gen 7 blocked","The Gen 1 source level is outside the native 1–100 range and cannot be preserved exactly in Gen 7. The Bank record and destination were left unchanged.")
         if(source.movePpUps.any{it !in 0..3}||(0..3).any{source.moves[it]==0&&(source.movePP[it]!=0||source.movePpUps[it]!=0)})
             return showDialog("Gen 1 → Gen 7 blocked","An empty move slot contains PP or PP-Up data that cannot be represented safely. The Bank record and destination were left unchanged.")
         val dex=gen1DexFromInternalIndex(source.species)
