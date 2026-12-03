@@ -2938,6 +2938,7 @@ internal fun verifyGen1ToGen7Pk7Bytes(
             (native[0xD6].toInt() and 0xFF)!=built.metDay->"met date"
         (native[0xD7].toInt() and 0xFF)!=0->"met data padding"
         (native[0xDE].toInt() and 0xFF)!=0->"Hyper Training flags"
+        (0xE4 until native.size).any{(native[it].toInt() and 0xFF)!=0}->"trailing reserved data"
         else->null
     }
     require(mismatch==null){"The converted PK7 differs in $mismatch."}
