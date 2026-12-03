@@ -2936,6 +2936,7 @@ internal fun verifyGen1ToGen7Pk7Bytes(
         (native[0xD4].toInt() and 0xFF)!=built.metYear||
             (native[0xD5].toInt() and 0xFF)!=built.metMonth||
             (native[0xD6].toInt() and 0xFF)!=built.metDay->"met date"
+        (native[0xD7].toInt() and 0xFF)!=0->"met data padding"
         (native[0xDE].toInt() and 0xFF)!=0->"Hyper Training flags"
         else->null
     }
