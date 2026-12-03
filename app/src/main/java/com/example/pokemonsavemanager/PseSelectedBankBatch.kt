@@ -2178,6 +2178,9 @@ internal fun buildGen3ToGen7Pk7Bytes(
     require(source.evs.size==6&&source.evs.all{it in 0..255}){
         "The source Generation 3 EV bytes are incomplete or outside the native 0–255 range."
     }
+    require(source.ivs.size==6&&source.ivs.all{it in 0..31}){
+        "The source Generation 3 IV values are incomplete or outside the native 0–31 range."
+    }
     val pk=ByteArray(storedSize)
     writeGen1ToGen4U32(pk,0x00,randomU32(java.security.SecureRandom()))
     writeGen1ToGen4U16(pk,0x04,0)
@@ -2212,7 +2215,7 @@ internal fun buildGen3ToGen7Pk7Bytes(
         pk[0x62+i]=expectedMovePp[i].toByte()
         pk[0x66+i]=if(move==0)0 else ppUps[i].toByte()
     }
-    val expectedIvs=IntArray(6){source.ivs.getOrElse(it){0} and 31}
+    val expectedIvs=source.ivs.copyOf()
     var ivWord=0L
     for(i in 0..5)ivWord=ivWord or ((expectedIvs[i].toLong() and 31L) shl(i*5))
     if(custom)ivWord=ivWord or 0x80000000L
