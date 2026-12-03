@@ -2187,6 +2187,9 @@ internal fun buildGen3ToGen7Pk7Bytes(
     require(source.pokerusStrain in 0..15&&source.pokerusDays in 0..15){
         "The source Generation 3 Pokérus fields are outside their native four-bit ranges."
     }
+    require(source.otGender in 0..1){
+        "The source Generation 3 Original Trainer gender is outside the native one-bit range."
+    }
     val pk=ByteArray(storedSize)
     writeGen1ToGen4U32(pk,0x00,randomU32(java.security.SecureRandom()))
     writeGen1ToGen4U16(pk,0x04,0)
@@ -2243,7 +2246,7 @@ internal fun buildGen3ToGen7Pk7Bytes(
     writeGen1ToGen4U16(pk,0xD8,0)
     writeGen1ToGen4U16(pk,0xDA,30001)
     pk[0xDC]=source.ball.toByte()
-    pk[0xDD]=(source.metLevel or ((source.otGender and 1) shl 7)).toByte()
+    pk[0xDD]=(source.metLevel or (source.otGender shl 7)).toByte()
     pk[0xDE]=0
     pk[0xDF]=source.originGame.toByte()
     pk[0xE0]=0
@@ -2330,7 +2333,7 @@ private fun gen3ToGen7Pk7Mismatch(
         readPk6U16(verifiedRaw,0xDA)!=30001->"met location"
         (verifiedRaw[0xDC].toInt() and 0xFF)!=source.ball->"Ball"
         (verifiedRaw[0xDD].toInt() and 0x7F)!=source.metLevel->"met level"
-        ((verifiedRaw[0xDD].toInt() ushr 7) and 1)!=(source.otGender and 1)->"Original Trainer gender"
+        ((verifiedRaw[0xDD].toInt() ushr 7) and 1)!=source.otGender->"Original Trainer gender"
         (verifiedRaw[0xDE].toInt() and 0xFF)!=0->"Hyper Training flags"
         (verifiedRaw[0xDF].toInt() and 0xFF)!=source.originGame->"origin game"
         (verifiedRaw[0xE0].toInt() and 0xFF)!=0->"country"
