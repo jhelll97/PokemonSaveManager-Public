@@ -2172,6 +2172,9 @@ internal fun buildGen3ToGen7Pk7Bytes(
     require(source.metLevel in 0..100){
         "The source Generation 3 met level is outside the native 0–100 range."
     }
+    require(source.nature in 0..24){
+        "The source Generation 3 nature is outside the native 0–24 range."
+    }
     val pk=ByteArray(storedSize)
     writeGen1ToGen4U32(pk,0x00,randomU32(java.security.SecureRandom()))
     writeGen1ToGen4U16(pk,0x04,0)
@@ -2188,7 +2191,7 @@ internal fun buildGen3ToGen7Pk7Bytes(
     writeGen1ToGen4U16(pk,0x16,expectedMarkings)
     val pid=forceShinyState(source.pid,source.tid,source.sid,source.shiny)
     writeGen1ToGen4U32(pk,0x18,pid)
-    pk[0x1C]=source.nature.coerceIn(0,24).toByte()
+    pk[0x1C]=source.nature.toByte()
     val expectedGender=transferGender(source,genderRate)
     pk[0x1D]=(((expectedGender and 3) shl 1) or
         (if(source.fatefulEncounter)1 else 0)).toByte()
@@ -2282,7 +2285,7 @@ private fun gen3ToGen7Pk7Mismatch(
         readPk6U16(verifiedRaw,0x16)!=built.expectedMarkings||
             pokemon.markingValue!=built.expectedMarkings->"markings"
         pid!=built.pid->"PID"
-        (verifiedRaw[0x1C].toInt() and 0xFF)!=source.nature.coerceIn(0,24)->"nature"
+        (verifiedRaw[0x1C].toInt() and 0xFF)!=source.nature->"nature"
         ((genderForm ushr 1) and 3)!=built.expectedGender->"gender"
         (genderForm ushr 3)!=0->"form"
         (genderForm and 1)!=(if(source.fatefulEncounter)1 else 0)||
