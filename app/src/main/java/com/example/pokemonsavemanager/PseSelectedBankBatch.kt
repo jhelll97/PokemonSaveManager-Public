@@ -3137,6 +3137,7 @@ internal fun verifyGen1ToGen6Pk6Bytes(
         (native[0xE0].toInt() and 0xFF)!=0->"country"
         (native[0xE1].toInt() and 0xFF)!=0->"region"
         (native[0xE2].toInt() and 0xFF)!=0->"console region"
+        (native[0xDE].toInt() and 0xFF)!=0->"Hyper Training flags"
         else->null
     }
     require(mismatch==null){"The converted PK6 differs in $mismatch."}
