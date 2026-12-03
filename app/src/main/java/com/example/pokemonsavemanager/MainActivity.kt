@@ -49018,9 +49018,13 @@ class MainActivity : Activity() {
             }
             return
         }
+        val sourceAbility=canonicalGen3AbilityId(source.species,source.abilityNumber)
+            ?:return showDialog("Gen 3 → Gen 6 blocked",
+                "Canonical Generation 3 ability-slot data is unavailable for species #${source.species} in source slot ${source.abilityNumber}.\n\nThe Bank record and destination were left unchanged.")
         val sourceFateful=gen3FatefulEncounter(bank)
             ?:return showDialog("Gen 3 → Gen 6 blocked","The native Generation 3 event marker could not be read exactly.\n\nThe Bank record and destination were left unchanged.")
         val conversionSource=(if(legaliseBall)source.copy(ball=4) else source).copy(
+            ability=sourceAbility,
             fatefulEncounter=sourceFateful
         )
         val needsPidLegalise=((conversionSource.pid.toInt() and 1)+1)!=conversionSource.abilityNumber
