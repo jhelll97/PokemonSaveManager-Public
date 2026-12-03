@@ -12022,7 +12022,9 @@ class MainActivity : Activity() {
         p.sourceBinding?.matches(p.bankBytes,true)
             ?:runCatching{p.bankFile.readBytes().contentEquals(p.bankBytes)}.getOrDefault(false)
 
-    private fun gen4ToGen5PreflightRejection(p:PokemonEntry):String?=when{
+    private fun gen4ToGen5PreflightRejection(
+        p:PokemonEntry,allowNativeGen3CurrentPp64:Boolean=false
+    ):String?=when{
         !p.checksumValid->"The source PK4 checksum is invalid."
         p.species !in 1..493->"Only species that exist in Generation 4 can transfer on this route."
         p.isEgg->"Egg records are not supported by this transfer yet."
@@ -12031,7 +12033,7 @@ class MainActivity : Activity() {
         p.ability !in 1..123->"The source ability ID is outside the Generation 4 ability catalogue."
         p.nature !in 0..24->"The source nature is invalid."
         p.moves.any{it !in 0..559}->"A source move is outside the Generation 5 move catalogue."
-        p.movePP.any{it !in 0..63}->"A source move PP value is invalid."
+        p.movePP.any{it !in 0..(if(allowNativeGen3CurrentPp64)64 else 63)}->"A source move PP value is invalid."
         p.ivs.any{it !in 0..31}->"The source IV data is invalid."
         p.evs.any{it !in 0..255}||p.evs.sum()>510->"The source EV data exceeds Generation 5 limits."
         p.ball !in 1..25->"Ball ID ${p.ball} has no verified Generation 5 mapping."
@@ -12045,11 +12047,12 @@ class MainActivity : Activity() {
 
     private fun buildGen4ToGen5Pk5(
         raw:ByteArray,p:PokemonEntry,destination:ByteArray,meta:Gen3ToGen4Meta,
-        validateGen5Destination:Boolean=true,verifyExactNative:Boolean=false
+        validateGen5Destination:Boolean=true,verifyExactNative:Boolean=false,
+        allowNativeGen3CurrentPp64:Boolean=false
     ):ByteArray{
         require(raw.size==136){pk5ConversionMessage(0)}
         if(validateGen5Destination)detectGen5Profile(destination)?:error(pk5ConversionMessage(1))
-        gen4ToGen5PreflightRejection(p)?.let{error(it)}
+        gen4ToGen5PreflightRejection(p,allowNativeGen3CurrentPp64)?.let{error(it)}
         require(gen4CompatibleOriginTitle(p.originGame)!=null){"The source origin game ID ${p.originGame} is not a documented native Generation 3–4 title."}
         require(meta.abilityId==p.ability){pk5ConversionMessage(2)}
         require(gen3TransferGender(p,meta.genderRate)==p.gender){pk5ConversionMessage(3)}
@@ -12191,7 +12194,7 @@ class MainActivity : Activity() {
                     val plan=p.gen3Plan?:error("The reviewed Gen 3 conversion plan is unavailable.")
                     val bridge=buildGen3ToGen4Pk4(bank,p.source,original,plan,false,true)
                     val bridgeSource=parsePk4(bridge,false)?:error("The verified PK4 conversion bridge could not be reopened.")
-                    buildGen4ToGen5Pk5(bridge,bridgeSource,original,p.meta,verifyExactNative=true)
+                    buildGen4ToGen5Pk5(bridge,bridgeSource,original,p.meta,verifyExactNative=true,allowNativeGen3CurrentPp64=true)
                 }
                 4->{
                     val source=parsePk4(bank,false)?:error("The PK4 Bank record is invalid.")
@@ -48950,7 +48953,7 @@ class MainActivity : Activity() {
             }
             val bridgeSource=parsePk4(bridge,false)
                 ?:return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 5","The conversion bridge could not be reopened.")
-            val pk5=try{buildGen4ToGen5Pk5(bridge,bridgeSource,destination,meta,verifyExactNative=true)}catch(e:Exception){
+            val pk5=try{buildGen4ToGen5Pk5(bridge,bridgeSource,destination,meta,verifyExactNative=true,allowNativeGen3CurrentPp64=true)}catch(e:Exception){
                 return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 5 blocked",(e.message?:"No safe native PK5 mapping is available.")+"\n\nNothing was changed.")
             }
             val converted=parsePk5(pk5,false)
@@ -49081,7 +49084,7 @@ class MainActivity : Activity() {
                 }
                 val bridge4=parsePk4(pk4,false)
                     ?:return@loadGen3ToGen7TransferMetaAsync showDialog("Gen 3 → Gen 6","The PK4 conversion bridge could not be reopened.")
-                val pk5=try{buildGen4ToGen5Pk5(pk4,bridge4,destination,meta5,validateGen5Destination=false,verifyExactNative=true)}catch(e:Exception){
+                val pk5=try{buildGen4ToGen5Pk5(pk4,bridge4,destination,meta5,validateGen5Destination=false,verifyExactNative=true,allowNativeGen3CurrentPp64=true)}catch(e:Exception){
                     return@loadGen3ToGen7TransferMetaAsync showDialog("Gen 3 → Gen 6 blocked",e.message?:"The PK5 conversion bridge could not be prepared.")
                 }
                 val bridge5=parsePk5(pk5,false)
