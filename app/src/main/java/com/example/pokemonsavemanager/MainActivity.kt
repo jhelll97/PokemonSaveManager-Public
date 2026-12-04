@@ -1,5 +1,9 @@
 package com.example.pokemonsavemanager
 
+internal fun gen5OlderMoveLegaliseReason(targetGeneration: Int, maxMove: Int, move: Int, pp: Int): String =
+    if (move in 1..maxMove) "current PP $pp is outside the native 0–63 range"
+    else "move #$move has no native Generation $targetGeneration ID"
+
 import android.app.Activity
 import android.app.AlertDialog
 import android.os.Bundle
@@ -12774,8 +12778,7 @@ class MainActivity : Activity() {
             val removalReview=buildString{
                 append("Explicit PSE Legalise review. Generation 1 cannot represent the following exact Gen 5 move entries, so conversion remains blocked unless you accept removing exactly these entries:\n\n")
                 movePlan.removed.forEach{removed->
-                    val reason=if(removed.move in 1..movePlan.maxMove)"current PP ${removed.pp} is outside the native 0–63 range" else "move #${removed.move} has no native Generation 1 ID"
-                    append("• Source slot ${removed.sourceSlot+1}: move #${removed.move}, PP ${removed.pp}, PP Ups ${removed.ppUps} — $reason\n")
+                    append("• Source slot ${removed.sourceSlot+1}: move #${removed.move}, PP ${removed.pp}, PP Ups ${removed.ppUps} — ${gen5OlderMoveLegaliseReason(1,movePlan.maxMove,removed.move,removed.pp)}\n")
                 }
                 append("\nFinal native Generation 1 move slots after compacting the remaining moves:\n")
                 movePlan.destinationMoves.indices.forEach{i->
@@ -13156,8 +13159,7 @@ class MainActivity : Activity() {
             val removalReview=buildString{
                 append("Explicit PSE Legalise review. Generation 2 cannot represent the following exact Gen 5 move entries, so conversion remains blocked unless you accept removing exactly these entries:\n\n")
                 movePlan.removed.forEach{removed->
-                    val reason=if(removed.move in 1..movePlan.maxMove)"current PP ${removed.pp} is outside the native 0–63 range" else "move #${removed.move} has no native Generation 2 ID"
-                    append("• Source slot ${removed.sourceSlot+1}: move #${removed.move}, PP ${removed.pp}, PP Ups ${removed.ppUps} — $reason\n")
+                    append("• Source slot ${removed.sourceSlot+1}: move #${removed.move}, PP ${removed.pp}, PP Ups ${removed.ppUps} — ${gen5OlderMoveLegaliseReason(2,movePlan.maxMove,removed.move,removed.pp)}\n")
                 }
                 append("\nFinal native Generation 2 move slots after compacting the remaining moves:\n")
                 movePlan.destinationMoves.indices.forEach{i->
