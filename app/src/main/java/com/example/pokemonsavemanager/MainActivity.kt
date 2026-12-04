@@ -1,9 +1,5 @@
 package com.example.pokemonsavemanager
 
-internal fun gen5OlderMoveLegaliseReason(targetGeneration: Int, maxMove: Int, move: Int, pp: Int): String =
-    if (move in 1..maxMove) "current PP $pp is outside the native 0–63 range"
-    else "move #$move has no native Generation $targetGeneration ID"
-
 import android.app.Activity
 import android.app.AlertDialog
 import android.os.Bundle
@@ -30,6 +26,11 @@ import java.util.Date
 import java.util.Locale
 import org.json.JSONObject
 import org.json.JSONArray
+
+internal fun gen5OlderMoveLegaliseReason(targetGeneration: Int, maxMove: Int, move: Int, pp: Int): String =
+    if (move in 1..maxMove) "current PP $pp is outside the native 0–63 range"
+    else "move #$move has no native Generation $targetGeneration ID"
+
 
 internal const val GEN7_PC_BOX_COUNT = 32
 internal const val GEN7_PC_SLOTS_PER_BOX = 30
