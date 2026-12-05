@@ -2330,6 +2330,7 @@ private fun gen3ToGen7Pk7Mismatch(
         !movePp.contentEquals(built.expectedMovePp)->"move PP"
         !nativePpUps.contentEquals(ppUps)->"PP-Up data"
         (0 until 4).any{readPk6U16(verifiedRaw,0x6A+it*2)!=0}->"relearn moves"
+        readPk6U16(verifiedRaw,0x72)!=0->"Secret Super Training flags"
         !ivs.contentEquals(built.expectedIvs)->"IVs"
         ((ivWord ushr 30) and 1L)!=0L->"Egg flag"
         readPk6String(verifiedRaw,0x78,26)!=built.trainerName||
