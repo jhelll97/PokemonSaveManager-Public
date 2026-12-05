@@ -11,6 +11,21 @@ internal data class Gen3ToGen7TransferMeta(
     val baseFriendshipLegalised:Boolean=false
 )
 
+// PokeAPI pokemon_species.csv gender_rate for National species 1..386.
+// Values are the number of eighths female; -1 denotes a genderless species.
+private val gen3GenderRates = "1,1,1,1,1,1,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,8,8,8,0,0,0,6,6,6,6,6,6,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,2,2,4,4,4,2,2,2,2,2,2,4,4,4,4,4,4,4,4,4,4,4,4,-1,-1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,-1,-1,4,4,4,4,0,0,4,4,4,4,4,8,4,8,4,4,4,4,-1,-1,4,4,8,2,2,4,0,4,4,4,-1,1,1,1,1,-1,1,1,1,1,1,1,-1,-1,-1,4,4,4,-1,-1,1,1,1,1,1,1,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,6,6,1,1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,1,1,4,4,4,-1,4,4,4,4,4,4,4,6,6,4,4,4,4,4,4,4,4,4,4,4,6,4,4,4,4,4,4,4,4,4,4,-1,4,4,0,0,8,2,2,8,8,-1,-1,-1,4,4,4,-1,-1,-1,1,1,1,1,1,1,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,-1,4,4,4,2,2,6,4,6,6,4,4,4,4,4,4,4,4,4,4,4,0,8,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,-1,-1,4,4,4,4,-1,-1,1,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,1,6,4,4,4,-1,-1,-1,-1,-1,-1,8,0,-1,-1,-1,-1,-1".split(',').map { it.toInt() }.toIntArray()
+
+internal fun canonicalGen3GenderRate(species:Int):Int? =
+    gen3GenderRates.getOrNull(species-1)
+
+internal fun gen3TransferGender(p:MainActivity.PokemonEntry,genderRate:Int):Int{
+    if(genderRate<0)return 2
+    if(genderRate<=0)return 0
+    if(genderRate>=8)return 1
+    val threshold=(genderRate*32).coerceIn(1,255)
+    return if(((p.pid and 0xFF).toInt())<threshold)1 else 0
+}
+
 internal fun gen3CompatibleOriginTitle(id:Int):String?=when(id){
     1->"Pokémon Sapphire"
     2->"Pokémon Ruby"
@@ -119,6 +134,19 @@ internal fun gen3FindPidPreservingNatureGenderShinyAndAbilitySlot(
         }
     }
     return null
+}
+
+internal fun gen3ToGen4LegalisedPid(p:MainActivity.PokemonEntry,genderRate:Int):Long{
+    require(p.abilityNumber in 1..2){"The PK3 ability slot cannot be preserved."}
+    // PK3 stores gender through PID plus the species ratio; the parsed Bank
+    // entry intentionally has no standalone gender field. Derive the exact
+    // source gender before searching so Legalise never compares candidates
+    // against the parser's -1 placeholder.
+    val sourceGender=gen3TransferGender(p,genderRate)
+    return gen3FindPidPreservingNatureGenderShinyAndAbilitySlot(
+        p.tid,p.sid,p.nature,p.abilityNumber,p.shiny
+    ){lowByte->gen3TransferGender(p.copy(pid=lowByte.toLong()),genderRate)==sourceGender}
+        ?:error("No Generation 3 PID exists that simultaneously preserves nature, gender, shiny state and the saved ability slot.")
 }
 
 private val gen3AbilityNames="-------|STENCH|DRIZZLE|SPEED BOOST|BATTLE ARMOR|STURDY|DAMP|LIMBER|SAND VEIL|STATIC|VOLT ABSORB|WATER ABSORB|OBLIVIOUS|CLOUD NINE|COMPOUNDEYES|INSOMNIA|COLOR CHANGE|IMMUNITY|FLASH FIRE|SHIELD DUST|OWN TEMPO|SUCTION CUPS|INTIMIDATE|SHADOW TAG|ROUGH SKIN|WONDER GUARD|LEVITATE|EFFECT SPORE|SYNCHRONIZE|CLEAR BODY|NATURAL CURE|LIGHTNINGROD|SERENE GRACE|SWIFT SWIM|CHLOROPHYLL|ILLUMINATE|TRACE|HUGE POWER|POISON POINT|INNER FOCUS|MAGMA ARMOR|WATER VEIL|MAGNET PULL|SOUNDPROOF|RAIN DISH|SAND STREAM|PRESSURE|THICK FAT|EARLY BIRD|FLAME BODY|RUN AWAY|KEEN EYE|HYPER CUTTER|PICKUP|TRUANT|HUSTLE|CUTE CHARM|PLUS|MINUS|FORECAST|STICKY HOLD|SHED SKIN|GUTS|MARVEL SCALE|LIQUID OOZE|OVERGROW|BLAZE|TORRENT|SWARM|ROCK HEAD|DROUGHT|ARENA TRAP|VITAL SPIRIT|WHITE SMOKE|PURE POWER|SHELL ARMOR|CACOPHONY|AIR LOCK".split("|")

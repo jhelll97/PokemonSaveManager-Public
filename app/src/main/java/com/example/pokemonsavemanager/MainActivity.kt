@@ -47164,13 +47164,6 @@ class MainActivity : Activity() {
         }
     }
 
-    // PokeAPI pokemon_species.csv gender_rate for National species 1..386.
-    // Values are the number of eighths female; -1 denotes a genderless species.
-    private val gen3GenderRates = "1,1,1,1,1,1,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,8,8,8,0,0,0,6,6,6,6,6,6,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,2,2,4,4,4,2,2,2,2,2,2,4,4,4,4,4,4,4,4,4,4,4,4,-1,-1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,-1,-1,4,4,4,4,0,0,4,4,4,4,4,8,4,8,4,4,4,4,-1,-1,4,4,8,2,2,4,0,4,4,4,-1,1,1,1,1,-1,1,1,1,1,1,1,-1,-1,-1,4,4,4,-1,-1,1,1,1,1,1,1,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,6,6,1,1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,1,1,4,4,4,-1,4,4,4,4,4,4,4,6,6,4,4,4,4,4,4,4,4,4,4,4,6,4,4,4,4,4,4,4,4,4,4,-1,4,4,0,0,8,2,2,8,8,-1,-1,-1,4,4,4,-1,-1,-1,1,1,1,1,1,1,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,-1,4,4,4,2,2,6,4,6,6,4,4,4,4,4,4,4,4,4,4,4,0,8,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,-1,-1,4,4,4,4,-1,-1,1,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,1,6,4,4,4,-1,-1,-1,-1,-1,-1,8,0,-1,-1,-1,-1,-1".split(',').map { it.toInt() }.toIntArray()
-
-    private fun canonicalGen3GenderRate(species:Int):Int? =
-        gen3GenderRates.getOrNull(species-1)
-
     private fun gen3NicknamedStatus(p:PokemonEntry):String {
         if(p.nickname.isBlank()) return "No"
         // Gen 3's nickname text decoder is English-only; avoid comparing translated
@@ -47178,14 +47171,6 @@ class MainActivity : Activity() {
         if(p.language!=2) return "Unknown"
         val defaultName=canonicalGen3SpeciesName(p.species) ?: return "Unknown"
         return if(p.nickname.equals(defaultName,true)) "No" else "Yes"
-    }
-
-    private fun gen3TransferGender(p:PokemonEntry,genderRate:Int):Int{
-        if(genderRate<0)return 2
-        if(genderRate<=0)return 0
-        if(genderRate>=8)return 1
-        val threshold=(genderRate*32).coerceIn(1,255)
-        return if(((p.pid and 0xFF).toInt())<threshold)1 else 0
     }
 
     private fun forceGen7ShinyState(pidInput:Long,tid:Int,sid:Int,shinyWanted:Boolean):Long{
@@ -48664,20 +48649,6 @@ class MainActivity : Activity() {
         val planned=p.copy(pid=targetPid)
         return Gen3ToGen4Plan(meta,level,gen3TransferGender(planned,meta.genderRate),
             p.nickname.isNotBlank()&&!p.nickname.equals(defaultName,true),year,month,day,targetPid,allowPidLegalise&&targetPid!=p.pid)
-    }
-
-    private fun gen3ToGen4LegalisedPid(p:PokemonEntry,genderRate:Int):Long{
-        require(p.abilityNumber in 1..2){"The PK3 ability slot cannot be preserved."}
-        val requiredParity=p.abilityNumber-1
-        // PK3 stores gender through PID plus the species ratio; the parsed Bank
-        // entry intentionally has no standalone gender field. Derive the exact
-        // source gender before searching so Legalise never compares candidates
-        // against the parser's -1 placeholder.
-        val sourceGender=gen3TransferGender(p,genderRate)
-        return gen3FindPidPreservingNatureGenderShinyAndAbilitySlot(
-            p.tid,p.sid,p.nature,p.abilityNumber,p.shiny
-        ){lowByte->gen3TransferGender(p.copy(pid=lowByte.toLong()),genderRate)==sourceGender}
-            ?:error("No Generation 3 PID exists that simultaneously preserves nature, gender, shiny state and the saved ability slot.")
     }
 
     private fun gen2BankToGen4PpUps(raw:ByteArray):IntArray{
