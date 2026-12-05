@@ -2311,6 +2311,7 @@ private fun gen3ToGen7Pk7Mismatch(
         (verifiedRaw[0x15].toInt() and 0xFF)!=source.abilityNumber->"ability slot"
         readPk6U16(verifiedRaw,0x16)!=built.expectedMarkings||
             pokemon.markingValue!=built.expectedMarkings->"markings"
+        (verifiedRaw[0x2A].toInt() and 0xFF)!=0->"legacy markings byte"
         pid!=built.pid->"PID"
         (verifiedRaw[0x1C].toInt() and 0xFF)!=source.nature->"nature"
         ((genderForm ushr 1) and 3)!=built.expectedGender->"gender"
