@@ -2319,6 +2319,7 @@ private fun gen3ToGen7Pk7Mismatch(
         (genderForm and 1)!=(if(source.fatefulEncounter)1 else 0)||
             pokemon.fatefulEncounter!=source.fatefulEncounter->"fateful encounter flag"
         !evs.contentEquals(built.expectedEvs)->"EVs"
+        (0 until 6).any{(verifiedRaw[0x24+it].toInt() and 0xFF)!=0}->"contest stats"
         (verifiedRaw[0x2B].toInt() and 0xFF)!=
             ((source.pokerusStrain shl 4) or source.pokerusDays)->"Pokérus"
         readPk6String(verifiedRaw,0x40,26)!=built.expectedNickname->"nickname"
