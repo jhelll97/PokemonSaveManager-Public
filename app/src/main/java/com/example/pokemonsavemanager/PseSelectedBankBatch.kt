@@ -2125,6 +2125,7 @@ internal fun encryptPk6Bytes(decrypted:ByteArray,storedSize:Int):ByteArray {
 
 internal data class BuiltGen3ToGen7Pk7(
     val encrypted:ByteArray,
+    val encryptionConstant:Long,
     val pid:Long,
     val customNickname:Boolean,
     val expectedNickname:String,
@@ -2199,7 +2200,8 @@ internal fun buildGen3ToGen7Pk7Bytes(
         "PSE could not represent the loaded Generation 7 trainer gender exactly."
     }
     val pk=ByteArray(storedSize)
-    writeGen1ToGen4U32(pk,0x00,randomU32(java.security.SecureRandom()))
+    val encryptionConstant=randomU32(java.security.SecureRandom())
+    writeGen1ToGen4U32(pk,0x00,encryptionConstant)
     writeGen1ToGen4U16(pk,0x04,0)
     writeGen1ToGen4U16(pk,0x08,source.species)
     writeGen1ToGen4U16(pk,0x0A,0)
@@ -2263,7 +2265,7 @@ internal fun buildGen3ToGen7Pk7Bytes(
     pk[0xE3]=source.language.toByte()
     updateChecksum(pk)
     return BuiltGen3ToGen7Pk7(
-        encrypt(pk),pid,custom,expectedNickname,expectedMoves,expectedMovePp,
+        encrypt(pk),encryptionConstant,pid,custom,expectedNickname,expectedMoves,expectedMovePp,
         expectedEvs,expectedIvs,expectedGender,trainerName,baseFriendship,
         abilityId,expectedMarkings,handlerGender,metYear,metMonth,metDay
     )
@@ -2297,6 +2299,7 @@ private fun gen3ToGen7Pk7Mismatch(
     }
     return when {
         !pokemon.checksumValid||readPk6U16(verifiedRaw,0x06)!=checksum->"PK7 checksum"
+        readPk6U32(verifiedRaw,0x00)!=built.encryptionConstant->"Encryption Constant"
         readPk6U16(verifiedRaw,0x04)!=0->"sanity field"
         readPk6U16(verifiedRaw,0x08)!=source.species->"species"
         readPk6U16(verifiedRaw,0x0A)!=0->"held item"
