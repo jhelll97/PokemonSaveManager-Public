@@ -48674,22 +48674,10 @@ class MainActivity : Activity() {
         // source gender before searching so Legalise never compares candidates
         // against the parser's -1 placeholder.
         val sourceGender=gen3TransferGender(p,genderRate)
-        if(p.shiny){
-            for(low in 0..0xFFFF)if((low and 1)==requiredParity)for(shinyValue in 0..7){
-                val high=(p.tid xor p.sid xor low xor shinyValue) and 0xFFFF
-                val pid=((high.toLong() shl 16) or low.toLong()) and 0xFFFFFFFFL
-                if((pid%25L).toInt()==p.nature&&gen3TransferGender(p.copy(pid=pid),genderRate)==sourceGender)return pid
-            }
-        }else{
-            var pid=(p.pid+25L) and 0xFFFFFFFFL
-            for(i in 0..200000){
-                val value=pid.toInt()
-                val shinyValue=p.tid xor p.sid xor (value and 0xFFFF) xor ((value ushr 16) and 0xFFFF)
-                if((pid%25L).toInt()==p.nature&&(value and 1)==requiredParity&&shinyValue>=8&&gen3TransferGender(p.copy(pid=pid),genderRate)==sourceGender)return pid
-                pid=(pid+50L) and 0xFFFFFFFFL
-            }
-        }
-        error("PSE could not find a PID that preserves nature, gender, shiny state and the saved ability slot.")
+        return gen3FindPidPreservingNatureGenderShinyAndAbilitySlot(
+            p.tid,p.sid,p.nature,p.abilityNumber,p.shiny
+        ){lowByte->gen3TransferGender(p.copy(pid=lowByte.toLong()),genderRate)==sourceGender}
+            ?:error("No Generation 3 PID exists that simultaneously preserves nature, gender, shiny state and the saved ability slot.")
     }
 
     private fun gen2BankToGen4PpUps(raw:ByteArray):IntArray{
