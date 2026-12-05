@@ -22,7 +22,10 @@ internal fun gen3TransferGender(p:MainActivity.PokemonEntry,genderRate:Int):Int{
     if(genderRate<0)return 2
     if(genderRate<=0)return 0
     if(genderRate>=8)return 1
-    val threshold=(genderRate*32).coerceIn(1,255)
+    // Generation 3 stores the common mixed-gender cutoffs as 31, 63, 127
+    // and 191. PokeAPI exposes those ratios as eighths, so rate * 32 is one
+    // byte too high at each boundary PID. Keep the native 87.5% cutoff too.
+    val threshold=when(genderRate){7->225;else->(genderRate*32-1).coerceIn(1,254)}
     return if(((p.pid and 0xFF).toInt())<threshold)1 else 0
 }
 
