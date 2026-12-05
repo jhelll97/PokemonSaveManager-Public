@@ -2337,6 +2337,8 @@ private fun gen3ToGen7Pk7Mismatch(
             handlerName!=built.trainerName->"current handler name"
         (verifiedRaw[0x92].toInt() and 0xFF)!=built.handlerGender->"current handler gender"
         (verifiedRaw[0x93].toInt() and 0xFF)!=1->"current handler"
+        (0x94 until 0xA2).any{(verifiedRaw[it].toInt() and 0xFF)!=0}->
+            "geographic history"
         (verifiedRaw[0xA2].toInt() and 0xFF)!=built.baseFriendship->"current handler friendship"
         readPk6String(verifiedRaw,0xB0,26)!=source.otName->"Original Trainer name"
         (verifiedRaw[0xCA].toInt() and 0xFF)!=source.friendship->"Original Trainer friendship"
