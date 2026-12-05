@@ -2299,6 +2299,7 @@ private fun gen3ToGen7Pk7Mismatch(
         !pokemon.checksumValid||readPk6U16(verifiedRaw,0x06)!=checksum->"PK7 checksum"
         readPk6U16(verifiedRaw,0x04)!=0->"sanity field"
         readPk6U16(verifiedRaw,0x08)!=source.species->"species"
+        readPk6U16(verifiedRaw,0x0A)!=0->"held item"
         readPk6U16(verifiedRaw,0x0C)!=source.tid->"Trainer ID"
         readPk6U16(verifiedRaw,0x0E)!=source.sid->"Secret ID"
         shiny!=source.shiny->"shiny state"
