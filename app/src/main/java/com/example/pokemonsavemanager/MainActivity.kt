@@ -48731,7 +48731,13 @@ class MainActivity : Activity() {
                 }.show()
             return
         }
+        val abilityReview=reviewPseGen3AbilitySlot(4,source,shown,sourceBinding,bank){reviewed->
+            prepareGen3ToGen4Transfer(bankFile,reviewed,legalisePid,legaliseBall)
+        }?:return
+        val abilitySlotLegalised=abilityReview.legalised
         val conversionSource=(if(legaliseBall)source.copy(ball=4) else source).copy(
+            ability=abilityReview.abilityId,
+            abilityNumber=abilityReview.destinationSlot,
             fatefulEncounter=sourceFateful
         )
         val needsPidLegalise=((conversionSource.pid.toInt() and 1)+1)!=conversionSource.abilityNumber
@@ -48775,7 +48781,7 @@ class MainActivity : Activity() {
             }
             val converted=parsePk4(pk4,false)?:return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 4","The PK4 conversion could not be prepared.")
             val prepared=Gen3Gen4Prepared(
-                canonical,bank,source,conversionSource,sourceBinding.withReviewTag(if(legaliseBall)4 else 0),destination,plan,pk4,converted,
+                canonical,bank,source,conversionSource,sourceBinding.withReviewTag((if(abilitySlotLegalised)2 else 0)or(if(legaliseBall)4 else 0)),destination,plan,pk4,converted,
                 file,openedUri,openedLabel
             )
             val originTitle=gen3CompatibleOriginTitle(conversionSource.originGame)?:return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 4 blocked","The source origin is no longer a documented native Generation 3 title. Nothing was changed.")

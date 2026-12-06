@@ -30,7 +30,7 @@ internal fun buildPseGen3ToGen4Review(
     append("Origin preserved: $originTitle (ID ${conversionSource.originGame}).\n")
     if(pidLegalised)append("PID: ${"%08X".format(conversionSource.pid)} → ${"%08X".format(plan.pid)}. The saved ability slot, nature, gender and shiny state are preserved.\n")
     append('\n')
-    append(pseGen3AbilityReviewLine(source,plan.meta.abilityId,4))
+    append(pseGen3AbilityReviewLine(source,plan.meta.abilityId,4,conversionSource.abilityNumber))
     append(pseGen3ToGen4MarkingReviewLine(source.markingValue))
     append("Level: ${plan.level}, derived from the preserved EXP.\n")
     append("Required migration difference: Gen 3 met location $oldMet becomes Gen 4 Pal Park location #55 with migration date 20${plan.metYear.toString().padStart(2,'0')}-${plan.metMonth.toString().padStart(2,'0')}-${plan.metDay.toString().padStart(2,'0')}.\n\n")

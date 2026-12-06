@@ -116,7 +116,19 @@ internal fun bindGen3ToGen4ReviewedBallSource(
         }
         fresh.ball
     }
-    return fresh.copy(ball=ball,fatefulEncounter=reviewed.fatefulEncounter)
+    val ability=canonicalGen3AbilityId(fresh.species,fresh.abilityNumber)
+        ?:error("The exact PK3 species and saved ability slot no longer have a canonical Generation 3 ability.")
+    val destinationSlot=canonicalGen3DestinationAbilitySlot(fresh.species,fresh.abilityNumber)
+        ?:error("The exact PK3 species no longer has a reviewed canonical destination ability slot.")
+    val abilityLegalised=destinationSlot!=fresh.abilityNumber
+    require(((sourceBinding.reviewTag()and 2)!=0)==abilityLegalised&&
+        reviewed.ability==ability&&reviewed.abilityNumber==destinationSlot){
+        "The explicit Gen 3 ability-slot Legalise choice no longer matches the reviewed conversion."
+    }
+    return fresh.copy(
+        ball=ball,ability=ability,abilityNumber=destinationSlot,
+        fatefulEncounter=reviewed.fatefulEncounter
+    )
 }
 
 internal fun gen4EncodeChar(c:Char):Int? = when(c){

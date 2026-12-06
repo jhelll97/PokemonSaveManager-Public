@@ -68,7 +68,7 @@ internal fun MainActivity.showPseGen3ToGen4DestinationReview(
         append(destinationLabel).append(" The slot is structurally empty; existing and nonzero destination records remain unchanged.\n\n")
         append(pseGen3BallReviewLine(originalSource.ball,conversionSource.ball,4))
         append(pidLine).append('\n')
-        append(pseGen3AbilityReviewLine(originalSource,converted.ability,4))
+        append(pseGen3AbilityReviewLine(originalSource,converted.ability,4,conversionSource.abilityNumber))
         append(pseGen3ToGen4MarkingReviewLine(originalSource.markingValue))
         append("The previously reviewed Pal Park location, migration date, represented fields, Pokédex update and checksum scope are unchanged. Cancel leaves the exact Bank record and destination byte-for-byte unchanged.\n\n")
         append("This is a PSE conversion using Gen 4-compatible migration semantics, not an in-game trade or a claim of official transfer provenance. The exact Gen 3 Bank record remains until the chosen PK4, retained recovery data, Pokédex state, checksums and reopened destination all verify.")
