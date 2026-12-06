@@ -23,7 +23,19 @@ internal fun gen3ForwardReviewedBallMatches(
     reviewedBall:Int,
     sourceBinding:PseBankSourceBinding?
 ):Boolean=originalBall==reviewedBall||
-    (sourceBinding?.reviewTag()==4&&originalBall==0&&reviewedBall==4)
+    ((sourceBinding?.reviewTag()?:0)and 4)!=0&&originalBall==0&&reviewedBall==4
+
+internal fun gen3ForwardReviewedPidMatches(
+    originalPid:Long,
+    reviewedPid:Long,
+    abilityNumber:Int,
+    sourceBinding:PseBankSourceBinding?
+):Boolean{
+    val needsLegalise=((originalPid.toInt()and 1)+1)!=abilityNumber
+    val accepted=((sourceBinding?.reviewTag()?:0)and 1)!=0
+    return needsLegalise==accepted&&(!needsLegalise||
+        (reviewedPid!=originalPid&&((reviewedPid.toInt()and 1)+1)==abilityNumber))
+}
 
 // PokeAPI pokemon_species.csv gender_rate for National species 1..386.
 // Values are the number of eighths female; -1 denotes a genderless species.
@@ -67,7 +79,7 @@ internal fun bindGen3ToGen4ReviewedBallSource(
     require(freshFatefulEncounter==reviewed.fatefulEncounter){
         "The selected Gen 3 event marker changed after review."
     }
-    val ball=if(sourceBinding.reviewTag()==4){
+    val ball=if((sourceBinding.reviewTag()and 4)!=0){
         require(original.ball==0&&reviewed.ball==4){
             "The explicit Gen 3 ball Legalise choice no longer matches the reviewed conversion."
         }

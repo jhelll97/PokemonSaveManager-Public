@@ -13648,7 +13648,8 @@ class MainActivity : Activity() {
                     require(source.checksumValid&&source.pid==p.source.pid&&source.species==p.source.species&&
                         source.tid==p.source.tid&&source.sid==p.source.sid&&
                         gen3FatefulEncounter(bank)==p.source.fatefulEncounter&&
-                        gen3ForwardReviewedBallMatches(source.ball,p.source.ball,p.sourceBinding)){
+                        gen3ForwardReviewedBallMatches(source.ball,p.source.ball,p.sourceBinding)&&
+                        gen3ForwardReviewedPidMatches(source.pid,p.converted.pid,source.abilityNumber,p.sourceBinding)){
                         "The selected PK3 no longer matches the reviewed Pokémon."
                     }
                     sourcePpUps=gen3MovePpUps(bank);p.pk6
@@ -49068,7 +49069,7 @@ class MainActivity : Activity() {
                     sourceGeneration=3,bankFile=selected,bankBytes=bank,source=conversionSource,
                     destination=destination,trainer=trainer,pk6=pk6,converted=converted,
                     destinationFile=file,sourceUri=openedUri,sourceLabel=openedLabel,
-                    sourceBinding=sourceBinding.withReviewTag(if(legaliseBall)4 else 0),originalSource=source
+                    sourceBinding=sourceBinding.withReviewTag((if(legalisePid)1 else 0)or(if(legaliseBall)4 else 0)),originalSource=source
                 )
                 val oldPid="%08X".format(source.pid);val newPid="%08X".format(converted.pid)
                 val pidNote=if(source.pid==converted.pid)"PID remains $oldPid." else

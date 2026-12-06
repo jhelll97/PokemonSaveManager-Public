@@ -41,7 +41,7 @@ internal class PseBankDestinationBinding private constructor(
     }
 
     fun withReviewTag(tag:Int):PseBankDestinationBinding{
-        require(tag==0||tag==4){"Unsupported PSE Bank review tag."}
+        require(tag in setOf(0,1,4,5)){"Unsupported PSE Bank review tag."}
         return PseBankDestinationBinding(
             file,identity,device,inode,parent,parentIdentity,parentDevice,parentInode,tag
         )
