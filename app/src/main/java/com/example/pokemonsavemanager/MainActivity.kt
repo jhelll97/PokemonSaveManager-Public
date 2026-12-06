@@ -13648,7 +13648,7 @@ class MainActivity : Activity() {
                     require(source.checksumValid&&source.pid==p.source.pid&&source.species==p.source.species&&
                         source.tid==p.source.tid&&source.sid==p.source.sid&&
                         gen3FatefulEncounter(bank)==p.source.fatefulEncounter&&
-                        gen3ToGen6ReviewedBallMatches(source.ball,p.source.ball,p.sourceBinding)){
+                        gen3ForwardReviewedBallMatches(source.ball,p.source.ball,p.sourceBinding)){
                         "The selected PK3 no longer matches the reviewed Pokémon."
                     }
                     sourcePpUps=gen3MovePpUps(bank);p.pk6
@@ -49362,7 +49362,7 @@ class MainActivity : Activity() {
             }
             val converted=parsePk6(pk7,0,PK6_STORED_SIZE,false,807)
                 ?:return@loadGen3ToGen7TransferMetaAsync showDialog("Gen 3 → Gen 7","The prepared PK7 could not be reopened.")
-            val prepared=Gen3Gen7Prepared(selected,bank,source,conversionSource,destination,trainer,meta,pk7,converted,file,openedUri,openedLabel,sourceBinding)
+            val prepared=Gen3Gen7Prepared(selected,bank,source,conversionSource,destination,trainer,meta,pk7,converted,file,openedUri,openedLabel,sourceBinding.withReviewTag(if(legaliseBall)4 else 0))
             val preview=buildPseGen3ToGen7Review(source,conversionSource,converted,meta.speciesName,meta.abilityId,meta.baseFriendship,meta.baseFriendshipLegalised,trainer.trainerName,trainer.gender)
             AlertDialog.Builder(this).setTitle("${source.nickname.ifBlank{meta.speciesName}} • Gen 3 → Gen 7")
                 .setMessage(preview).setNegativeButton("Cancel",null)
@@ -49416,7 +49416,7 @@ class MainActivity : Activity() {
                 source.abilityNumber==p.source.abilityNumber&&
                 canonicalGen3AbilityId(source.species,source.abilityNumber)==p.meta.abilityId&&
                 gen3FatefulEncounter(bank)==p.source.fatefulEncounter&&
-                (source.ball==p.source.ball||(source.ball==0&&p.source.ball==4))){
+                gen3ForwardReviewedBallMatches(source.ball,p.source.ball,p.sourceBinding)){
                 "The source PK3 no longer matches the reviewed Pokémon."
             }
             val pk7=p.pk7

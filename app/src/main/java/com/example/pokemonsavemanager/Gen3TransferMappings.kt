@@ -18,7 +18,7 @@ internal val pseGen3Orders = arrayOf(
     "MGAE","MGEA","MAGE","MAEG","MEGA","MEAG"
 )
 
-internal fun gen3ToGen6ReviewedBallMatches(
+internal fun gen3ForwardReviewedBallMatches(
     originalBall:Int,
     reviewedBall:Int,
     sourceBinding:PseBankSourceBinding?
