@@ -11,6 +11,13 @@ internal data class Gen3ToGen7TransferMeta(
     val baseFriendshipLegalised:Boolean=false
 )
 
+internal val pseGen3Orders = arrayOf(
+    "GAEM","GAME","GEAM","GEMA","GMAE","GMEA",
+    "AGEM","AGME","AEGM","AEMG","AMGE","AMEG",
+    "EGAM","EGMA","EAGM","EAMG","EMGA","EMAG",
+    "MGAE","MGEA","MAGE","MAEG","MEGA","MEAG"
+)
+
 // PokeAPI pokemon_species.csv gender_rate for National species 1..386.
 // Values are the number of eighths female; -1 denotes a genderless species.
 private val gen3GenderRates = "1,1,1,1,1,1,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,8,8,8,0,0,0,6,6,6,6,6,6,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,2,2,4,4,4,2,2,2,2,2,2,4,4,4,4,4,4,4,4,4,4,4,4,-1,-1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,-1,-1,4,4,4,4,0,0,4,4,4,4,4,8,4,8,4,4,4,4,-1,-1,4,4,8,2,2,4,0,4,4,4,-1,1,1,1,1,-1,1,1,1,1,1,1,-1,-1,-1,4,4,4,-1,-1,1,1,1,1,1,1,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,6,6,1,1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,1,1,4,4,4,-1,4,4,4,4,4,4,4,6,6,4,4,4,4,4,4,4,4,4,4,4,6,4,4,4,4,4,4,4,4,4,4,-1,4,4,0,0,8,2,2,8,8,-1,-1,-1,4,4,4,-1,-1,-1,1,1,1,1,1,1,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,-1,4,4,4,2,2,6,4,6,6,4,4,4,4,4,4,4,4,4,4,4,0,8,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,-1,-1,4,4,4,4,-1,-1,1,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,1,6,4,4,4,-1,-1,-1,-1,-1,-1,8,0,-1,-1,-1,-1,-1".split(',').map { it.toInt() }.toIntArray()
@@ -43,7 +50,7 @@ internal fun bindGen3ToGen4ReviewedBallSource(
     fresh:MainActivity.PokemonEntry,
     original:MainActivity.PokemonEntry,
     reviewed:MainActivity.PokemonEntry,
-    ballLegalised:Boolean,
+    sourceBinding:PseBankSourceBinding,
     freshFatefulEncounter:Boolean?
 ):MainActivity.PokemonEntry{
     require(fresh.checksumValid&&fresh.pid==original.pid&&fresh.species==original.species&&
@@ -53,7 +60,7 @@ internal fun bindGen3ToGen4ReviewedBallSource(
     require(freshFatefulEncounter==reviewed.fatefulEncounter){
         "The selected Gen 3 event marker changed after review."
     }
-    val ball=if(ballLegalised){
+    val ball=if(sourceBinding.reviewTag()==4){
         require(original.ball==0&&reviewed.ball==4){
             "The explicit Gen 3 ball Legalise choice no longer matches the reviewed conversion."
         }

@@ -4529,13 +4529,6 @@ class MainActivity : Activity() {
         return sb.toString().trim().trimEnd('·')
     }
 
-    private val gen3Orders = arrayOf(
-        "GAEM","GAME","GEAM","GEMA","GMAE","GMEA",
-        "AGEM","AGME","AEGM","AEMG","AMGE","AMEG",
-        "EGAM","EGMA","EAGM","EAMG","EMGA","EMAG",
-        "MGAE","MGEA","MAGE","MAEG","MEGA","MEAG"
-    )
-
     private fun gen3NationalSpecies(internal: Int): Int = when {
         internal in 1..251 -> internal
         // Ruby/Sapphire/Emerald/FRLG reserve 252..276 in the internal table.
@@ -4565,7 +4558,7 @@ class MainActivity : Activity() {
         var sum = 0
         for (i in 0 until 48 step 2) sum = (sum + readU16LE(dec, i)) and 0xFFFF
         val checksumOk = sum == readU16LE(data, offset + 0x1C)
-        val order = gen3Orders[(pid % 24L).toInt()]
+        val order = pseGen3Orders[(pid % 24L).toInt()]
         val blocks = HashMap<Char, ByteArray>()
         for (i in 0..3) blocks[order[i]] = dec.copyOfRange(i*12, i*12+12)
         val g = blocks['G'] ?: return null; val a = blocks['A'] ?: return null; val e = blocks['E'] ?: return null; val m = blocks['M'] ?: return null
@@ -11857,7 +11850,7 @@ class MainActivity : Activity() {
         m[0]=(((p.pokerusStrain and 0xF) shl 4) or (p.pokerusDays and 0xF)).toByte();m[1]=plan.metLocation.toByte()
         writeU16LE(m,2,(p.metLevel and 0x7F) or ((plan.originGame and 0xF) shl 7) or ((p.ball and 0xF) shl 11) or ((p.otGender and 1) shl 15))
         var ivWord=0L;for(i in 0..5)ivWord=ivWord or ((p.ivs[i].toLong() and 31L) shl(i*5));if(p.abilityNumber==2)ivWord=ivWord or 0x80000000L;writeU32LE(m,4,ivWord)
-        val order=gen3Orders[(p.pid%24L).toInt()];val plain=ByteArray(48);for(i in 0..3)(blocks[order[i]]!!).copyInto(plain,i*12)
+        val order=pseGen3Orders[(p.pid%24L).toInt()];val plain=ByteArray(48);for(i in 0..3)(blocks[order[i]]!!).copyInto(plain,i*12)
         var sum=0;for(i in 0 until 48 step 2)sum=(sum+readU16LE(plain,i)) and 0xFFFF;writeU16LE(out,0x1C,sum)
         val key=(p.pid xor (((p.sid.toLong() and 0xFFFFL) shl 16) or (p.tid.toLong() and 0xFFFFL))).toInt();var x=0
         while(x<48){writeU32LE(plain,x,(readU32LE(plain,x).toInt() xor key).toLong() and 0xFFFFFFFFL);x+=4};plain.copyInto(out,0x20)
@@ -20455,7 +20448,7 @@ class MainActivity : Activity() {
             ivWord=ivWord or ((review.ivs[i].toLong() and 31L) shl (i*5))
         if((review.pid and 1L)!=0L)ivWord=ivWord or 0x80000000L
         writeU32LE(m,4,ivWord)
-        val order=gen3Orders[(review.pid%24L).toInt()]
+        val order=pseGen3Orders[(review.pid%24L).toInt()]
         val plain=ByteArray(48)
         for(i in 0..3)(blocks[order[i]]!!).copyInto(plain,i*12)
         var checksum=0
@@ -21018,7 +21011,7 @@ class MainActivity : Activity() {
             ivWord=ivWord or ((review.ivs[i].toLong() and 31L) shl (i*5))
         if((review.pid and 1L)!=0L)ivWord=ivWord or 0x80000000L
         writeU32LE(m,4,ivWord)
-        val order=gen3Orders[(review.pid%24L).toInt()]
+        val order=pseGen3Orders[(review.pid%24L).toInt()]
         val plain=ByteArray(48)
         for(i in 0..3)(blocks[order[i]]!!).copyInto(plain,i*12)
         var checksum=0
@@ -23794,7 +23787,7 @@ class MainActivity : Activity() {
             ivWord=ivWord or ((review.ivs[i].toLong() and 31L) shl (i*5))
         if((review.pid and 1L)!=0L)ivWord=ivWord or 0x80000000L
         writeU32LE(m,4,ivWord)
-        val order=gen3Orders[(review.pid%24L).toInt()]
+        val order=pseGen3Orders[(review.pid%24L).toInt()]
         val plain=ByteArray(48)
         for(i in 0..3)(blocks[order[i]]!!).copyInto(plain,i*12)
         var checksum=0
@@ -30527,7 +30520,7 @@ class MainActivity : Activity() {
             ivWord=ivWord or ((review.ivs[i].toLong() and 31L) shl (i*5))
         if((review.pid and 1L)!=0L)ivWord=ivWord or 0x80000000L
         writeU32LE(m,4,ivWord)
-        val order=gen3Orders[(review.pid%24L).toInt()]
+        val order=pseGen3Orders[(review.pid%24L).toInt()]
         val plain=ByteArray(48)
         for(i in 0..3)(blocks[order[i]]!!).copyInto(plain,i*12)
         var checksum=0
@@ -32695,7 +32688,7 @@ class MainActivity : Activity() {
             ivWord=ivWord or ((review.ivs[i].toLong() and 31L) shl (i*5))
         if((review.pid and 1L)!=0L)ivWord=ivWord or 0x80000000L
         writeU32LE(m,4,ivWord)
-        val order=gen3Orders[(review.pid%24L).toInt()]
+        val order=pseGen3Orders[(review.pid%24L).toInt()]
         val plain=ByteArray(48)
         for(i in 0..3)(blocks[order[i]]!!).copyInto(plain,i*12)
         var checksum=0
@@ -39429,7 +39422,7 @@ class MainActivity : Activity() {
         val enc=out.copyOfRange(0x20,0x50); val oldKey=(oldPid xor oldOid).toInt(); val dec=enc.copyOf()
         var x=0
         while(x<48){val n=readU32LE(dec,x).toInt() xor oldKey;writeU32LE(dec,x,n.toLong() and 0xFFFFFFFFL);x+=4}
-        val oldOrder=gen3Orders[(oldPid%24L).toInt()]; val blocks=HashMap<Char,ByteArray>()
+        val oldOrder=pseGen3Orders[(oldPid%24L).toInt()]; val blocks=HashMap<Char,ByteArray>()
         for(i in 0..3) blocks[oldOrder[i]]=dec.copyOfRange(i*12,i*12+12)
         val g=blocks['G']!!;val a=blocks['A']!!;val e=blocks['E']!!;val m=blocks['M']!!
         writeU16LE(g,2,v.held);writeU32LE(g,4,v.exp);g[9]=v.friendship.toByte()
@@ -39442,7 +39435,7 @@ class MainActivity : Activity() {
         writeU32LE(m,4,ivw)
         writeU32LE(out,0,newPid);writeU16LE(out,4,v.tid);writeU16LE(out,6,v.sid)
         writeGen3Text(out,8,10,v.nickname);writeGen3Text(out,0x14,7,v.ot)
-        val newOrder=gen3Orders[(newPid%24L).toInt()]; val plain=ByteArray(48)
+        val newOrder=pseGen3Orders[(newPid%24L).toInt()]; val plain=ByteArray(48)
         for(i in 0..3)(blocks[newOrder[i]]!!).copyInto(plain,i*12)
         var sum=0;for(i in 0 until 48 step 2)sum=(sum+readU16LE(plain,i)) and 0xFFFF;writeU16LE(out,0x1C,sum)
         val oid=((v.sid.toLong() and 0xFFFFL) shl 16) or (v.tid.toLong() and 0xFFFFL); val key=(newPid xor oid).toInt()
@@ -47208,7 +47201,7 @@ class MainActivity : Activity() {
         val dec=raw.copyOfRange(0x20,0x50)
         var x=0
         while(x<48){val v=readU32LE(dec,x).toInt() xor key;writeU32LE(dec,x,v.toLong() and 0xFFFFFFFFL);x+=4}
-        val order=gen3Orders[(pid%24L).toInt()]
+        val order=pseGen3Orders[(pid%24L).toInt()]
         val gi=order.indexOf('G')
         if(gi<0)return IntArray(4)
         val packed=dec[gi*12+8].toInt() and 0xFF
@@ -47221,7 +47214,7 @@ class MainActivity : Activity() {
         val dec=raw.copyOfRange(0x20,0x50)
         var x=0
         while(x<48){val v=readU32LE(dec,x).toInt() xor key;writeU32LE(dec,x,v.toLong() and 0xFFFFFFFFL);x+=4}
-        val mi=gen3Orders[(pid%24L).toInt()].indexOf('M')
+        val mi=pseGen3Orders[(pid%24L).toInt()].indexOf('M')
         if(mi<0)return null
         return ((readU32LE(dec,mi*12+8) ushr 31) and 1L)!=0L
     }
@@ -48540,7 +48533,7 @@ class MainActivity : Activity() {
 
     internal data class Gen3ToGen4Plan(
         val meta:Gen3ToGen4Meta,val level:Int,val gender:Int,val customNickname:Boolean,
-        val metYear:Int,val metMonth:Int,val metDay:Int,val pid:Long,val legaliseFlags:Int
+        val metYear:Int,val metMonth:Int,val metDay:Int,val pid:Long,val pidLegalised:Boolean
     )
 
     internal data class Gen3Gen4Prepared(
@@ -48662,8 +48655,7 @@ class MainActivity : Activity() {
         val targetPid=if(allowPidLegalise&&((p.pid.toInt() and 1)+1)!=p.abilityNumber)gen3ToGen4LegalisedPid(p,meta.genderRate)else p.pid
         val planned=p.copy(pid=targetPid)
         return Gen3ToGen4Plan(meta,level,gen3TransferGender(planned,meta.genderRate),
-            p.nickname.isNotBlank()&&!p.nickname.equals(defaultName,true),year,month,day,targetPid,
-            if(allowPidLegalise&&targetPid!=p.pid)1 else 0)
+            p.nickname.isNotBlank()&&!p.nickname.equals(defaultName,true),year,month,day,targetPid,allowPidLegalise&&targetPid!=p.pid)
     }
 
     private fun gen2BankToGen4PpUps(raw:ByteArray):IntArray{
@@ -48683,9 +48675,9 @@ class MainActivity : Activity() {
     ):ByteArray{
         require(raw.size==80){"The preserved Gen 3 Bank record has an unexpected size."}
         if(validateGen4Destination)detectGen4Profile(destination)?:error("A valid Generation 4 destination save is required.")
-        gen3ToGen4PreflightRejection(p,(plan.legaliseFlags and 1)!=0)?.let{error(it)}
+        gen3ToGen4PreflightRejection(p,plan.pidLegalised)?.let{error(it)}
         require(gen3CompatibleOriginTitle(p.originGame)!=null){"The source origin game ID ${p.originGame} is not a documented native Generation 3 title."}
-        require(plan==makeGen3ToGen4PlanWithDate(p,plan.meta,plan.metYear,plan.metMonth,plan.metDay,(plan.legaliseFlags and 1)!=0).copy(legaliseFlags=plan.legaliseFlags)){
+        require(plan==makeGen3ToGen4PlanWithDate(p,plan.meta,plan.metYear,plan.metMonth,plan.metDay,plan.pidLegalised)){
             "The prepared conversion plan no longer matches this PK3."
         }
         val out=ByteArray(136)
@@ -48802,9 +48794,7 @@ class MainActivity : Activity() {
             if(loading.isShowing)loading.dismiss()
             if(!snapshotsMatch())return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 4","The destination or Bank record changed during preparation. Nothing was changed.")
             if(meta==null)return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 4 blocked",(reason?:"Conversion metadata could not be verified.")+"\n\nThe Bank record and destination were left unchanged.")
-            val plan=try{makeGen3ToGen4Plan(conversionSource,meta,legalisePid).let{
-                if(legaliseBall)it.copy(legaliseFlags=it.legaliseFlags or 2)else it
-            }}catch(e:Exception){
+            val plan=try{makeGen3ToGen4Plan(conversionSource,meta,legalisePid)}catch(e:Exception){
                 return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 4 blocked",(e.message?:"No safe mapping is available.")+"\n\nThe Bank record and destination were left unchanged.")
             }
             val pk4=try{buildGen3ToGen4Pk4(bank,conversionSource,destination,plan,preserveFatefulEncounter=true)}catch(e:Exception){
@@ -48812,7 +48802,7 @@ class MainActivity : Activity() {
             }
             val converted=parsePk4(pk4,false)?:return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 4","The PK4 conversion could not be prepared.")
             val prepared=Gen3Gen4Prepared(
-                canonical,bank,source,conversionSource,sourceBinding,destination,plan,pk4,converted,
+                canonical,bank,source,conversionSource,sourceBinding.withReviewTag(if(legaliseBall)4 else 0),destination,plan,pk4,converted,
                 file,openedUri,openedLabel
             )
             val originTitle=gen3CompatibleOriginTitle(conversionSource.originGame)?:return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 4 blocked","The source origin is no longer a documented native Generation 3 title. Nothing was changed.")
@@ -49132,9 +49122,9 @@ class MainActivity : Activity() {
             val source=(if(bank.size==80)parsePk3(bank,0,false)else null)
                 ?:error("The selected Gen 3 Bank record is invalid.")
             val conversionSource=bindGen3ToGen4ReviewedBallSource(
-                source,p.originalSource,p.source,(p.plan.legaliseFlags and 2)!=0,gen3FatefulEncounter(bank)
+                source,p.originalSource,p.source,p.sourceBinding,gen3FatefulEncounter(bank)
             )
-            val refreshedPlan=makeGen3ToGen4PlanWithDate(conversionSource,p.plan.meta,p.plan.metYear,p.plan.metMonth,p.plan.metDay,(p.plan.legaliseFlags and 1)!=0).copy(legaliseFlags=p.plan.legaliseFlags)
+            val refreshedPlan=makeGen3ToGen4PlanWithDate(conversionSource,p.plan.meta,p.plan.metYear,p.plan.metMonth,p.plan.metDay,p.plan.pidLegalised)
             require(refreshedPlan==p.plan){"The prepared conversion plan no longer matches the source."}
             val refreshedPk4=buildGen3ToGen4Pk4(bank,conversionSource,fresh,refreshedPlan,preserveFatefulEncounter=true)
             val refreshed=parsePk4(refreshedPk4,false)?:error("The refreshed PK4 could not be parsed.")
@@ -55052,7 +55042,7 @@ class MainActivity : Activity() {
         val ev=intArrayOf((p.statExp[0]/257).coerceIn(0,255),(p.statExp[1]/257).coerceIn(0,255),(p.statExp[2]/257).coerceIn(0,255),(p.statExp[3]/257).coerceIn(0,255),(p.statExp[4]/257).coerceIn(0,255),(p.statExp[4]/257).coerceIn(0,255));var total=ev.sum();while(total>510){val i=ev.indices.maxByOrNull{ev[it]}?:0;if(ev[i]==0)break;ev[i]--;total--};for(i in 0..5)e[i]=ev[i].toByte()
         val dv=p.dvs;val iv=intArrayOf(dv[0],dv[1],dv[2],dv[3],dv[4],dv[4]).map{(it*2).coerceIn(0,31)};var ivw=0L;for(i in 0..5)ivw=ivw or ((iv[i].toLong() and 31L) shl (i*5));writeU32LE(m,4,ivw)
         val originGame=gen1ToGen3OriginGame(destinationSave);m[0]=0;m[1]=0;writeU16LE(m,2,(p.level.coerceIn(1,100) and 0x7F) or ((originGame and 0xF) shl 7) or (4 shl 11))
-        val order=gen3Orders[(pid%24L).toInt()];val plain=ByteArray(48);for(i in 0..3)(blocks[order[i]]!!).copyInto(plain,i*12);var sum=0;for(i in 0 until 48 step 2)sum=(sum+readU16LE(plain,i)) and 0xFFFF;writeU16LE(out,0x1C,sum);val key=(pid xor (p.tid.toLong() and 0xFFFFL)).toInt();var x=0;while(x<48){writeU32LE(plain,x,(readU32LE(plain,x).toInt() xor key).toLong() and 0xFFFFFFFFL);x+=4};plain.copyInto(out,0x20)
+        val order=pseGen3Orders[(pid%24L).toInt()];val plain=ByteArray(48);for(i in 0..3)(blocks[order[i]]!!).copyInto(plain,i*12);var sum=0;for(i in 0 until 48 step 2)sum=(sum+readU16LE(plain,i)) and 0xFFFF;writeU16LE(out,0x1C,sum);val key=(pid xor (p.tid.toLong() and 0xFFFFL)).toInt();var x=0;while(x<48){writeU32LE(plain,x,(readU32LE(plain,x).toInt() xor key).toLong() and 0xFFFFFFFFL);x+=4};plain.copyInto(out,0x20)
         val q=parsePk3(out,0,false)?:error("Converted PK3 parse failed");require(q.checksumValid&&q.species==dex&&q.tid==p.tid&&q.shiny==sourceShiny&&q.originGame==originGame&&q.ball==4);return out
     }
     private fun registerGen1ToGen3Pokedex(save:ByteArray,dex:Int){val s0=gen3ActiveSection(save,0)?:error("Missing section 0");val s1=gen3ActiveSection(save,1)?:error("Missing section 1");val bit=dex-1;val mask=1 shl(bit and 7);val byte=bit/8;val game=detectGen3GameFromData(save,currentSourceLabel?:importedFile?.name.orEmpty());val seen2=if(game.contains("FireRed")||game.contains("LeafGreen"))s1+0x938 else s1+0x988;for(o in intArrayOf(s0+0x28+byte,s0+0x5C+byte,seen2+byte))save[o]=(save[o].toInt() or mask).toByte();updateGen3SectionChecksum(save,0);updateGen3SectionChecksum(save,1)}
@@ -59520,7 +59510,7 @@ class MainActivity : Activity() {
         val ev=gen2ToGen3Evs(p);for(i in 0..5)e[i]=ev[i].toByte();m[0]=p.pokerus.toByte();m[1]=0
         val originGame=gen1ToGen3OriginGame(destinationSave);writeU16LE(m,2,(p.level.coerceIn(1,100) and 0x7F) or ((originGame and 0xF) shl 7) or (4 shl 11))
         val iv=gen2ToGen6Ivs(p);var ivw=0L;for(i in 0..5)ivw=ivw or ((iv[i].toLong() and 31L) shl (i*5));writeU32LE(m,4,ivw)
-        val order=gen3Orders[(pid%24L).toInt()];val plain=ByteArray(48);for(i in 0..3)(blocks[order[i]]!!).copyInto(plain,i*12);var sum=0;for(i in 0 until 48 step 2)sum=(sum+readU16LE(plain,i)) and 0xFFFF;writeU16LE(out,0x1C,sum);val key=(pid xor (p.tid.toLong() and 0xFFFFL)).toInt();var x=0;while(x<48){writeU32LE(plain,x,(readU32LE(plain,x).toInt() xor key).toLong() and 0xFFFFFFFFL);x+=4};plain.copyInto(out,0x20)
+        val order=pseGen3Orders[(pid%24L).toInt()];val plain=ByteArray(48);for(i in 0..3)(blocks[order[i]]!!).copyInto(plain,i*12);var sum=0;for(i in 0 until 48 step 2)sum=(sum+readU16LE(plain,i)) and 0xFFFF;writeU16LE(out,0x1C,sum);val key=(pid xor (p.tid.toLong() and 0xFFFFL)).toInt();var x=0;while(x<48){writeU32LE(plain,x,(readU32LE(plain,x).toInt() xor key).toLong() and 0xFFFFFFFFL);x+=4};plain.copyInto(out,0x20)
         val q=parsePk3(out,0,false)?:error("The converted PK3 could not be parsed.");require(q.checksumValid&&q.species==p.species&&q.tid==p.tid&&q.nickname==p.nickname.ifBlank{defaultName}&&q.otName==p.otName&&q.experience==p.experience&&q.nature==plan.nature&&q.shiny==p.shiny&&q.heldItem==0&&q.friendship==p.happiness&&q.pokerusDays==(p.pokerus and 0xF)&&q.pokerusStrain==((p.pokerus ushr 4) and 0xF)&&q.moves.contentEquals(p.moves)&&q.movePP.contentEquals(p.movePP)&&gen3MovePpUps(out).contentEquals(ppUps)&&q.evs.contentEquals(ev)&&q.ivs.contentEquals(iv)&&gen3PidGender(pid,meta.genderRate)==plan.gender&&q.abilityNumber==1&&q.originGame==originGame&&q.ball==4&&q.metLevel==p.level.coerceIn(1,100)&&q.language==2&&q.metLocation==0&&q.otGender==0){"The converted PK3 did not preserve every destination-representable field."}
         return out
     }

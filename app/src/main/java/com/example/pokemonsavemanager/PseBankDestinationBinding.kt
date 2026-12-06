@@ -14,7 +14,8 @@ internal class PseBankDestinationBinding private constructor(
     private val parent:File,
     private val parentIdentity:String,
     private val parentDevice:Long,
-    private val parentInode:Long
+    private val parentInode:Long,
+    private val reviewTag:Int
 ) {
     companion object {
         fun capture(file:File):PseBankDestinationBinding?=runCatching {
@@ -34,10 +35,19 @@ internal class PseBankDestinationBinding private constructor(
                 linkedParent.st_dev==parentStat.st_dev&&linkedParent.st_ino==parentStat.st_ino)
             PseBankDestinationBinding(
                 file,file.canonicalPath,opened.st_dev,opened.st_ino,
-                parent,parent.canonicalPath,parentStat.st_dev,parentStat.st_ino
+                parent,parent.canonicalPath,parentStat.st_dev,parentStat.st_ino,0
             )
         }.getOrNull()
     }
+
+    fun withReviewTag(tag:Int):PseBankDestinationBinding{
+        require(tag==0||tag==4){"Unsupported PSE Bank review tag."}
+        return PseBankDestinationBinding(
+            file,identity,device,inode,parent,parentIdentity,parentDevice,parentInode,tag
+        )
+    }
+
+    fun reviewTag():Int=reviewTag
 
     private fun parentMatches():Boolean=runCatching {
         val stat=Os.stat(parent.path)

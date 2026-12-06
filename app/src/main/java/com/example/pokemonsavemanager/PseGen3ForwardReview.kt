@@ -22,7 +22,7 @@ internal fun buildPseGen3ToGen4Review(
     ballName:String
 ):String=buildString{
     val oldMet=if(conversionSource.metLocation==0)"none" else "#${conversionSource.metLocation}"
-    val pidLegalised=(plan.legaliseFlags and 1)!=0
+    val pidLegalised=plan.pidLegalised
     append("PSE Bank conversion preview\n\n")
     append("Preserved: species, ${if(pidLegalised)"PID after explicit ability-parity Legalise" else "PID"}, shiny state, gender, nature, OT/TID/SID, nickname, EXP, friendship, IVs, EVs, moves, current PP, PP Ups, Pokérus, markings and fateful-encounter marker (${conversionSource.fatefulEncounter}). The marker is retained as source data, not verified event provenance.\n")
     if(ballLegalised)append("This PK3 stores ball ID 0, which has no native Generation 4 ball mapping. PSE can map it to Poké Ball ID 4 only after your explicit choice. This changes destination metadata and does not claim an official migration, legality certification or verified provenance. Cancel leaves the Bank record and destination unchanged.\n")
