@@ -3026,7 +3026,7 @@ internal fun buildGen1ToGen6Pk6Bytes(
     require(abilityNumber in 1..2){"The canonical normal ability slot is not representable in Generation 6."}
     require(source.moves.all { it in 0..165 }){"A Gen 1 move could not be represented in Generation 6."}
     require(source.level in 1..100){"The Gen 1 source level is outside the native 1–100 range."}
-    require(source.movePP.all { it in 0..63 }){"A Gen 1 current-PP value is outside the native stored range."}
+    require(source.movePP.all { it in 0..64 }){"A Gen 1 current-PP value is outside the native stored range."}
     require(source.movePpUps.all { it in 0..3 }){"The Gen 1 PP-Up values could not be represented safely."}
     require((0..3).all { i->source.moves[i]!=0||(source.movePP[i]==0&&source.movePpUps[i]==0) }){"An empty Gen 1 move slot contains PP or PP-Up data that cannot be preserved."}
     val out=ByteArray(storedSize)
