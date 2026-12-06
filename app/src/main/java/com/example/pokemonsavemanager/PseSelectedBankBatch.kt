@@ -2931,7 +2931,7 @@ internal fun verifyGen1ToGen7Pk7Bytes(
         !nativePpUps.contentEquals(source.movePpUps)||!ppUps.contentEquals(source.movePpUps)->"move PP Ups"
         !ivs.contentEquals(built.ivs)->"IVs"
         ((ivWord ushr 30) and 1L)!=0L->"Egg flag"
-        readPk6String(native,0xB0,26)!=source.otName->"Original Trainer name"
+        !exactPk6StringField(native,0xB0,26,source.otName)->"Original Trainer name"
         (native[0xA2].toInt() and 0xFF)!=built.baseFriendship||
             (native[0xCA].toInt() and 0xFF)!=built.baseFriendship->"friendship"
         (0xCB until 0xD1).any{(native[it].toInt() and 0xFF)!=0}->"Original Trainer affection and memory"
