@@ -93,6 +93,7 @@ internal fun gen3ToGen6Pk6NativeMismatch(
         (native[0x2B].toInt() and 0xFF)!=
             (((source.pokerusStrain and 0xF) shl 4) or (source.pokerusDays and 0xF))->"Pokérus"
         (0 until 4).any{gen3ToGen6ReadU16(native,0x6A+it*2)!=0}->"relearn moves"
+        gen3ToGen6ReadU16(native,0x72)!=0->"Secret Super Training flags"
         ((ivWord ushr 30) and 1L)!=0L->"Egg flag"
         gen3ToGen6ReadU16(native,0xD8)!=0->"Egg location"
         gen3ToGen6ReadU16(native,0xDA)!=30001->"met location"
