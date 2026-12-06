@@ -48546,7 +48546,7 @@ class MainActivity : Activity() {
     internal data class Gen3Gen4Prepared(
         val bankFile:File,val bankBytes:ByteArray,val originalSource:PokemonEntry,val source:PokemonEntry,val sourceBinding:PseBankSourceBinding,val destination:ByteArray,
         val plan:Gen3ToGen4Plan,val pk4:ByteArray,val converted:PokemonEntry,
-        val destinationFile:File,val sourceUri:Uri?,val sourceLabel:String?
+        val destinationFile:File,val sourceUri:Uri?,val sourceLabel:String?,val ballLegalised:Boolean
     )
 
     private fun loadGen3ToGen4MetaAsync(
@@ -48810,7 +48810,7 @@ class MainActivity : Activity() {
             val converted=parsePk4(pk4,false)?:return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 4","The PK4 conversion could not be prepared.")
             val prepared=Gen3Gen4Prepared(
                 canonical,bank,source,conversionSource,sourceBinding,destination,plan,pk4,converted,
-                file,openedUri,openedLabel
+                file,openedUri,openedLabel,legaliseBall
             )
             val oldMet=if(conversionSource.metLocation==0)"none" else "#${conversionSource.metLocation}"
             val pidSummary=if(plan.pidLegalised)"PID after explicit ability-parity Legalise" else "PID"
@@ -49144,16 +49144,24 @@ class MainActivity : Activity() {
             require(bank.contentEquals(p.bankBytes)){"The selected Gen 3 Bank bytes changed after review."}
             val source=(if(bank.size==80)parsePk3(bank,0,false)else null)
                 ?:error("The selected Gen 3 Bank record is invalid.")
-            require(source.checksumValid&&source.pid==p.source.pid&&source.species==p.source.species&&source.tid==p.source.tid&&source.sid==p.source.sid){
+            require(source.checksumValid&&source.pid==p.originalSource.pid&&source.species==p.originalSource.species&&
+                source.tid==p.originalSource.tid&&source.sid==p.originalSource.sid&&
+                source.ball==p.originalSource.ball){
                 "The selected Gen 3 Pokémon changed after review."
             }
             require(gen3FatefulEncounter(bank)==p.source.fatefulEncounter){
                 "The selected Gen 3 event marker changed after review."
             }
-            val conversionSource=when{
-                source.ball==p.source.ball->source.copy(fatefulEncounter=p.source.fatefulEncounter)
-                source.ball==0&&p.source.ball==4->source.copy(ball=4,fatefulEncounter=p.source.fatefulEncounter)
-                else->error("The selected Gen 3 Pokémon changed after review.")
+            val conversionSource=if(p.ballLegalised){
+                require(p.originalSource.ball==0&&p.source.ball==4){
+                    "The explicit Gen 3 ball Legalise choice no longer matches the reviewed conversion."
+                }
+                source.copy(ball=4,fatefulEncounter=p.source.fatefulEncounter)
+            }else{
+                require(p.source.ball==source.ball){
+                    "The reviewed Gen 3 ball no longer matches the exact PK3 source."
+                }
+                source.copy(fatefulEncounter=p.source.fatefulEncounter)
             }
             val refreshedPlan=makeGen3ToGen4PlanWithDate(conversionSource,p.plan.meta,p.plan.metYear,p.plan.metMonth,p.plan.metDay,p.plan.pidLegalised)
             require(refreshedPlan==p.plan){"The prepared conversion plan no longer matches the source."}
