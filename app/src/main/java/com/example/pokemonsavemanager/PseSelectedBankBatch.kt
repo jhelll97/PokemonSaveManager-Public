@@ -2440,7 +2440,7 @@ internal fun gen2ToGen6BuiltPkMismatchBytes(
         readPk6U32(native,0x00)!=expectedEc->"Encryption Constant"
         readPk6U16(native,0x04)!=0->"sanity field"
         readPk6U16(native,0x08)!=source.species->"species"
-        readPk6String(native,0x40,26)!=expectedName->"nickname"
+        !exactPk6StringField(native,0x40,26,expectedName)->"nickname"
         ((ivWord ushr 31) and 1L)!=(if(customNickname)1L else 0L)->"nickname flag"
         readPk6U16(native,0x0A)!=0->"held item"
         readPk6U16(native,0x0C)!=source.tid->"Trainer ID"
