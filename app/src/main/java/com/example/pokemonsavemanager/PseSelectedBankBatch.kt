@@ -2050,6 +2050,17 @@ private fun readPk6String(data:ByteArray,offset:Int,byteLength:Int):String {
     return sb.toString().trimEnd('\u0000')
 }
 
+private fun exactPk6StringField(
+    data:ByteArray,offset:Int,byteLength:Int,value:String
+):Boolean {
+    if(offset<0||byteLength<2||offset+byteLength>data.size||value.length>byteLength/2-1)return false
+    for(i in 0 until byteLength/2) {
+        val expected=if(i<value.length)value[i].code else 0
+        if(readPk6U16(data,offset+i*2)!=expected)return false
+    }
+    return true
+}
+
 private fun cryptPk6Bytes(data:ByteArray,start:Int,end:Int,initialSeed:Long) {
     var seed=initialSeed
     var p=start
@@ -2324,7 +2335,7 @@ private fun gen3ToGen7Pk7Mismatch(
             "ribbon and training metadata"
         (verifiedRaw[0x2B].toInt() and 0xFF)!=
             ((source.pokerusStrain shl 4) or source.pokerusDays)->"Pokérus"
-        readPk6String(verifiedRaw,0x40,26)!=built.expectedNickname->"nickname"
+        !exactPk6StringField(verifiedRaw,0x40,26,built.expectedNickname)->"nickname"
         ((ivWord ushr 31) and 1L)!=(if(built.customNickname)1L else 0L)->"nickname flag"
         !moves.contentEquals(built.expectedMoves)->"moves"
         !movePp.contentEquals(built.expectedMovePp)->"move PP"
