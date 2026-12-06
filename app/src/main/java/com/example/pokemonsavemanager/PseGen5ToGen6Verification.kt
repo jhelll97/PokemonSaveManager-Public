@@ -113,6 +113,7 @@ internal fun gen3ToGen6Pk6NativeMismatch(
         (native[0xD4].toInt() and 0xFF)!=source.metYear->"met year"
         (native[0xD5].toInt() and 0xFF)!=source.metMonth->"met month"
         (native[0xD6].toInt() and 0xFF)!=source.metDay->"met day"
+        (native[0xD7].toInt() and 0xFF)!=0->"met-data padding"
         (native[0xE0].toInt() and 0xFF)!=0->"country"
         (native[0xE1].toInt() and 0xFF)!=0->"region"
         (native[0xE2].toInt() and 0xFF)!=0->"console region"
