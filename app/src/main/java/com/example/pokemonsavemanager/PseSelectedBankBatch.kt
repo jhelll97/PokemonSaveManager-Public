@@ -2353,7 +2353,7 @@ private fun gen3ToGen7Pk7Mismatch(
         (verifiedRaw[0xA2].toInt() and 0xFF)!=built.baseFriendship->"current handler friendship"
         (0xA3 until 0xB0).any{(verifiedRaw[it].toInt() and 0xFF)!=0}->
             "current handler affection and memory"
-        readPk6String(verifiedRaw,0xB0,26)!=source.otName->"Original Trainer name"
+        !exactPk6StringField(verifiedRaw,0xB0,26,source.otName)->"Original Trainer name"
         (verifiedRaw[0xCA].toInt() and 0xFF)!=source.friendship->"Original Trainer friendship"
         (0xCB until 0xD1).any{(verifiedRaw[it].toInt() and 0xFF)!=0}->
             "Original Trainer affection and memory"
