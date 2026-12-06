@@ -49312,6 +49312,19 @@ class MainActivity : Activity() {
         val sourceAbility=canonicalGen3AbilityId(source.species,source.abilityNumber)
             ?:return showDialog("Gen 3 → Gen 7 blocked",
                 "Canonical Generation 3 ability-slot data is unavailable for species #${source.species} in source slot ${source.abilityNumber}.\n\nThe Bank record and destination were left unchanged.")
+        val destinationAbilitySlot=canonicalGen3DestinationAbilitySlot(source.species,source.abilityNumber)
+            ?:return showDialog("Gen 3 → Gen 7 blocked",
+                "Canonical Generation 3 ability-slot data is unavailable for species #${source.species}.\n\nThe Bank record and destination were left unchanged.")
+        val abilitySlotLegalised=shown.abilityNumber==destinationAbilitySlot&&shown.abilityNumber!=source.abilityNumber
+        if(destinationAbilitySlot!=source.abilityNumber&&!abilitySlotLegalised){
+            showPseGen3ToGen7AbilitySlotLegaliseDialog(this,source.abilityNumber,destinationAbilitySlot,sourceAbility){
+                if(!sourceBinding.matches(bank,true))showDialog("Gen 3 → Gen 7","The selected Bank identity changed after Legalise review. Nothing was changed.")
+                else prepareGen3ForwardTransfer(bankFile,shown.copy(abilityNumber=destinationAbilitySlot),legaliseBall,baseFriendshipOverride)
+            }
+            return
+        }
+        if(destinationAbilitySlot==source.abilityNumber&&shown.abilityNumber!=source.abilityNumber)
+            return showDialog("Gen 3 → Gen 7","The source PK3 ability slot changed after Legalise review. Nothing was changed.")
         if(canonicalGen3SpeciesName(source.species)==null)
             return showDialog("Gen 3 → Gen 7 blocked",
                 "Canonical Generation 3 species-name data is unavailable.\n\nThe Bank record and destination were left unchanged.")
@@ -49327,6 +49340,7 @@ class MainActivity : Activity() {
         val conversionSource=source.copy(
             ball=if(legaliseBall)4 else source.ball,
             ability=sourceAbility,
+            abilityNumber=destinationAbilitySlot,
             fatefulEncounter=sourceFateful
         )
         gen3ToGen7PreflightRejection(conversionSource)?.let{
@@ -49363,7 +49377,7 @@ class MainActivity : Activity() {
             }
             val converted=parsePk6(pk7,0,PK6_STORED_SIZE,false,807)
                 ?:return@loadGen3ToGen7TransferMetaAsync showDialog("Gen 3 → Gen 7","The prepared PK7 could not be reopened.")
-            val prepared=Gen3Gen7Prepared(selected,bank,source,conversionSource,destination,trainer,meta,pk7,converted,file,openedUri,openedLabel,sourceBinding.withReviewTag(if(legaliseBall)4 else 0))
+            val prepared=Gen3Gen7Prepared(selected,bank,source,conversionSource,destination,trainer,meta,pk7,converted,file,openedUri,openedLabel,sourceBinding.withReviewTag((if(legaliseBall)4 else 0)or(if(abilitySlotLegalised)2 else 0)))
             val preview=buildPseGen3ToGen7Review(source,conversionSource,converted,meta.speciesName,meta.abilityId,meta.baseFriendship,meta.baseFriendshipLegalised,trainer.trainerName,trainer.gender)
             AlertDialog.Builder(this).setTitle("${source.nickname.ifBlank{meta.speciesName}} • Gen 3 → Gen 7")
                 .setMessage(preview).setNegativeButton("Cancel",null)
@@ -49414,8 +49428,7 @@ class MainActivity : Activity() {
             val source=if(bank.size==80)parsePk3(bank,0,false)else null
             require(source!=null&&source.checksumValid&&source.pid==p.source.pid&&source.species==p.source.species&&
                 source.tid==p.source.tid&&source.sid==p.source.sid&&
-                source.abilityNumber==p.source.abilityNumber&&
-                canonicalGen3AbilityId(source.species,source.abilityNumber)==p.meta.abilityId&&
+                gen3ToGen7ReviewedAbilityMatches(source,p.source,p.meta.abilityId,p.sourceBinding)&&
                 gen3FatefulEncounter(bank)==p.source.fatefulEncounter&&
                 gen3ForwardReviewedBallMatches(source.ball,p.source.ball,p.sourceBinding)){
                 "The source PK3 no longer matches the reviewed Pokémon."
@@ -49423,7 +49436,9 @@ class MainActivity : Activity() {
             val pk7=p.pk7
             val reviewed=parsePk6(pk7,0,PK6_STORED_SIZE,false,807)
                 ?:error("The reviewed PK7 could not be reopened before writing.")
-            require(reviewed.checksumValid&&gen3ToGen7ReviewedPidMatches(source,reviewed.pid)&&
+            require(reviewed.checksumValid&&reviewed.ability==p.meta.abilityId&&
+                reviewed.abilityNumber==p.source.abilityNumber&&
+                gen3ToGen7ReviewedPidMatches(source,reviewed.pid)&&
                 gen6Pk6PpUps(pk7).contentEquals(gen3MovePpUps(bank))){
                 "The reviewed PK7 changed before writing."
             }

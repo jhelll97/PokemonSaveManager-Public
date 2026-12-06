@@ -49,6 +49,20 @@ internal fun gen3ToGen7ReviewedPidMatches(
     return reviewedPid==expectedPid&&gen7Shiny(reviewedPid)==source.shiny
 }
 
+internal fun gen3ToGen7ReviewedAbilityMatches(
+    original:MainActivity.PokemonEntry,
+    reviewed:MainActivity.PokemonEntry,
+    expectedAbility:Int,
+    sourceBinding:PseBankSourceBinding
+):Boolean{
+    val destinationSlot=canonicalGen3DestinationAbilitySlot(original.species,original.abilityNumber)
+        ?:return false
+    val legalise=destinationSlot!=original.abilityNumber
+    return (((sourceBinding.reviewTag()and 2)!=0)==legalise)&&
+        canonicalGen3AbilityId(original.species,original.abilityNumber)==expectedAbility&&
+        reviewed.ability==expectedAbility&&reviewed.abilityNumber==destinationSlot
+}
+
 // PokeAPI pokemon_species.csv gender_rate for National species 1..386.
 // Values are the number of eighths female; -1 denotes a genderless species.
 private val gen3GenderRates = "1,1,1,1,1,1,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,8,8,8,0,0,0,6,6,6,6,6,6,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,2,2,4,4,4,2,2,2,2,2,2,4,4,4,4,4,4,4,4,4,4,4,4,-1,-1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,-1,-1,4,4,4,4,0,0,4,4,4,4,4,8,4,8,4,4,4,4,-1,-1,4,4,8,2,2,4,0,4,4,4,-1,1,1,1,1,-1,1,1,1,1,1,1,-1,-1,-1,4,4,4,-1,-1,1,1,1,1,1,1,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,6,6,1,1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,1,1,4,4,4,-1,4,4,4,4,4,4,4,6,6,4,4,4,4,4,4,4,4,4,4,4,6,4,4,4,4,4,4,4,4,4,4,-1,4,4,0,0,8,2,2,8,8,-1,-1,-1,4,4,4,-1,-1,-1,1,1,1,1,1,1,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,-1,4,4,4,2,2,6,4,6,6,4,4,4,4,4,4,4,4,4,4,4,0,8,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,-1,-1,4,4,4,4,-1,-1,1,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,1,6,4,4,4,-1,-1,-1,-1,-1,-1,8,0,-1,-1,-1,-1,-1".split(',').map { it.toInt() }.toIntArray()
@@ -227,11 +241,16 @@ internal fun canonicalGen3AbilityName(ability:Int):String? =
     gen3AbilityNames.getOrNull(ability)?.takeUnless { ability==0 }
 internal fun canonicalGen3SpeciesAbilities(species:Int):IntArray? =
     gen3SpeciesAbilityRows.getOrNull(species-1)?.copyOf()
-internal fun canonicalGen3AbilityId(species:Int,slot:Int):Int? {
+internal fun canonicalGen3DestinationAbilitySlot(species:Int,slot:Int):Int? {
     if(slot !in 1..2)return null
     val abilities=canonicalGen3SpeciesAbilities(species)?:return null
-    return abilities.getOrNull(slot-1)?.takeIf{it in 1..77}
-        ?:abilities.firstOrNull{it in 1..77}
+    return if(abilities.getOrNull(slot-1)?.let{it in 1..77}==true)slot
+    else abilities.indexOfFirst{it in 1..77}.takeIf{it>=0}?.plus(1)
+}
+internal fun canonicalGen3AbilityId(species:Int,slot:Int):Int? {
+    val abilities=canonicalGen3SpeciesAbilities(species)?:return null
+    val destinationSlot=canonicalGen3DestinationAbilitySlot(species,slot)?:return null
+    return abilities.getOrNull(destinationSlot-1)?.takeIf{it in 1..77}
 }
 
 internal fun gen2UnownFormFromDvs(dvs:IntArray):Int? {
@@ -276,6 +295,17 @@ internal fun showPseGen3ToGen7FriendshipLegaliseDialog(
         .setMessage("PSE resolved the exact Generation 3 species name, gender and canonical ability #$sourceAbility, but could not load the destination species base-friendship value.\n\nLegalise can set native PK7 current-handler friendship to the exact source PK3 friendship $sourceFriendship. Original Trainer friendship remains $sourceFriendship in its separate native PK7 field. This changes destination handling metadata and does not claim an official transfer, legality certification or verified provenance.\n\nCancel leaves the Bank record and destination unchanged.")
         .setNegativeButton("Cancel",null)
         .setPositiveButton("Use source friendship"){_,_->onConfirm()}
+        .show()
+}
+
+internal fun showPseGen3ToGen7AbilitySlotLegaliseDialog(
+    activity:Activity,sourceSlot:Int,destinationSlot:Int,abilityId:Int,onConfirm:()->Unit
+){
+    AlertDialog.Builder(activity)
+        .setTitle("Gen 3 → Gen 7 Legalise")
+        .setMessage("This PK3 stores ability slot $sourceSlot, but that species has no canonical Generation 3 ability in that slot. Its effective canonical ability is #$abilityId in slot $destinationSlot. PSE can write that same ability to native PK7 slot $destinationSlot only after your explicit choice. This changes destination slot metadata; the source PK3 remains unchanged and this does not claim legality certification or verified provenance. Cancel leaves the Bank record and destination unchanged.")
+        .setNegativeButton("Cancel",null)
+        .setPositiveButton("Use canonical slot"){_,_->onConfirm()}
         .show()
 }
 
