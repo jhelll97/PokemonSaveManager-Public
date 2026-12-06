@@ -2344,7 +2344,7 @@ private fun gen3ToGen7Pk7Mismatch(
         readPk6U16(verifiedRaw,0x72)!=0->"Secret Super Training flags"
         !ivs.contentEquals(built.expectedIvs)->"IVs"
         ((ivWord ushr 30) and 1L)!=0L->"Egg flag"
-        readPk6String(verifiedRaw,0x78,26)!=built.trainerName||
+        !exactPk6StringField(verifiedRaw,0x78,26,built.trainerName)||
             handlerName!=built.trainerName->"current handler name"
         (verifiedRaw[0x92].toInt() and 0xFF)!=built.handlerGender->"current handler gender"
         (verifiedRaw[0x93].toInt() and 0xFF)!=1->"current handler"
