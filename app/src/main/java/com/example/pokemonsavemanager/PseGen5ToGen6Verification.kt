@@ -118,6 +118,8 @@ internal fun gen3ToGen6Pk6NativeMismatch(
         (native[0xE1].toInt() and 0xFF)!=0->"region"
         (native[0xE2].toInt() and 0xFF)!=0->"console region"
         (native[0xDE].toInt() and 0xFF)!=0->"Hyper Training flags"
+        (0xE4 until native.size).any{(native[it].toInt() and 0xFF)!=0}->
+            "trailing reserved data"
         else->null
     }
 }
