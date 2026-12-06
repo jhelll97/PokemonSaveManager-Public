@@ -2344,6 +2344,8 @@ private fun gen3ToGen7Pk7Mismatch(
             "current handler affection and memory"
         readPk6String(verifiedRaw,0xB0,26)!=source.otName->"Original Trainer name"
         (verifiedRaw[0xCA].toInt() and 0xFF)!=source.friendship->"Original Trainer friendship"
+        (0xCB until 0xD1).any{(verifiedRaw[it].toInt() and 0xFF)!=0}->
+            "Original Trainer affection and memory"
         (verifiedRaw[0xD1].toInt() and 0xFF)!=0||
             (verifiedRaw[0xD2].toInt() and 0xFF)!=0||
             (verifiedRaw[0xD3].toInt() and 0xFF)!=0->"Egg date"
