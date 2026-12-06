@@ -2562,7 +2562,7 @@ internal fun gen2ToGen7BuiltPkMismatchBytes(
         !nativePpUps.contentEquals(expectedPpUps)||!actualPpUps.contentEquals(expectedPpUps)->"PP-Up data"
         !nativeIvs.contentEquals(ivs)->"IVs"
         ((ivWord ushr 30) and 1L)!=0L->"Egg flag"
-        readPk6String(native,0xB0,26)!=source.otName->"Original Trainer name"
+        !exactPk6StringField(native,0xB0,26,source.otName)->"Original Trainer name"
         (native[0xA2].toInt() and 0xFF)!=source.happiness||
             (native[0xCA].toInt() and 0xFF)!=source.happiness->"friendship"
         (native[0x93].toInt() and 0xFF)!=1->"current handler"
