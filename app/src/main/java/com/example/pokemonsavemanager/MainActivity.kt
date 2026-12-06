@@ -48856,22 +48856,12 @@ class MainActivity : Activity() {
             }
             return
         }
-        val sourceAbility=canonicalGen3AbilityId(source.species,source.abilityNumber)
-            ?:return showDialog("Gen 3 → Gen 5 blocked",
-                "Canonical Generation 3 ability-slot data is unavailable for species #${source.species} in source slot ${source.abilityNumber}.\n\nThe Bank record and destination were left unchanged.")
-        val destinationAbilitySlot=canonicalGen3DestinationAbilitySlot(source.species,source.abilityNumber)
-            ?:return showDialog("Gen 3 → Gen 5 blocked",
-                "Canonical Generation 3 ability-slot data is unavailable for species #${source.species}.\n\nThe Bank record and destination were left unchanged.")
-        val abilitySlotLegalised=shown.abilityNumber==destinationAbilitySlot&&shown.abilityNumber!=source.abilityNumber
-        if(destinationAbilitySlot!=source.abilityNumber&&!abilitySlotLegalised){
-            showPseGen3AbilitySlotLegaliseDialog(this,5,source.abilityNumber,destinationAbilitySlot,sourceAbility){
-                if(!sourceBinding.matches(bank,true))showDialog("Gen 3 → Gen 5","The selected Bank identity changed after Legalise review. Nothing was changed.")
-                else prepareGen3ToGen5Transfer(bankFile,shown.copy(abilityNumber=destinationAbilitySlot),legalisePid,legaliseBall)
-            }
-            return
-        }
-        if(destinationAbilitySlot==source.abilityNumber&&shown.abilityNumber!=source.abilityNumber)
-            return showDialog("Gen 3 → Gen 5","The source PK3 ability slot changed after Legalise review. Nothing was changed.")
+        val abilityReview=reviewPseGen3ToGen5AbilitySlot(source,shown,sourceBinding,bank){reviewed->
+            prepareGen3ToGen5Transfer(bankFile,reviewed,legalisePid,legaliseBall)
+        }?:return
+        val sourceAbility=abilityReview.abilityId
+        val destinationAbilitySlot=abilityReview.destinationSlot
+        val abilitySlotLegalised=abilityReview.legalised
         val sourceFateful=gen3FatefulEncounter(bank)
             ?:return showDialog("Gen 3 → Gen 5 blocked","The native Generation 3 event marker could not be read exactly.\n\nThe Bank record and destination were left unchanged.")
         // Bind this route to native PK3 identity: species plus the saved ability
@@ -48886,7 +48876,7 @@ class MainActivity : Activity() {
         val needsPidLegalise=((conversionSource.pid.toInt() and 1)+1)!=conversionSource.abilityNumber
         if(needsPidLegalise&&!legalisePid){
             AlertDialog.Builder(this).setTitle("Legalise Gen 3 ability PID")
-                .setMessage("The ${if(abilitySlotLegalised)"reviewed canonical destination" else "saved PK3"} ability slot conflicts with PID parity. PSE can preserve that reviewed slot by changing the PID while preserving nature, gender and shiny state. The reviewed direct Gen 5 conversion will show the final PID. Cancel leaves the Bank record and destination unchanged.")
+                .setMessage(pseGen3ToGen5PidLegaliseMessage(abilitySlotLegalised))
                 .setNegativeButton("Cancel",null).setPositiveButton("Legalise PID"){_,_->
                     if(!sourceBinding.matches(bank,true))showDialog("Gen 3 → Gen 5","The selected Bank identity changed after Legalise review. Nothing was changed.")
                     else prepareGen3ToGen5Transfer(bankFile,shown,legalisePid=true,legaliseBall=legaliseBall)
@@ -48949,8 +48939,7 @@ class MainActivity : Activity() {
                 sourceBinding=sourceBinding.withReviewTag(if(abilitySlotLegalised)2 else 0)
             )
             val oldMet=if(source.metLocation==0)"none" else "#${source.metLocation}"
-            val pidNotice=if(converted.pid==source.pid)"PID preserved." else
-                "PID: ${"%08X".format(source.pid)} → ${"%08X".format(converted.pid)} to preserve the reviewed ${if(abilitySlotLegalised)"canonical destination" else "recorded"} ability slot, nature, gender and shiny state in native PK5."
+            val pidNotice=pseGen3ToGen5PidNotice(source,converted,abilitySlotLegalised)
             val preview=buildString{
                 append("PSE Bank conversion preview\n\n")
                 append("Preserved: species, shiny state, gender, nature, OT/TID/SID, nickname, EXP, friendship, IVs, EVs, moves, current PP, PP Ups, Pokérus, markings, Ball, language, source title and fateful-encounter marker (${conversionSource.fatefulEncounter}). The marker is retained as source data, not verified event provenance.\n")
