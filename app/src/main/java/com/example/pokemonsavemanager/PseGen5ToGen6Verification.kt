@@ -75,7 +75,7 @@ internal fun gen3ToGen6Pk6NativeMismatch(
         gen3ToGen6ReadU16(native,0x0E)!=source.sid->"Secret ID"
         !gen3ToGen6ExactStringField(native,0x40,26,source.nickname)->"nickname"
         ((ivWord ushr 31) and 1L)!=(if(source.isNicknamed)1L else 0L)->"nickname flag"
-        gen3ToGen6ReadString(native,0xB0,26)!=source.otName->"Original Trainer name"
+        !gen3ToGen6ExactStringField(native,0xB0,26,source.otName)->"Original Trainer name"
         gen3ToGen6ReadU32(native,0x10)!=source.experience->"experience"
         (native[0x14].toInt() and 0xFF)!=source.ability->"ability"
         (native[0x15].toInt() and 0xFF)!=source.abilityNumber->"ability slot"
