@@ -80,6 +80,7 @@ internal fun gen3ToGen6Pk6NativeMismatch(
         gen3ToGen6ReadString(native,0x78,26)!=expectedHandlerName||
             actualHandlerName!=expectedHandlerName->"current handler name"
         (native[0x92].toInt() and 0xFF)!=expectedHandlerGender->"current handler gender"
+        (0x94 until 0xA2).any{(native[it].toInt() and 0xFF)!=0}->"geographic history"
         (native[0x2A].toInt() and 0xFF)!=expectedMarkingValue->"markings"
         !moves.contentEquals(source.moves)->"moves"
         !movePp.contentEquals(source.movePP)->"move PP"
