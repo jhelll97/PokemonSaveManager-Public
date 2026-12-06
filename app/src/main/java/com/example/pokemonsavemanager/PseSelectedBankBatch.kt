@@ -3140,7 +3140,7 @@ internal fun verifyGen1ToGen6Pk6Bytes(
         readPk6U16(native,0x0E)!=0->"Secret ID"
         !exactPk6StringField(native,0x40,26,built.nickname)->"nickname"
         ((ivWord ushr 31) and 1L)!=(if(built.customNickname)1L else 0L)->"nickname flag"
-        readPk6String(native,0xB0,26)!=source.otName->"Original Trainer name"
+        !exactPk6StringField(native,0xB0,26,source.otName)->"Original Trainer name"
         readPk6U32(native,0x10)!=source.experience->"experience"
         (native[0x14].toInt() and 0xFF)!=abilityId->"ability"
         (native[0x15].toInt() and 0xFF)!=abilityNumber->"ability slot"
