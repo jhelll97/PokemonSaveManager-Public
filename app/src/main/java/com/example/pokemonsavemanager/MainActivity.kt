@@ -47231,10 +47231,15 @@ class MainActivity : Activity() {
         require(destinationSave.size==SIZE_G7_SM || destinationSave.size==SIZE_G7_USUM){"A Generation 7 destination save is required."}
         pseGen3ForwardTextBlocker(raw)?.let{error(it)}
         gen3ToGen7PreflightRejection(p)?.let{error(it)}
+        val canonicalAbility=canonicalGen3AbilityId(p.species,p.abilityNumber)
+            ?:error("The source PK3 species and saved ability slot have no canonical Generation 3 ability mapping.")
+        require(meta.abilityId==canonicalAbility){
+            "The reviewed Generation 7 ability does not match the canonical PK3 species and saved ability slot."
+        }
         require(trainer.gender=="Male"||trainer.gender=="Female"){"The destination trainer gender is ${trainer.gender}; native PK7 handler metadata cannot be guessed."}
         val ups=gen3MovePpUps(raw)
         val sourceSpeciesName=canonicalGen3SpeciesName(p.species)?:meta.speciesName
-        val built=buildGen3ToGen7Pk7Bytes(p,trainer.trainerName,trainer.gender,sourceSpeciesName,meta.baseFriendship,meta.genderRate,meta.abilityId,ups,PK6_STORED_SIZE,{randomU32(it)},{pid,tid,sid,shiny->forceGen7ShinyState(pid,tid,sid,shiny)},{pokemon,rate->gen3TransferGender(pokemon,rate)},{data,offset,length,text->writeGen6String(data,offset,length,text)},{updatePk6Checksum(it)},{encryptPk6(it)})
+        val built=buildGen3ToGen7Pk7Bytes(p,trainer.trainerName,trainer.gender,sourceSpeciesName,meta.baseFriendship,meta.genderRate,canonicalAbility,ups,PK6_STORED_SIZE,{randomU32(it)},{pid,tid,sid,shiny->forceGen7ShinyState(pid,tid,sid,shiny)},{pokemon,rate->gen3TransferGender(pokemon,rate)},{data,offset,length,text->writeGen6String(data,offset,length,text)},{updatePk6Checksum(it)},{encryptPk6(it)})
         return verifyGen3ToGen7Pk7Bytes(built,p,parsePk6(built.encrypted,0,PK6_STORED_SIZE,false,807),gen6Pk6HandlerName(built.encrypted),decryptPk6IfNeeded(built.encrypted),ups)
     }
 
@@ -49439,6 +49444,8 @@ class MainActivity : Activity() {
             val source=if(bank.size==80)parsePk3(bank,0,false)else null
             require(source!=null&&source.checksumValid&&source.pid==p.source.pid&&source.species==p.source.species&&
                 source.tid==p.source.tid&&source.sid==p.source.sid&&
+                source.abilityNumber==p.source.abilityNumber&&
+                canonicalGen3AbilityId(source.species,source.abilityNumber)==p.meta.abilityId&&
                 gen3FatefulEncounter(bank)==p.source.fatefulEncounter&&
                 (source.ball==p.source.ball||(source.ball==0&&p.source.ball==4))){
                 "The source PK3 no longer matches the reviewed Pokémon."
