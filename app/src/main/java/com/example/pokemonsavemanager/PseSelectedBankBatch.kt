@@ -1435,9 +1435,9 @@ internal fun gen1ToGen7BatchDisclosure(records:List<Gen1ToGen7BatchDisclosure>):
         append("• Shiny ${q.shiny}; EC ${"%08X".format(record.encryptionConstant)}; PID ${"%08X".format(q.pid)}; SID 0; nature #${q.nature}; gender #${q.gender}; ability #${q.ability}, slot ${q.abilityNumber}.\n")
         append("• IVs ${q.ivs.joinToString("/")} with ${if(q.species==151)5 else 3} guaranteed flawless values; fateful encounter ${q.fatefulEncounter}.\n")
         append("• Current handler “${record.handler}”; language #${q.language}; held item 0; Ball #${q.ball}; met level ${q.metLevel}; met location #${q.metLocation}; origin #${q.originGame}; date ${q.metYear+2000}-${q.metMonth}-${q.metDay}.\n")
-        append("• Gen 1 catch-rate byte ${record.catchRate}, source current PP, exact source version, egg/geographic/relearn/ribbon/marking/Pokérus/Hyper Training fields and data without native PK7 representation are reset, omitted or left empty. OT gender defaults to male because Gen 1 does not encode it.\n")
+        append("• Gen 1 catch-rate byte ${record.catchRate}, exact source version, egg/geographic/relearn/ribbon/marking/Pokérus/Hyper Training fields and data without native PK7 representation are reset, omitted or left empty. OT gender defaults to male because Gen 1 does not encode it.\n")
     }
-    append("\nSpecies, nickname, original OT, TID, level, move IDs, PP Ups and shiny state are retained. The original Gen 1 save remains unchanged. Exact Bank bytes remain until every ordered native PK7 slot, Pokédex registration, Gen 7 checksum and destination reopen verifies. PSE retains destination and per-record Bank recovery snapshots and restores both sides independently on failure.\n\n")
+    append("\nSpecies, nickname, original OT, TID, level, move IDs, current PP, PP Ups and shiny state are retained. The original Gen 1 save remains unchanged. Exact Bank bytes remain until every ordered native PK7 slot, Pokédex registration, Gen 7 checksum and destination reopen verifies. PSE retains destination and per-record Bank recovery snapshots and restores both sides independently on failure.\n\n")
     append("This is a PSE native-format conversion. It does not claim an official trade or migration, encounter legality, legality certification or verified provenance. Choose one destination Box for the complete ordered batch, or Cancel to leave both sides unchanged.")
 }
 
@@ -2756,7 +2756,7 @@ internal data class BuiltGen1ToGen7Pk7(
     val fateful:Boolean,
     val nickname:String,
     val customNickname:Boolean,
-    val healedPp:IntArray,
+    val preservedPp:IntArray,
     val ivs:IntArray,
     val language:Int,
     val metYear:Int,
@@ -2801,6 +2801,7 @@ internal fun buildGen1ToGen7Pk7Bytes(
     require(trainerGender.equals("Male",true)||trainerGender.equals("Female",true)){
         "PSE could not represent the loaded Generation 7 trainer gender exactly."
     }
+    require(source.movePP.all { it in 0..64 }){"A Gen 1 current-PP value is outside the native PK7 byte range."}
     require(source.movePpUps.all { it in 0..3 }){"The Gen 1 PP-Up values could not be represented safely."}
     require((0..3).all { i->source.moves[i]!=0||(source.movePP[i]==0&&source.movePpUps[i]==0) }){"An empty Gen 1 move slot contains PP or PP-Up data that cannot be preserved."}
     val rng=java.security.SecureRandom()
@@ -2830,21 +2831,18 @@ internal fun buildGen1ToGen7Pk7Bytes(
     val custom=source.nickname.isNotBlank()&&!source.nickname.equals(defaultName,true)
     val nickname=if(custom)source.nickname else defaultName
     writeString(pk,0x40,26,nickname)
-    val healedPp=IntArray(4)
+    val preservedPp=IntArray(4)
     for(i in 0..3) {
         val move=source.moves[i]
         writeGen1ToGen4U16(pk,0x5A+i*2,move)
         if(move==0) {
-            healedPp[i]=0
+            preservedPp[i]=0
             pk[0x62+i]=0
             pk[0x66+i]=0
         } else {
-            val base=transferMeta.moveBasePp[move]?:error("Move #$move has no documented Generation 7 base-PP mapping.")
-            require(base in 1..63){"Move #$move has an invalid Generation 7 base-PP mapping."}
-            val ppUps=source.movePpUps[i]
-            healedPp[i]=(base*(5+ppUps)/5).coerceIn(1,64)
-            pk[0x62+i]=healedPp[i].toByte()
-            pk[0x66+i]=ppUps.toByte()
+            preservedPp[i]=source.movePP[i]
+            pk[0x62+i]=preservedPp[i].toByte()
+            pk[0x66+i]=source.movePpUps[i].toByte()
         }
     }
     val ivs=shuffledIvs(if(dex==151)5 else 3,rng)
@@ -2881,7 +2879,7 @@ internal fun buildGen1ToGen7Pk7Bytes(
     val language=destinationLanguage
     pk[0xE3]=language.toByte()
     updateChecksum(pk)
-    return BuiltGen1ToGen7Pk7(encrypt(pk),ec,dex,nature,transferExperience,pid,shiny,gender,fateful,nickname,custom,healedPp,ivs,language,metYear,metMonth,metDay,trainerName,handlerGender,transferMeta.baseFriendship,transferMeta.abilityId,transferMeta.abilityNumber)
+    return BuiltGen1ToGen7Pk7(encrypt(pk),ec,dex,nature,transferExperience,pid,shiny,gender,fateful,nickname,custom,preservedPp,ivs,language,metYear,metMonth,metDay,trainerName,handlerGender,transferMeta.baseFriendship,transferMeta.abilityId,transferMeta.abilityNumber)
 }
 
 internal fun verifyGen1ToGen7Pk7Bytes(
@@ -2927,7 +2925,7 @@ internal fun verifyGen1ToGen7Pk7Bytes(
         (genderForm ushr 3)!=0->"form"
         !evs.contentEquals(IntArray(6))->"EVs"
         !moves.contentEquals(source.moves)->"moves"
-        !movePp.contentEquals(built.healedPp)->"move PP"
+        !movePp.contentEquals(built.preservedPp)||!movePp.contentEquals(source.movePP)->"move PP"
         !nativePpUps.contentEquals(source.movePpUps)||!ppUps.contentEquals(source.movePpUps)->"move PP Ups"
         !ivs.contentEquals(built.ivs)->"IVs"
         ((ivWord ushr 30) and 1L)!=0L->"Egg flag"
