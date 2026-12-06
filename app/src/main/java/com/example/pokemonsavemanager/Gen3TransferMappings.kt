@@ -37,6 +37,18 @@ internal fun gen3ForwardReviewedPidMatches(
         (reviewedPid!=originalPid&&((reviewedPid.toInt()and 1)+1)==abilityNumber))
 }
 
+internal fun gen3ToGen7ReviewedPidMatches(
+    source:MainActivity.PokemonEntry,
+    reviewedPid:Long
+):Boolean{
+    val originalPid=source.pid and 0xFFFFFFFFL
+    fun gen7Shiny(pid:Long):Boolean=(source.tid xor source.sid xor
+        (pid.toInt() and 0xFFFF) xor ((pid.toInt() ushr 16) and 0xFFFF))<16
+    val expectedPid=if(!source.shiny&&gen7Shiny(originalPid))
+        originalPid xor 0x10000000L else originalPid
+    return reviewedPid==expectedPid&&gen7Shiny(reviewedPid)==source.shiny
+}
+
 // PokeAPI pokemon_species.csv gender_rate for National species 1..386.
 // Values are the number of eighths female; -1 denotes a genderless species.
 private val gen3GenderRates = "1,1,1,1,1,1,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,8,8,8,0,0,0,6,6,6,6,6,6,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,2,2,4,4,4,2,2,2,2,2,2,4,4,4,4,4,4,4,4,4,4,4,4,-1,-1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,-1,-1,4,4,4,4,0,0,4,4,4,4,4,8,4,8,4,4,4,4,-1,-1,4,4,8,2,2,4,0,4,4,4,-1,1,1,1,1,-1,1,1,1,1,1,1,-1,-1,-1,4,4,4,-1,-1,1,1,1,1,1,1,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,6,6,1,1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,1,1,4,4,4,-1,4,4,4,4,4,4,4,6,6,4,4,4,4,4,4,4,4,4,4,4,6,4,4,4,4,4,4,4,4,4,4,-1,4,4,0,0,8,2,2,8,8,-1,-1,-1,4,4,4,-1,-1,-1,1,1,1,1,1,1,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,-1,4,4,4,2,2,6,4,6,6,4,4,4,4,4,4,4,4,4,4,4,0,8,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,-1,-1,4,4,4,4,-1,-1,1,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,1,6,4,4,4,-1,-1,-1,-1,-1,-1,8,0,-1,-1,-1,-1,-1".split(',').map { it.toInt() }.toIntArray()

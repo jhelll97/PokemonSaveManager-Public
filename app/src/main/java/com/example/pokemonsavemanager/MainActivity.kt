@@ -49423,7 +49423,8 @@ class MainActivity : Activity() {
             val pk7=p.pk7
             val reviewed=parsePk6(pk7,0,PK6_STORED_SIZE,false,807)
                 ?:error("The reviewed PK7 could not be reopened before writing.")
-            require(reviewed.checksumValid&&gen6Pk6PpUps(pk7).contentEquals(gen3MovePpUps(bank))){
+            require(reviewed.checksumValid&&gen3ToGen7ReviewedPidMatches(source,reviewed.pid)&&
+                gen6Pk6PpUps(pk7).contentEquals(gen3MovePpUps(bank))){
                 "The reviewed PK7 changed before writing."
             }
             val off=info.first+target*PK6_STORED_SIZE
