@@ -2462,7 +2462,7 @@ internal fun gen2ToGen6BuiltPkMismatchBytes(
         (native[0xA2].toInt() and 0xFF)!=source.happiness||
             (native[0xCA].toInt() and 0xFF)!=source.happiness->"friendship"
         (native[0x93].toInt() and 0xFF)!=1->"current handler"
-        readPk6String(native,0x78,26)!=expectedHandlerName||
+        !exactPk6StringField(native,0x78,26,expectedHandlerName)||
             actualHandlerName!=expectedHandlerName->"current handler name"
         (native[0x92].toInt() and 0xFF)!=expectedHandlerGender->"current handler gender"
         (native[0x2B].toInt() and 0xFF)!=(source.pokerus and 0xFF)->"Pokérus"
