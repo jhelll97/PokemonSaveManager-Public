@@ -39,6 +39,34 @@ internal fun gen3CompatibleOriginTitle(id:Int):String?=when(id){
     else->null
 }
 
+internal fun bindGen3ToGen4ReviewedBallSource(
+    fresh:MainActivity.PokemonEntry,
+    original:MainActivity.PokemonEntry,
+    reviewed:MainActivity.PokemonEntry,
+    ballLegalised:Boolean,
+    freshFatefulEncounter:Boolean?
+):MainActivity.PokemonEntry{
+    require(fresh.checksumValid&&fresh.pid==original.pid&&fresh.species==original.species&&
+        fresh.tid==original.tid&&fresh.sid==original.sid&&fresh.ball==original.ball){
+        "The selected Gen 3 Pokémon changed after review."
+    }
+    require(freshFatefulEncounter==reviewed.fatefulEncounter){
+        "The selected Gen 3 event marker changed after review."
+    }
+    val ball=if(ballLegalised){
+        require(original.ball==0&&reviewed.ball==4){
+            "The explicit Gen 3 ball Legalise choice no longer matches the reviewed conversion."
+        }
+        4
+    }else{
+        require(reviewed.ball==fresh.ball){
+            "The reviewed Gen 3 ball no longer matches the exact PK3 source."
+        }
+        fresh.ball
+    }
+    return fresh.copy(ball=ball,fatefulEncounter=reviewed.fatefulEncounter)
+}
+
 internal fun gen4EncodeChar(c:Char):Int? = when(c){
     in '0'..'9' -> 0x121 + (c.code-'0'.code)
     in 'A'..'Z' -> 0x12B + (c.code-'A'.code)

@@ -49144,25 +49144,9 @@ class MainActivity : Activity() {
             require(bank.contentEquals(p.bankBytes)){"The selected Gen 3 Bank bytes changed after review."}
             val source=(if(bank.size==80)parsePk3(bank,0,false)else null)
                 ?:error("The selected Gen 3 Bank record is invalid.")
-            require(source.checksumValid&&source.pid==p.originalSource.pid&&source.species==p.originalSource.species&&
-                source.tid==p.originalSource.tid&&source.sid==p.originalSource.sid&&
-                source.ball==p.originalSource.ball){
-                "The selected Gen 3 Pokémon changed after review."
-            }
-            require(gen3FatefulEncounter(bank)==p.source.fatefulEncounter){
-                "The selected Gen 3 event marker changed after review."
-            }
-            val conversionSource=if(p.ballLegalised){
-                require(p.originalSource.ball==0&&p.source.ball==4){
-                    "The explicit Gen 3 ball Legalise choice no longer matches the reviewed conversion."
-                }
-                source.copy(ball=4,fatefulEncounter=p.source.fatefulEncounter)
-            }else{
-                require(p.source.ball==source.ball){
-                    "The reviewed Gen 3 ball no longer matches the exact PK3 source."
-                }
-                source.copy(fatefulEncounter=p.source.fatefulEncounter)
-            }
+            val conversionSource=bindGen3ToGen4ReviewedBallSource(
+                source,p.originalSource,p.source,p.ballLegalised,gen3FatefulEncounter(bank)
+            )
             val refreshedPlan=makeGen3ToGen4PlanWithDate(conversionSource,p.plan.meta,p.plan.metYear,p.plan.metMonth,p.plan.metDay,p.plan.pidLegalised)
             require(refreshedPlan==p.plan){"The prepared conversion plan no longer matches the source."}
             val refreshedPk4=buildGen3ToGen4Pk4(bank,conversionSource,fresh,refreshedPlan,preserveFatefulEncounter=true)
