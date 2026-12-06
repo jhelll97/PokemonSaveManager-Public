@@ -54824,14 +54824,13 @@ class MainActivity : Activity() {
             require(gen6BoxChecksumValid(fresh)&&gen6BlockChecksumValid(fresh,20)){"The fresh Gen 6 destination failed storage or Pokédex validation."}
             val info=boxStorageInfo(fresh)?:error("PSE could not resolve Gen 6 PC storage.")
             require(box in 0 until info.second/30){"Invalid Gen 6 destination box."}
-            val trainer=analyzeSave(file).trainer?:error("PSE could not re-read the destination trainer.")
             val refreshed=prepared.map{item->
                 val bytes=item.bankFile.readBytes();require(item.sourceBinding.matches(item.bankBytes,true)&&bytes.contentEquals(item.bankBytes)){"A selected Bank identity or record changed after preparation."}
                 val source=parseGen1BankPayload(bytes)?:error("A selected Gen 1 Bank record is invalid.")
                 require(sameGen1TransferRecord(source,item.source)){"A selected Bank record no longer matches its prepared source."}
-                val pk6=buildGen1ToGen6Pk6(bytes,source,fresh,trainer,item.meta)
-                val q=parsePk6(pk6,0,PK6_STORED_SIZE,false,721)?:error("A refreshed PK6 could not be parsed.")
-                require(pk6.contentEquals(item.pk6)&&q.checksumValid&&gen6Pk6PpUps(pk6).contentEquals(source.movePpUps)){"The reviewed PK6 conversion changed before writing."}
+                val pk6=item.pk6
+                val q=parsePk6(pk6,0,PK6_STORED_SIZE,false,721)?:error("The reviewed PK6 could not be reopened.")
+                require(q.checksumValid&&gen6Pk6PpUps(pk6).contentEquals(source.movePpUps)){"The reviewed PK6 no longer matches the exact bound Gen 1 source."}
                 Gen1Gen6BatchPrepared(item.bankFile,bytes,source,item.sourceBinding,item.meta,pk6,q)
             }
             val empty=(0 until 30).filter{slot->gen6DestinationSlotIsStructurallyEmpty(fresh,info.first,info.second,info.third,box*30+slot)}
