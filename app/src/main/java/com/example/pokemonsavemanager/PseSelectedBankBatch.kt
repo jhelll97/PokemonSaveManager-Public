@@ -2364,6 +2364,8 @@ private fun gen3ToGen7Pk7Mismatch(
         (verifiedRaw[0xE1].toInt() and 0xFF)!=0->"region"
         (verifiedRaw[0xE2].toInt() and 0xFF)!=0->"console region"
         (verifiedRaw[0xE3].toInt() and 0xFF)!=source.language->"language"
+        (0xE4 until verifiedRaw.size).any{(verifiedRaw[it].toInt() and 0xFF)!=0}->
+            "trailing reserved data"
         else->null
     }
 }
