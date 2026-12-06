@@ -6,7 +6,8 @@ internal data class PseGen3ToGen5AbilitySlotReview(
     val legalised:Boolean
 )
 
-internal fun MainActivity.reviewPseGen3ToGen5AbilitySlot(
+internal fun MainActivity.reviewPseGen3AbilitySlot(
+    targetGeneration:Int,
     source:MainActivity.PokemonEntry,
     shown:MainActivity.PokemonEntry,
     sourceBinding:PseBankSourceBinding,
@@ -14,26 +15,26 @@ internal fun MainActivity.reviewPseGen3ToGen5AbilitySlot(
     onLegalise:(MainActivity.PokemonEntry)->Unit
 ):PseGen3ToGen5AbilitySlotReview?{
     val sourceAbility=canonicalGen3AbilityId(source.species,source.abilityNumber)?:run{
-        showDialog("Gen 3 → Gen 5 blocked",
+        showDialog("Gen 3 → Gen $targetGeneration blocked",
             "Canonical Generation 3 ability-slot data is unavailable for species #${source.species} in source slot ${source.abilityNumber}.\n\nThe Bank record and destination were left unchanged.")
         return null
     }
     val destinationSlot=canonicalGen3DestinationAbilitySlot(source.species,source.abilityNumber)?:run{
-        showDialog("Gen 3 → Gen 5 blocked",
+        showDialog("Gen 3 → Gen $targetGeneration blocked",
             "Canonical Generation 3 ability-slot data is unavailable for species #${source.species}.\n\nThe Bank record and destination were left unchanged.")
         return null
     }
     val legalised=shown.abilityNumber==destinationSlot&&shown.abilityNumber!=source.abilityNumber
     if(destinationSlot!=source.abilityNumber&&!legalised){
-        showPseGen3AbilitySlotLegaliseDialog(this,5,source.abilityNumber,destinationSlot,sourceAbility){
+        showPseGen3AbilitySlotLegaliseDialog(this,targetGeneration,source.abilityNumber,destinationSlot,sourceAbility){
             if(!sourceBinding.matches(bank,true))
-                showDialog("Gen 3 → Gen 5","The selected Bank identity changed after Legalise review. Nothing was changed.")
+                showDialog("Gen 3 → Gen $targetGeneration","The selected Bank identity changed after Legalise review. Nothing was changed.")
             else onLegalise(shown.copy(abilityNumber=destinationSlot))
         }
         return null
     }
     if(destinationSlot==source.abilityNumber&&shown.abilityNumber!=source.abilityNumber){
-        showDialog("Gen 3 → Gen 5","The source PK3 ability slot changed after Legalise review. Nothing was changed.")
+        showDialog("Gen 3 → Gen $targetGeneration","The source PK3 ability slot changed after Legalise review. Nothing was changed.")
         return null
     }
     return PseGen3ToGen5AbilitySlotReview(sourceAbility,destinationSlot,legalised)

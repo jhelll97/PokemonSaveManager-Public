@@ -36,7 +36,7 @@ internal fun MainActivity.prepareGen3ToGen5TransferImpl(
         }
         return
     }
-    val abilityReview=reviewPseGen3ToGen5AbilitySlot(source,shown,sourceBinding,bank){reviewed->
+    val abilityReview=reviewPseGen3AbilitySlot(5,source,shown,sourceBinding,bank){reviewed->
         restart(reviewed,legalisePid,legaliseBall)
     }?:return
     val sourceAbility=abilityReview.abilityId

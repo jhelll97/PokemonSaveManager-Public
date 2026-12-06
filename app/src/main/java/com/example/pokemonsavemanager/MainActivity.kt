@@ -13650,9 +13650,11 @@ class MainActivity : Activity() {
                     val source=parsePk3(bank,0,false)?:error("The PK3 Bank record is invalid.")
                     require(source.checksumValid&&source.pid==p.source.pid&&source.species==p.source.species&&
                         source.tid==p.source.tid&&source.sid==p.source.sid&&
+                        gen3ForwardReviewedAbilityMatches(source,p.source,p.source.ability,
+                            p.sourceBinding?:error("The exact Gen 3 source binding is unavailable."))&&
                         gen3FatefulEncounter(bank)==p.source.fatefulEncounter&&
                         gen3ForwardReviewedBallMatches(source.ball,p.source.ball,p.sourceBinding)&&
-                        gen3ForwardReviewedPidMatches(source.pid,p.converted.pid,source.abilityNumber,p.sourceBinding)){
+                        gen3ForwardReviewedPidMatches(source.pid,p.converted.pid,p.source.abilityNumber,p.sourceBinding)){
                         "The selected PK3 no longer matches the reviewed Pokémon."
                     }
                     sourcePpUps=gen3MovePpUps(bank);p.pk6
@@ -13684,6 +13686,7 @@ class MainActivity : Activity() {
             val save=original.copyOf();pk6.copyInto(save,offset)
             val staged=parsePk6(save,offset,PK6_STORED_SIZE,false,info.third)?:error("The staged PK6 could not be parsed.")
             require(((p.sourceGeneration==3&&staged.checksumValid&&
+                staged.ability==p.source.ability&&staged.abilityNumber==p.source.abilityNumber&&
                 save.copyOfRange(offset,offset+PK6_STORED_SIZE).contentEquals(pk6))||
                 (p.sourceGeneration!=3&&sameGen5ToGen6Pk6(staged,p.converted)))&&
                 gen6Pk6PpUps(pk6).contentEquals(sourcePpUps)){
@@ -13708,7 +13711,8 @@ class MainActivity : Activity() {
             require(gen6BoxChecksumValid(written)&&gen6BlockChecksumValid(written,20)&&gen6DexCaught(written,staged.species)){"The persisted Gen 6 save failed checksum or Pokédex validation."}
             val actual=written.copyOfRange(offset,offset+PK6_STORED_SIZE);val reopened=parsePk6(actual,0,PK6_STORED_SIZE,false,721)
             require(actual.contentEquals(pk6)&&reopened!=null&&
-                ((p.sourceGeneration==3&&reopened.checksumValid)||
+                ((p.sourceGeneration==3&&reopened.checksumValid&&reopened.ability==p.source.ability&&
+                    reopened.abilityNumber==p.source.abilityNumber)||
                     (p.sourceGeneration!=3&&sameGen5ToGen6Pk6(reopened,p.converted)))&&
                 gen6Pk6PpUps(actual).contentEquals(sourcePpUps)){"The exact converted PK6 did not persist after reopening."}
             require(destinationMatches(save)&&genToGen6BankStillBound(p)&&
@@ -48868,19 +48872,23 @@ class MainActivity : Activity() {
             }
             return
         }
-        val sourceAbility=canonicalGen3AbilityId(source.species,source.abilityNumber)
-            ?:return showDialog("Gen 3 → Gen 6 blocked",
-                "Canonical Generation 3 ability-slot data is unavailable for species #${source.species} in source slot ${source.abilityNumber}.\n\nThe Bank record and destination were left unchanged.")
+        val abilityReview=reviewPseGen3AbilitySlot(6,source,shown,sourceBinding,bank){reviewed->
+            prepareGen3ToGen6Transfer(bankFile,reviewed,legalisePid,legaliseBall)
+        }?:return
+        val sourceAbility=abilityReview.abilityId
+        val destinationAbilitySlot=abilityReview.destinationSlot
+        val abilitySlotLegalised=abilityReview.legalised
         val sourceFateful=gen3FatefulEncounter(bank)
             ?:return showDialog("Gen 3 → Gen 6 blocked","The native Generation 3 event marker could not be read exactly.\n\nThe Bank record and destination were left unchanged.")
         val conversionSource=(if(legaliseBall)source.copy(ball=4) else source).copy(
             ability=sourceAbility,
+            abilityNumber=destinationAbilitySlot,
             fatefulEncounter=sourceFateful
         )
         val needsPidLegalise=((conversionSource.pid.toInt() and 1)+1)!=conversionSource.abilityNumber
         if(needsPidLegalise&&!legalisePid){
             AlertDialog.Builder(this).setTitle("Legalise Gen 3 ability PID")
-                .setMessage("The saved PK3 ability flag conflicts with PID parity. PSE can preserve the recorded ability slot, nature, gender and shiny state by changing the PID. The final native PK6 PID is shown for review before writing.")
+                .setMessage("The ${if(abilitySlotLegalised)"reviewed canonical destination" else "saved PK3"} ability slot conflicts with PID parity. PSE can preserve that reviewed slot, nature, gender and shiny state by changing the PID. The final native PK6 PID is shown for review before writing.")
                 .setNegativeButton("Cancel",null)
                 .setPositiveButton("Legalise PID"){_,_->
                     if(!sourceBinding.matches(bank,true))showDialog("Gen 3 → Gen 6","The selected Bank identity changed after Legalise review. Nothing was changed.")
@@ -48938,7 +48946,7 @@ class MainActivity : Activity() {
                 }
                 val bridge4=parsePk4(pk4,false)
                     ?:return@loadGen3ToGen7TransferMetaAsync showDialog("Gen 3 → Gen 6","The PK4 conversion bridge could not be reopened.")
-                val pk5=try{buildGen4ToGen5Pk5(pk4,bridge4,destination,meta5,validateGen5Destination=false,verifyExactNative=true,nativeGen3Bridge=true)}catch(e:Exception){
+                val pk5=try{buildGen4ToGen5Pk5(pk4,bridge4,destination,meta5,validateGen5Destination=false,verifyExactNative=true,nativeGen3Bridge=true,resolvedNativeGen3Ability=sourceAbility)}catch(e:Exception){
                     return@loadGen3ToGen7TransferMetaAsync showDialog("Gen 3 → Gen 6 blocked",e.message?:"The PK5 conversion bridge could not be prepared.")
                 }
                 val bridge5=parsePk5(pk5,false)
@@ -48952,18 +48960,18 @@ class MainActivity : Activity() {
                     sourceGeneration=3,bankFile=selected,bankBytes=bank,source=conversionSource,
                     destination=destination,trainer=trainer,pk6=pk6,converted=converted,
                     destinationFile=file,sourceUri=openedUri,sourceLabel=openedLabel,
-                    sourceBinding=sourceBinding.withReviewTag((if(legalisePid)1 else 0)or(if(legaliseBall)4 else 0)),originalSource=source
+                    sourceBinding=sourceBinding.withReviewTag((if(legalisePid)1 else 0)or(if(abilitySlotLegalised)2 else 0)or(if(legaliseBall)4 else 0)),originalSource=source
                 )
                 val oldPid="%08X".format(source.pid);val newPid="%08X".format(converted.pid)
                 val pidNote=if(source.pid==converted.pid)"PID remains $oldPid." else
-                    "PID changes $oldPid → $newPid to preserve the recorded ability slot, nature, gender and shiny state in native PK6."
+                    "PID changes $oldPid → $newPid to preserve the reviewed ${if(abilitySlotLegalised)"canonical destination" else "recorded"} ability slot, nature, gender and shiny state in native PK6."
                 val oldMet=if(source.metLocation==0)"none" else "#${source.metLocation}"
                 val preview=buildString{
                     append("PSE Bank conversion preview\n\n")
                     append("Preserved: species, TID/SID, nickname and OT, EXP, ability slot, nature, gender, shiny state, fateful-encounter marker (${conversionSource.fatefulEncounter}), moves, current PP, PP Ups, IVs, EVs, friendship, Pokérus, markings, language and source title. The marker is retained as source data, not verified event provenance.\n")
                     append(pseGen3BallReviewLine(source.ball,conversionSource.ball,6))
                     append("$pidNote\n")
-                    append(pseGen3AbilityReviewLine(source,meta6.abilityId,6))
+                    append(pseGen3AbilityReviewLine(source,meta6.abilityId,6,conversionSource.abilityNumber))
                     append(pseGen3ToGen6MarkingReviewLine(source.markingValue))
                     append("Required format changes: held items and Eggs are blocked; Gen 3 met location $oldMet, original met/egg details, contest data and ribbons are not represented. Native PK6 uses transfer marker 30001, conversion date 20${plan.metYear.toString().padStart(2,'0')}-${plan.metMonth.toString().padStart(2,'0')}-${plan.metDay.toString().padStart(2,'0')}, current handler ${trainer.trainerName} (${trainer.gender}), empty relearn/geographic fields and Egg location 0.\n\n")
                     append("This is a PSE conversion, not an in-game trade or a claim of official transfer provenance. The source save stays unchanged. The exact Gen 3 Bank record remains until a retained recovery backup, chosen PK6 slot, Pokédex update, checksums and reopened destination all verify.")
