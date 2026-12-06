@@ -2352,6 +2352,7 @@ private fun gen3ToGen7Pk7Mismatch(
         (verifiedRaw[0xD4].toInt() and 0xFF)!=built.metYear||
             (verifiedRaw[0xD5].toInt() and 0xFF)!=built.metMonth||
             (verifiedRaw[0xD6].toInt() and 0xFF)!=built.metDay->"met date"
+        (verifiedRaw[0xD7].toInt() and 0xFF)!=0->"met-data padding"
         readPk6U16(verifiedRaw,0xD8)!=0->"Egg location"
         readPk6U16(verifiedRaw,0xDA)!=30001->"met location"
         (verifiedRaw[0xDC].toInt() and 0xFF)!=source.ball->"Ball"
