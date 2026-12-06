@@ -62,7 +62,8 @@ private fun MainActivity.reviewGenToGen5Destination(p:MainActivity.Gen4Gen5Prepa
     val destinationLabel=genToGen5CapacityLabel(p.sourceGeneration,6,target)
     val transferLabel="Transfer • Box ${target/PSE_GEN5_SLOTS_PER_BOX+1} of $PSE_GEN5_BOX_COUNT / Slot ${target%PSE_GEN5_SLOTS_PER_BOX+1} of $PSE_GEN5_SLOTS_PER_BOX"
     if(p.sourceGeneration==3)showPseGen3ToGen5DestinationReview(
-        p.source,p.converted,destinationLabel,transferLabel,canTransfer,transfer
+        p.source,p.converted,((p.sourceBinding?.reviewTag()?:0)and 2)!=0,
+        destinationLabel,transferLabel,canTransfer,transfer
     )else showPseGen4ToGen5DestinationReview(
         p.source,p.converted,destinationLabel,transferLabel,canTransfer,transfer
     )

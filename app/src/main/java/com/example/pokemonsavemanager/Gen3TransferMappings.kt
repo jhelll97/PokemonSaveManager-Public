@@ -49,7 +49,7 @@ internal fun gen3ToGen7ReviewedPidMatches(
     return reviewedPid==expectedPid&&gen7Shiny(reviewedPid)==source.shiny
 }
 
-internal fun gen3ToGen7ReviewedAbilityMatches(
+internal fun gen3ForwardReviewedAbilityMatches(
     original:MainActivity.PokemonEntry,
     reviewed:MainActivity.PokemonEntry,
     expectedAbility:Int,
@@ -298,12 +298,12 @@ internal fun showPseGen3ToGen7FriendshipLegaliseDialog(
         .show()
 }
 
-internal fun showPseGen3ToGen7AbilitySlotLegaliseDialog(
-    activity:Activity,sourceSlot:Int,destinationSlot:Int,abilityId:Int,onConfirm:()->Unit
+internal fun showPseGen3AbilitySlotLegaliseDialog(
+    activity:Activity,targetGeneration:Int,sourceSlot:Int,destinationSlot:Int,abilityId:Int,onConfirm:()->Unit
 ){
     AlertDialog.Builder(activity)
-        .setTitle("Gen 3 → Gen 7 Legalise")
-        .setMessage("This PK3 stores ability slot $sourceSlot, but that species has no canonical Generation 3 ability in that slot. Its effective canonical ability is #$abilityId in slot $destinationSlot. PSE can write that same ability to native PK7 slot $destinationSlot only after your explicit choice. This changes destination slot metadata; the source PK3 remains unchanged and this does not claim legality certification or verified provenance. Cancel leaves the Bank record and destination unchanged.")
+        .setTitle("Gen 3 → Gen $targetGeneration Legalise")
+        .setMessage("This PK3 stores ability slot $sourceSlot, but that species has no canonical Generation 3 ability in that slot. Its effective canonical ability is #$abilityId in slot $destinationSlot. PSE can write that same ability to native Gen $targetGeneration slot $destinationSlot only after your explicit choice. This changes destination slot metadata; the source PK3 remains unchanged and this does not claim legality certification or verified provenance. Cancel leaves the Bank record and destination unchanged.")
         .setNegativeButton("Cancel",null)
         .setPositiveButton("Use canonical slot"){_,_->onConfirm()}
         .show()
