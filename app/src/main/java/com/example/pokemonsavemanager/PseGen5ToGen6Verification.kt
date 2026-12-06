@@ -76,6 +76,8 @@ internal fun gen3ToGen6Pk6NativeMismatch(
         gen3ToGen6ReadU16(native,0x0A)!=0->"held item"
         (native[0xA2].toInt() and 0xFF)!=source.friendship||
             (native[0xCA].toInt() and 0xFF)!=source.friendship->"friendship"
+        (0xCB until 0xD1).any{(native[it].toInt() and 0xFF)!=0}->
+            "Original Trainer affection and memory"
         (native[0x93].toInt() and 0xFF)!=1->"current handler"
         gen3ToGen6ReadString(native,0x78,26)!=expectedHandlerName||
             actualHandlerName!=expectedHandlerName->"current handler name"
