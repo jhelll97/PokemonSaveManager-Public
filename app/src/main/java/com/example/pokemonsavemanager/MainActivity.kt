@@ -12029,14 +12029,14 @@ class MainActivity : Activity() {
             ?:runCatching{p.bankFile.readBytes().contentEquals(p.bankBytes)}.getOrDefault(false)
 
     private fun gen4ToGen5PreflightRejection(
-        p:PokemonEntry,nativeGen3Bridge:Boolean=false
+        p:PokemonEntry,nativeGen3Bridge:Boolean=false,resolvedNativeGen3Ability:Int?=null
     ):String?=when{
         !p.checksumValid->"The source PK4 checksum is invalid."
         p.species !in 1..493->"Only species that exist in Generation 4 can transfer on this route."
         p.isEgg->"Egg records are not supported by this transfer yet."
         p.heldItem!=0->"Held item #${p.heldItem} has no verified cross-generation item mapping. Remove it in the source game and deposit the Pokémon again."
         p.abilityNumber !in 1..2->"The source ability slot is not representable in Generation 5."
-        p.ability !in 1..123->"The source ability ID is outside the Generation 4 ability catalogue."
+        (resolvedNativeGen3Ability?:p.ability) !in 1..123->"The source ability ID is outside the Generation 4 ability catalogue."
         p.nature !in 0..24->"The source nature is invalid."
         p.moves.any{it !in 0..559}->"A source move is outside the Generation 5 move catalogue."
         p.movePP.any{it !in 0..(if(nativeGen3Bridge)64 else 63)}->"A source move PP value is invalid."
@@ -12054,13 +12054,18 @@ class MainActivity : Activity() {
     private fun buildGen4ToGen5Pk5(
         raw:ByteArray,p:PokemonEntry,destination:ByteArray,meta:Gen3ToGen4Meta,
         validateGen5Destination:Boolean=true,verifyExactNative:Boolean=false,
-        nativeGen3Bridge:Boolean=false
+        nativeGen3Bridge:Boolean=false,resolvedNativeGen3Ability:Int?=null
     ):ByteArray{
         require(raw.size==136){pk5ConversionMessage(0)}
         if(validateGen5Destination)detectGen5Profile(destination)?:error(pk5ConversionMessage(1))
-        gen4ToGen5PreflightRejection(p,nativeGen3Bridge)?.let{error(it)}
+        require(resolvedNativeGen3Ability==null||nativeGen3Bridge){"A canonical PK3 ability can only bind a native Gen 3 bridge."}
+        val ability=resolvedNativeGen3Ability?:p.ability
+        require(resolvedNativeGen3Ability==null||p.ability==0||p.ability==ability){
+            "The reopened Gen 3 bridge ability conflicts with the canonical PK3 species and slot."
+        }
+        gen4ToGen5PreflightRejection(p,nativeGen3Bridge,resolvedNativeGen3Ability)?.let{error(it)}
         require(gen4CompatibleOriginTitle(p.originGame)!=null){"The source origin game ID ${p.originGame} is not a documented native Generation 3–4 title."}
-        require(meta.abilityId==p.ability){pk5ConversionMessage(2)}
+        require(meta.abilityId==ability){pk5ConversionMessage(2)}
         require(gen3TransferGender(p,meta.genderRate)==p.gender){pk5ConversionMessage(3)}
         val ups=gen4Pk4PpUps(raw);require(ups.all{it in 0..3}){pk5ConversionMessage(4)}
         val out=decryptPk4(raw)?:error(pk5ConversionMessage(5))
@@ -12068,7 +12073,7 @@ class MainActivity : Activity() {
         writeU32LE(out,0,targetPid)
         writeU16LE(out,0x08,p.species);writeU16LE(out,0x0A,0)
         writeU16LE(out,0x0C,p.tid);writeU16LE(out,0x0E,p.sid);writeU32LE(out,0x10,p.experience)
-        out[0x14]=p.friendship.coerceIn(0,255).toByte();out[0x15]=p.ability.toByte()
+        out[0x14]=p.friendship.coerceIn(0,255).toByte();out[0x15]=ability.toByte()
         out[0x16]=p.markingValue.coerceIn(0,255).toByte();out[0x17]=p.language.toByte()
         for(i in 0..5)out[0x18+i]=p.evs[i].toByte()
         for(i in 0..3){
@@ -12097,7 +12102,7 @@ class MainActivity : Activity() {
             requireExactPk5Native(out,decryptPk5(encrypted),q.checksumValid)
         else require(q.checksumValid&&!q.isEgg&&q.pid==targetPid&&q.species==p.species&&q.tid==p.tid&&q.sid==p.sid&&
             q.nickname==p.nickname&&q.isNicknamed==p.isNicknamed&&q.otName==p.otName&&q.experience==p.experience&&
-            q.ability==p.ability&&q.abilityNumber==p.abilityNumber&&q.nature==p.nature&&q.gender==p.gender&&
+            q.ability==ability&&q.abilityNumber==p.abilityNumber&&q.nature==p.nature&&q.gender==p.gender&&
             q.form==p.form&&q.fatefulEncounter==p.fatefulEncounter&&q.shiny==p.shiny&&q.heldItem==0&&
             q.friendship==p.friendship&&q.markingValue==p.markingValue&&q.language==p.language&&
             q.moves.contentEquals(p.moves)&&q.movePP.contentEquals(p.movePP)&&
@@ -12200,7 +12205,11 @@ class MainActivity : Activity() {
                     val plan=p.gen3Plan?:error("The reviewed Gen 3 conversion plan is unavailable.")
                     val bridge=buildGen3ToGen4Pk4(bank,p.source,original,plan,false,true)
                     val bridgeSource=parsePk4(bridge,false)?:error("The verified PK4 conversion bridge could not be reopened.")
-                    buildGen4ToGen5Pk5(bridge,bridgeSource,original,p.meta,verifyExactNative=true,nativeGen3Bridge=true)
+                    buildGen4ToGen5Pk5(
+                        bridge,bridgeSource,original,p.meta,verifyExactNative=true,nativeGen3Bridge=true,
+                        resolvedNativeGen3Ability=canonicalGen3AbilityId(source.species,source.abilityNumber)
+                            ?:error("The source PK3 canonical ability mapping is unavailable.")
+                    )
                 }
                 4->{
                     val source=parsePk4(bank,false)?:error("The PK4 Bank record is invalid.")
@@ -48925,7 +48934,10 @@ class MainActivity : Activity() {
             }
             val bridgeSource=parsePk4(bridge,false)
                 ?:return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 5","The conversion bridge could not be reopened.")
-            val pk5=try{buildGen4ToGen5Pk5(bridge,bridgeSource,destination,meta,verifyExactNative=true,nativeGen3Bridge=true)}catch(e:Exception){
+            val pk5=try{buildGen4ToGen5Pk5(
+                bridge,bridgeSource,destination,meta,verifyExactNative=true,nativeGen3Bridge=true,
+                resolvedNativeGen3Ability=sourceAbility
+            )}catch(e:Exception){
                 return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 5 blocked",(e.message?:"No safe native PK5 mapping is available.")+"\n\nNothing was changed.")
             }
             val converted=parsePk5(pk5,false)
