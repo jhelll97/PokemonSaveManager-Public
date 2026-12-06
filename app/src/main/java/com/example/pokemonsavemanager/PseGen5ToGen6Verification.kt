@@ -86,6 +86,7 @@ internal fun gen3ToGen6Pk6NativeMismatch(
         !nativePpUps.contentEquals(expectedPpUps)||
             !actualPpUps.contentEquals(expectedPpUps)->"PP-Up data"
         !evs.contentEquals(source.evs)->"EVs"
+        (0 until 6).any{(native[0x24+it].toInt() and 0xFF)!=0}->"contest stats"
         !ivs.contentEquals(source.ivs)->"IVs"
         (native[0x2B].toInt() and 0xFF)!=
             (((source.pokerusStrain and 0xF) shl 4) or (source.pokerusDays and 0xF))->"Pokérus"
