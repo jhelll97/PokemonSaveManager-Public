@@ -14028,7 +14028,7 @@ class MainActivity : Activity() {
 
 
     private fun buildGen7ToGen1Bridge(raw:ByteArray,p:PokemonEntry,confirmedFormPlan:Gen7ToOlderFormPlan?=null):Pair<ByteArray,Gen2Pokemon>{
-        val (mon,ot,nick)=buildGen7ToGen2Record(raw,p,confirmedFormPlan)
+        val (mon,ot,nick)=buildGen7ToGen2Record(raw,p,confirmedFormPlan,1,151)
         val bridge=ByteArray(GEN2_BANK_FILE_SIZE)
         bridge[0]='P'.code.toByte();bridge[1]='S'.code.toByte();bridge[2]='E'.code.toByte();bridge[3]='2'.code.toByte()
         bridge[4]=1;bridge[5]=1;bridge[6]=0;bridge[7]=0
@@ -14079,7 +14079,7 @@ class MainActivity : Activity() {
         val availableFormPlan=gen7ToOlderBaseFormPlan(source)
         if(confirmedFormPlan!=null&&confirmedFormPlan!=availableFormPlan)
             return showDialog("Gen 7 → Gen 1","The reviewed base-form plan changed. Nothing was changed.")
-        gen7ToGen2Blocker(source,confirmedFormPlan)?.let{
+        gen7BackwardBlocker(source,confirmedFormPlan,1,151)?.let{
             if(source.form!=0&&availableFormPlan!=null&&confirmedFormPlan==null){
                 val review="Explicit PSE Legalise review. ${availableFormPlan.kind} ID ${availableFormPlan.sourceForm} has no native Generation 1 form field. PSE can convert it to the same species #${source.species}, native base form ${availableFormPlan.destinationForm}.\n\nThe destination uses the base species' Generation 1 typing, stats and identity; the source form appearance and regional/cosmetic identity are not preserved. Moves and every other supported field remain subject to the existing strict checks.\n\nCancel leaves the exact PK7 Bank record and destination byte-for-byte unchanged. Accepting this review authorizes only this form normalization; the PK7 remains unchanged until the chosen native Generation 1 record is written and reopened successfully. This is a PSE conversion, not an official trade, migration, legality certification or provenance claim."
                 var formConsumed=false
@@ -36057,7 +36057,7 @@ class MainActivity : Activity() {
     private val gen7SingleMegaBaseFormSpecies=setOf(3,9,15,18,65,80,94,115,127,130,142,181,208,212,214,229,248)
     private val gen7DualMegaBaseFormSpecies=setOf(6,150)
 
-    private fun gen7ToOlderBaseFormPlan(p:PokemonEntry):Gen7ToOlderFormPlan?=when{
+    internal fun gen7ToOlderBaseFormPlan(p:PokemonEntry):Gen7ToOlderFormPlan?=when{
         (p.form==1&&p.species in gen7AlolanBaseFormSpecies||p.form==2&&(p.species==20||p.species==105))->Gen7ToOlderFormPlan(p.species,p.form,0,"Alolan regional form")
         p.species==25&&p.form in 1..7->Gen7ToOlderFormPlan(p.species,p.form,0,"Generation 7 Pikachu cosmetic form")
         p.form==1&&p.species in gen7SingleMegaBaseFormSpecies->Gen7ToOlderFormPlan(p.species,p.form,0,"Generation 7 Mega Evolution form")
@@ -36065,33 +36065,14 @@ class MainActivity : Activity() {
         else->null
     }
 
-    private fun gen7ToGen2Blocker(p:PokemonEntry,confirmedFormPlan:Gen7ToOlderFormPlan?=null):String?=when{
-        !p.checksumValid->"The source PK7 checksum is invalid."
-        p.species !in 1..251->"Species #${p.species} did not exist in Generation 2."
-        p.form!=0&&!(p.species==201&&p.form in 0..25)&&confirmedFormPlan!=gen7ToOlderBaseFormPlan(p)->"Selected form has no reviewed Gen 1/2 mapping. Documented Alolan, Pikachu and Mega forms open a cancellable base-form Legalise review; Unown A–Z retains its exact native Generation 2 letter."
-        p.isEgg->"Egg state cannot be represented safely by this backward conversion."
-        p.heldItem!=0->"Held item #${p.heldItem} uses a Generation 7 item ID and has no verified Generation 2 mapping."
-        p.fatefulEncounter->"Fateful-event provenance cannot be represented in Generation 2."
-        p.hyperTrainFlags!=0->"Hyper Training flags 0x${"%02X".format(p.hyperTrainFlags)} have no Generation 2 representation and would change effective-stat meaning."
-        p.moves.any{it !in 0..251}->"At least one move did not exist in Generation 2."
-        p.moves.indices.any{i->p.moves[i]==0&&p.movePP[i]!=0}->"An empty move slot contains PP data that Generation 2 cannot preserve."
-        p.moves.indices.any{i->p.moves[i]!=0&&p.movePP[i] !in 0..63}->"A move has invalid current PP."
-        p.language!=2->"Only English source text has a verified mapping to the native Generation 2 character table."
-        p.nickname.length>10||p.nickname.any{encodeGen1Char(it)==null}->"The nickname cannot be represented in native Generation 2 text."
-        p.otName.length>10||p.otName.any{encodeGen1Char(it)==null}->"The Original Trainer name cannot be represented in native Generation 2 text."
-        p.evs.size<6||p.evs.any{it !in 0..255}->"The EV data is outside the Generation 7 per-stat range."
-        p.ivs.size<6||p.ivs.any{it !in 0..31}->"The IV data is invalid."
-        p.experience !in 0..0xFFFFFFL->"Experience is outside the Generation 2 record range."
-        else->null
-    }
-
     private fun buildGen7ToGen2Record(
-        raw:ByteArray,p:PokemonEntry,confirmedFormPlan:Gen7ToOlderFormPlan?=null
+        raw:ByteArray,p:PokemonEntry,confirmedFormPlan:Gen7ToOlderFormPlan?=null,
+        targetGeneration:Int=2,maxSpecies:Int=251
     ):Triple<ByteArray,ByteArray,ByteArray>{
         require(raw.size==PK6_STORED_SIZE&&parsePk6(raw,0,PK6_STORED_SIZE,false,807)?.let{it.checksumValid&&it.pid==p.pid&&it.species==p.species&&it.tid==p.tid&&it.sid==p.sid}==true){"The preserved Gen 7 Bank record changed or failed checksum validation."}
         val availableFormPlan=gen7ToOlderBaseFormPlan(p)
         require(confirmedFormPlan==null||confirmedFormPlan==availableFormPlan){"The reviewed base-form plan changed."}
-        gen7ToGen2Blocker(p,confirmedFormPlan)?.let{error(it)}
+        gen7BackwardBlocker(p,confirmedFormPlan,targetGeneration,maxSpecies)?.let{error(it)}
         val growth=canonicalGen2Growth(p.species)?:error("The Generation 2 growth group is unavailable for this species.")
         val level=gen2LevelForExperience(growth,p.experience).coerceIn(1,100)
         val projectedDvs=IntArray(5){i->(p.ivs[i]/2).coerceIn(0,15)}
@@ -36162,7 +36143,7 @@ class MainActivity : Activity() {
         val availableFormPlan=gen7ToOlderBaseFormPlan(source)
         if(confirmedFormPlan!=null&&confirmedFormPlan!=availableFormPlan)
             return showDialog("Gen 7 → Gen 2","The reviewed base-form plan changed. Nothing was changed.")
-        gen7ToGen2Blocker(source,confirmedFormPlan)?.let{
+        gen7BackwardBlocker(source,confirmedFormPlan,2,251)?.let{
             if(source.form!=0&&availableFormPlan!=null&&confirmedFormPlan==null){
                 val review="Explicit PSE Legalise review. ${availableFormPlan.kind} ID ${availableFormPlan.sourceForm} has no native Generation 2 form field. PSE can convert it to the same species #${source.species}, native base form ${availableFormPlan.destinationForm}.\n\nThe destination uses the base species' Generation 2 typing, stats and identity; the source form appearance and regional/cosmetic identity are not preserved. Moves and every other supported field remain subject to the existing strict checks.\n\nCancel leaves the exact PK7 Bank record and destination byte-for-byte unchanged. Accepting this review authorizes only this form normalization; the PK7 remains unchanged until the chosen native Generation 2 record is written and reopened successfully. This is a PSE conversion, not an official trade, migration, legality certification or provenance claim."
                 var formConsumed=false
