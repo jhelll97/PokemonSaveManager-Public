@@ -1612,7 +1612,7 @@ class MainActivity : Activity() {
                 if(moveSources==null){stop("PSE could not load the Gen 1 move-legality data. Check your connection and try again; no Bank record was changed.");return@movesDone}
                 loadGen1SpeciesMetaAsync(dex) speciesDone@{speciesMeta->
                     if(speciesMeta==null){stop("PSE could not load the Gen 1 species data. Check your connection and try again; no Bank record was changed.");return@speciesDone}
-                    loadGen1ToGen7TransferMetaAsync(dex,source.moves) transferDone@{transferMeta->
+                    loadGen1ToGen7TransferMetaAsync(dex) transferDone@{transferMeta->
                         if(!item.sourceBinding.matches(item.bankBytes,true)){stop("A selected Bank identity changed during preparation. Nothing was changed.");return@transferDone}
                         if(transferMeta==null){stop("PSE could not load the Gen 7 conversion data. Check your connection and try again; no Bank record was changed.");return@transferDone}
                         val illegalMoves=source.moves.filter{moveId->moveId!=0&&moveSources[moveId]?.let{it.nonLevelSource||(it.minimumLevel!=null&&it.minimumLevel<=source.level)}!=true}
@@ -53829,13 +53829,11 @@ class MainActivity : Activity() {
         val baseFriendship: Int,
         val genderRate: Int,
         val abilityId: Int,
-        val abilityNumber: Int,
-        val moveBasePp: Map<Int, Int>
+        val abilityNumber: Int
     )
 
     private fun loadGen1ToGen7TransferMetaAsync(
         dex: Int,
-        moves: IntArray,
         done: (Gen1ToGen7TransferMeta?) -> Unit
     ) {
         imageExecutor.execute {
@@ -53872,19 +53870,11 @@ class MainActivity : Activity() {
                 val abilityNumber = if (hiddenAbility != 0) 4 else firstAbilityNumber
                 if (abilityNumber !in listOf(1, 2, 4)) throw IllegalStateException("Ability slot data unavailable")
 
-                val ppMap = HashMap<Int, Int>()
-                for (moveId in moves.filter { it in 1..251 }.distinct()) {
-                    val moveJson = fetchJsonObject("https://pokeapi.co/api/v2/move/$moveId")
-                    val pp = moveJson?.optInt("pp", 0) ?: 0
-                    if (pp > 0) ppMap[moveId] = pp.coerceIn(1, 64)
-                }
-
                 Gen1ToGen7TransferMeta(
                     baseFriendship = baseFriendship,
                     genderRate = genderRate,
                     abilityId = abilityId,
-                    abilityNumber = abilityNumber,
-                    moveBasePp = ppMap
+                    abilityNumber = abilityNumber
                 )
             } catch (_: Exception) {
                 null
@@ -55539,7 +55529,7 @@ class MainActivity : Activity() {
         loading.show()
         loadGen1MoveSourcesAsync(dex){moveSources->
             loadGen1SpeciesMetaAsync(dex){speciesMeta->
-                loadGen1ToGen7TransferMetaAsync(dex,source.moves){transferMeta->
+                loadGen1ToGen7TransferMetaAsync(dex){transferMeta->
                     if(loading.isShowing)loading.dismiss()
                     if(!snapshotsMatch()){
                         showDialog("Gen 1 → Gen 7","The destination identity, destination snapshot or Bank record changed during preparation. Nothing was changed.")
@@ -60099,8 +60089,8 @@ class MainActivity : Activity() {
         fun snapshotsMatch()=bound()&&runCatching{file.readBytes().contentEquals(destination)&&bankFile.readBytes().contentEquals(bank)}.getOrDefault(false)
         if(!sameGen2BankRecord(source,shown))return showDialog("Gen 2 → Gen 3","The selected Gen 2 Bank record changed. Nothing was changed.")
         if(source.isEgg||source.heldItem in GEN2_MAIL_ITEM_IDS)return showDialog("Cannot transfer to Gen 3",gen2ToGen3Rejection(source)!!+"\n\nNo safe deterministic Gen 3 representation is available. Both sides were left unchanged.")
-        val loading=AlertDialog.Builder(this).setTitle("Prepare Gen 2 → Gen 3").setMessage("Loading verified species, gender and move metadata…").setCancelable(false).create();loading.show()
-        loadGen1ToGen7TransferMetaAsync(source.species,source.moves){meta->
+        val loading=AlertDialog.Builder(this).setTitle("Prepare Gen 2 → Gen 3").setMessage("Loading verified species and gender metadata…").setCancelable(false).create();loading.show()
+        loadGen1ToGen7TransferMetaAsync(source.species){meta->
             if(metadataConsumed||!snapshotsMatch()){if(loading.isShowing)loading.dismiss();showDialog("Gen 2 → Gen 3","The destination identity or original snapshots changed. Reopen PSE Bank. Nothing was changed.");return@loadGen1ToGen7TransferMetaAsync};metadataConsumed=true
             if(loading.isShowing)loading.dismiss();if(meta==null){showDialog("Gen 2 → Gen 3","PSE could not load the verified conversion metadata. Both sides were left unchanged.");return@loadGen1ToGen7TransferMetaAsync}
             if(importedFile?.absolutePath!=file.absolutePath){showDialog("Gen 2 → Gen 3","The active save changed while conversion metadata was prepared. Reopen PSE Bank. Nothing was changed.");return@loadGen1ToGen7TransferMetaAsync}
@@ -60325,7 +60315,7 @@ class MainActivity : Activity() {
             }
             val selectedItem=selected[index];val bankFile=selectedItem.bankFile;val bankBytes=selectedItem.bankBytes;val source=selectedItem.source
             var metadataConsumed=false
-            loadGen1ToGen7TransferMetaAsync(source.species,source.moves){meta->
+            loadGen1ToGen7TransferMetaAsync(source.species){meta->
                 if(importedFile?.absolutePath!=file.absolutePath)return@loadGen1ToGen7TransferMetaAsync stop("The active save changed while conversion data was prepared.")
                 if(metadataConsumed||index!=expectedIndex||pickerOffered||!snapshotsMatch())return@loadGen1ToGen7TransferMetaAsync stop("The destination identity, snapshots or metadata callback order changed.")
                 metadataConsumed=true
@@ -61343,8 +61333,8 @@ private data class Gen2ToGen5LegalisePlan(
         if(binding!=null&&(!destination.contentEquals(binding.destination)||!bank.contentEquals(binding.bank)||binding.submitted)){showDialog("Gen 2 → Gen 6","The original destination or Bank snapshot changed, or this transfer was already submitted. Nothing was changed.");return}
         val captured=binding?:Gen2Gen6SingleBinding(openedUri,openedLabel,destination,bank)
         fun snapshotsMatch()=!captured.submitted&&bound()&&runCatching{file.readBytes().contentEquals(destination)&&bankFile.readBytes().contentEquals(bank)}.getOrDefault(false)
-        val trainer=analyzeSave(file).trainer?:return showDialog("Gen 2 → Gen 6","PSE could not read the destination trainer data.");val loading=AlertDialog.Builder(this).setTitle("Prepare Gen 2 → Gen 6").setMessage("Loading verified species, ability, gender and move metadata…").setCancelable(false).create();loading.show()
-        loadGen1ToGen7TransferMetaAsync(source.species,source.moves){meta->
+        val trainer=analyzeSave(file).trainer?:return showDialog("Gen 2 → Gen 6","PSE could not read the destination trainer data.");val loading=AlertDialog.Builder(this).setTitle("Prepare Gen 2 → Gen 6").setMessage("Loading verified species, ability and gender metadata…").setCancelable(false).create();loading.show()
+        loadGen1ToGen7TransferMetaAsync(source.species){meta->
             if(metadataConsumed||!snapshotsMatch()){if(loading.isShowing)loading.dismiss();showDialog("Gen 2 → Gen 6","The destination identity or original snapshots changed. Reopen PSE Bank. Nothing was changed.");return@loadGen1ToGen7TransferMetaAsync};metadataConsumed=true
             if(loading.isShowing)loading.dismiss();if(importedFile?.absolutePath!=file.absolutePath)return@loadGen1ToGen7TransferMetaAsync showDialog("Gen 2 → Gen 6","The active save changed while conversion data was prepared. Reopen PSE Bank. Nothing was changed.");if(meta==null){showDialog("Gen 2 → Gen 6","PSE could not load the verified conversion metadata. Both sides were left unchanged.");return@loadGen1ToGen7TransferMetaAsync};val plan=gen2ToGen6LegalisePlan(source,meta,bank)?:run{showDialog("Cannot transfer to Gen 6",gen2ToGen6Rejection(source,null,meta,bank)?:"No safe deterministic Gen 6 representation is available.");return@loadGen1ToGen7TransferMetaAsync}
             if(confirmed==null){AlertDialog.Builder(this).setTitle("Cannot transfer unchanged").setMessage("${gen2ToGen6Rejection(source,null,meta,bank)}\n\nMake legal for Gen 6 will:\n${gen2ToGen6LegaliseChanges(plan)}\n\nSpecies, nickname, OT/TID, EXP, level, moves, current PP, PP Ups, happiness and Pokérus are preserved. Cancel leaves the Gen 2 Bank record and Gen 6 destination byte-exact; the Bank record is not removed until the destination write verifies.").setNegativeButton("Cancel",null).setPositiveButton("Make legal for Gen 6"){_,_->if(legaliseConsumed||!snapshotsMatch()){showDialog("Gen 2 → Gen 6","This confirmation was already submitted or the original destination and Bank snapshots changed. Nothing was changed.");return@setPositiveButton};legaliseConsumed=true;prepareGen2ToGen6Transfer(bankFile,shown,file,plan,captured)}.show();return@loadGen1ToGen7TransferMetaAsync}
@@ -61570,7 +61560,7 @@ private data class Gen2ToGen5LegalisePlan(
             val selectedItem=selected[index];val bankFile=selectedItem.bankFile;val bankBytes=selectedItem.bankBytes;val source=selectedItem.source
             if(source.level !in 1..100)return stop("A selected Gen 2 source level is outside the native 1–100 range and cannot be preserved exactly in Gen 6. Every Bank record and the destination were left unchanged.")
             var metadataConsumed=false
-            loadGen1ToGen7TransferMetaAsync(source.species,source.moves){meta->
+            loadGen1ToGen7TransferMetaAsync(source.species){meta->
                 if(importedFile?.absolutePath!=file.absolutePath)return@loadGen1ToGen7TransferMetaAsync stop("The active save changed while conversion data was prepared.")
                 if(metadataConsumed||index!=expectedIndex||pickerOffered||!snapshotsMatch())return@loadGen1ToGen7TransferMetaAsync stop("The destination identity, snapshots or metadata callback order changed.")
                 metadataConsumed=true
@@ -61746,8 +61736,8 @@ private data class Gen2ToGen5LegalisePlan(
         if(binding!=null&&(!destination.contentEquals(binding.destination)||!bank.contentEquals(binding.bank)||binding.submitted))return showDialog("Gen 2 → Gen 7","The original destination or Bank snapshot changed. Reopen PSE Bank. Nothing was changed.")
         val captured=binding?:Gen2Gen7SingleBinding(openedUri,openedLabel,destination,bank)
         fun snapshotsMatch()=!captured.submitted&&bound()&&runCatching{file.readBytes().contentEquals(destination)&&bankFile.readBytes().contentEquals(bank)}.getOrDefault(false)
-        val trainer=parseTrainerGen7(destination,destination.size)?:return showDialog("Gen 2 → Gen 7","PSE could not read the destination trainer data.");val loading=AlertDialog.Builder(this).setTitle("Prepare Gen 2 → Gen 7").setMessage("Loading verified species, ability, gender and move metadata…").setCancelable(false).create();loading.show()
-        loadGen1ToGen7TransferMetaAsync(source.species,source.moves){meta->
+        val trainer=parseTrainerGen7(destination,destination.size)?:return showDialog("Gen 2 → Gen 7","PSE could not read the destination trainer data.");val loading=AlertDialog.Builder(this).setTitle("Prepare Gen 2 → Gen 7").setMessage("Loading verified species, ability and gender metadata…").setCancelable(false).create();loading.show()
+        loadGen1ToGen7TransferMetaAsync(source.species){meta->
             if(metadataConsumed||!snapshotsMatch()){if(loading.isShowing)loading.dismiss();showDialog("Gen 2 → Gen 7","The destination identity or original snapshots changed, or this metadata callback was already used. Reopen PSE Bank. Nothing was changed.");return@loadGen1ToGen7TransferMetaAsync};metadataConsumed=true
             if(loading.isShowing)loading.dismiss();if(importedFile?.absolutePath!=file.absolutePath)return@loadGen1ToGen7TransferMetaAsync showDialog("Gen 2 → Gen 7","The active save changed while conversion data was prepared. Reopen PSE Bank. Nothing was changed.");if(meta==null){showDialog("Gen 2 → Gen 7","PSE could not load the verified conversion metadata. Both sides were left unchanged.");return@loadGen1ToGen7TransferMetaAsync};val plan=gen2ToGen7LegalisePlan(source,meta,bank)?:run{showDialog("Cannot transfer to Gen 7",gen2ToGen7Rejection(source,null,meta,bank)?:"No safe deterministic Gen 7 representation is available.");return@loadGen1ToGen7TransferMetaAsync}
             if(confirmed==null){AlertDialog.Builder(this).setTitle("Cannot transfer unchanged").setMessage("${gen2ToGen7Rejection(source,null,meta,bank)}\n\nMake legal for Gen 7 will:\n${gen2ToGen7LegaliseChanges(plan)}\n\nSpecies, nickname, OT/TID, EXP, level, moves, current PP, PP Ups, happiness and Pokérus are preserved. Cancel leaves the Gen 2 Bank record and Gen 7 destination byte-exact; the Bank record is not removed until the destination write verifies.").setNegativeButton("Cancel",null).setPositiveButton("Make legal for Gen 7"){_,_->
@@ -61987,7 +61977,7 @@ private data class Gen2ToGen5LegalisePlan(
             val selectedItem=selected[index];val bankFile=selectedItem.bankFile;val bankBytes=selectedItem.bankBytes;val source=selectedItem.source
             if(source.level !in 1..100)return stop("A selected Gen 2 source level is outside the native 1–100 range and cannot be preserved exactly in Gen 7. Every Bank record and the destination were left unchanged.")
             var metadataConsumed=false
-            loadGen1ToGen7TransferMetaAsync(source.species,source.moves){meta->
+            loadGen1ToGen7TransferMetaAsync(source.species){meta->
                 if(importedFile?.absolutePath!=file.absolutePath)return@loadGen1ToGen7TransferMetaAsync stop("The active save changed while conversion data was prepared.")
                 if(metadataConsumed||index!=expectedIndex||pickerOffered||!snapshotsMatch())return@loadGen1ToGen7TransferMetaAsync stop("The destination identity, snapshots or metadata callback order changed.")
                 metadataConsumed=true
