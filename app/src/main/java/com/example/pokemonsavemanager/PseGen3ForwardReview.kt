@@ -13,6 +13,30 @@ internal fun pseGen3ToGen5MarkingReviewLine(markingValue:Int):String=
 internal fun pseGen3ToGen4MarkingReviewLine(markingValue:Int):String=
     "Markings: native Gen 3 one-bit value 0x${"%02X".format(markingValue)} remains the same four one-bit markings in native PK4.\n"
 
+internal fun buildPseGen3ToGen4Review(
+    source:MainActivity.PokemonEntry,
+    conversionSource:MainActivity.PokemonEntry,
+    plan:MainActivity.Gen3ToGen4Plan,
+    ballLegalised:Boolean,
+    originTitle:String,
+    ballName:String
+):String=buildString{
+    val oldMet=if(conversionSource.metLocation==0)"none" else "#${conversionSource.metLocation}"
+    val pidLegalised=(plan.legaliseFlags and 1)!=0
+    append("PSE Bank conversion preview\n\n")
+    append("Preserved: species, ${if(pidLegalised)"PID after explicit ability-parity Legalise" else "PID"}, shiny state, gender, nature, OT/TID/SID, nickname, EXP, friendship, IVs, EVs, moves, current PP, PP Ups, Pokérus, markings and fateful-encounter marker (${conversionSource.fatefulEncounter}). The marker is retained as source data, not verified event provenance.\n")
+    if(ballLegalised)append("This PK3 stores ball ID 0, which has no native Generation 4 ball mapping. PSE can map it to Poké Ball ID 4 only after your explicit choice. This changes destination metadata and does not claim an official migration, legality certification or verified provenance. Cancel leaves the Bank record and destination unchanged.\n")
+    else append("Ball: exact Generation 3 ball ID ${conversionSource.ball} ($ballName) is preserved in the native conversion.\n")
+    append("Origin preserved: $originTitle (ID ${conversionSource.originGame}).\n")
+    if(pidLegalised)append("PID: ${"%08X".format(conversionSource.pid)} → ${"%08X".format(plan.pid)}. The saved ability slot, nature, gender and shiny state are preserved.\n")
+    append('\n')
+    append(pseGen3AbilityReviewLine(source,plan.meta.abilityId,4))
+    append(pseGen3ToGen4MarkingReviewLine(source.markingValue))
+    append("Level: ${plan.level}, derived from the preserved EXP.\n")
+    append("Required migration difference: Gen 3 met location $oldMet becomes Gen 4 Pal Park location #55 with migration date 20${plan.metYear.toString().padStart(2,'0')}-${plan.metMonth.toString().padStart(2,'0')}-${plan.metDay.toString().padStart(2,'0')}.\n\n")
+    append("This is a PSE Bank conversion using Gen 4-compatible migration semantics. It is not an in-game trade and does not claim official transfer provenance. The source save stays unchanged. Exact retained destination and Bank recovery snapshots are required before writing and remain byte-bound through final Bank cleanup; failure restores both sides independently.")
+}
+
 internal fun pseGen3ForwardTextBlocker(raw:ByteArray):String? {
     if(raw.size!=80)return "The preserved Gen 3 Bank record has an unexpected size."
     val language=raw[0x12].toInt() and 0xFF

@@ -48540,13 +48540,13 @@ class MainActivity : Activity() {
 
     internal data class Gen3ToGen4Plan(
         val meta:Gen3ToGen4Meta,val level:Int,val gender:Int,val customNickname:Boolean,
-        val metYear:Int,val metMonth:Int,val metDay:Int,val pid:Long,val pidLegalised:Boolean
+        val metYear:Int,val metMonth:Int,val metDay:Int,val pid:Long,val legaliseFlags:Int
     )
 
     internal data class Gen3Gen4Prepared(
         val bankFile:File,val bankBytes:ByteArray,val originalSource:PokemonEntry,val source:PokemonEntry,val sourceBinding:PseBankSourceBinding,val destination:ByteArray,
         val plan:Gen3ToGen4Plan,val pk4:ByteArray,val converted:PokemonEntry,
-        val destinationFile:File,val sourceUri:Uri?,val sourceLabel:String?,val ballLegalised:Boolean
+        val destinationFile:File,val sourceUri:Uri?,val sourceLabel:String?
     )
 
     private fun loadGen3ToGen4MetaAsync(
@@ -48662,7 +48662,8 @@ class MainActivity : Activity() {
         val targetPid=if(allowPidLegalise&&((p.pid.toInt() and 1)+1)!=p.abilityNumber)gen3ToGen4LegalisedPid(p,meta.genderRate)else p.pid
         val planned=p.copy(pid=targetPid)
         return Gen3ToGen4Plan(meta,level,gen3TransferGender(planned,meta.genderRate),
-            p.nickname.isNotBlank()&&!p.nickname.equals(defaultName,true),year,month,day,targetPid,allowPidLegalise&&targetPid!=p.pid)
+            p.nickname.isNotBlank()&&!p.nickname.equals(defaultName,true),year,month,day,targetPid,
+            if(allowPidLegalise&&targetPid!=p.pid)1 else 0)
     }
 
     private fun gen2BankToGen4PpUps(raw:ByteArray):IntArray{
@@ -48682,9 +48683,9 @@ class MainActivity : Activity() {
     ):ByteArray{
         require(raw.size==80){"The preserved Gen 3 Bank record has an unexpected size."}
         if(validateGen4Destination)detectGen4Profile(destination)?:error("A valid Generation 4 destination save is required.")
-        gen3ToGen4PreflightRejection(p,plan.pidLegalised)?.let{error(it)}
+        gen3ToGen4PreflightRejection(p,(plan.legaliseFlags and 1)!=0)?.let{error(it)}
         require(gen3CompatibleOriginTitle(p.originGame)!=null){"The source origin game ID ${p.originGame} is not a documented native Generation 3 title."}
-        require(plan==makeGen3ToGen4PlanWithDate(p,plan.meta,plan.metYear,plan.metMonth,plan.metDay,plan.pidLegalised)){
+        require(plan==makeGen3ToGen4PlanWithDate(p,plan.meta,plan.metYear,plan.metMonth,plan.metDay,(plan.legaliseFlags and 1)!=0).copy(legaliseFlags=plan.legaliseFlags)){
             "The prepared conversion plan no longer matches this PK3."
         }
         val out=ByteArray(136)
@@ -48801,7 +48802,9 @@ class MainActivity : Activity() {
             if(loading.isShowing)loading.dismiss()
             if(!snapshotsMatch())return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 4","The destination or Bank record changed during preparation. Nothing was changed.")
             if(meta==null)return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 4 blocked",(reason?:"Conversion metadata could not be verified.")+"\n\nThe Bank record and destination were left unchanged.")
-            val plan=try{makeGen3ToGen4Plan(conversionSource,meta,legalisePid)}catch(e:Exception){
+            val plan=try{makeGen3ToGen4Plan(conversionSource,meta,legalisePid).let{
+                if(legaliseBall)it.copy(legaliseFlags=it.legaliseFlags or 2)else it
+            }}catch(e:Exception){
                 return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 4 blocked",(e.message?:"No safe mapping is available.")+"\n\nThe Bank record and destination were left unchanged.")
             }
             val pk4=try{buildGen3ToGen4Pk4(bank,conversionSource,destination,plan,preserveFatefulEncounter=true)}catch(e:Exception){
@@ -48810,28 +48813,12 @@ class MainActivity : Activity() {
             val converted=parsePk4(pk4,false)?:return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 4","The PK4 conversion could not be prepared.")
             val prepared=Gen3Gen4Prepared(
                 canonical,bank,source,conversionSource,sourceBinding,destination,plan,pk4,converted,
-                file,openedUri,openedLabel,legaliseBall
+                file,openedUri,openedLabel
             )
-            val oldMet=if(conversionSource.metLocation==0)"none" else "#${conversionSource.metLocation}"
-            val pidSummary=if(plan.pidLegalised)"PID after explicit ability-parity Legalise" else "PID"
             val originTitle=gen3CompatibleOriginTitle(conversionSource.originGame)?:return@loadGen3ToGen4MetaAsync showDialog("Gen 3 → Gen 4 blocked","The source origin is no longer a documented native Generation 3 title. Nothing was changed.")
-            val preview=buildString{
-                append("PSE Bank conversion preview\n\n")
-                append("Preserved: species, $pidSummary, shiny state, gender, nature, OT/TID/SID, nickname, EXP, friendship, IVs, EVs, moves, current PP, PP Ups, Pokérus, markings and fateful-encounter marker (${conversionSource.fatefulEncounter}). The marker is retained as source data, not verified event provenance.\n")
-                if(legaliseBall){
-                    append("This PK3 stores ball ID 0, which has no native Generation 4 ball mapping. PSE can map it to Poké Ball ID 4 only after your explicit choice. This changes destination metadata and does not claim an official migration, legality certification or verified provenance. Cancel leaves the Bank record and destination unchanged.")
-                    append('\n')
-                }
-                else append("Ball: exact Generation 3 ball ID ${conversionSource.ball} (${gen3BallName(conversionSource.ball)}) is preserved in the native conversion.\n")
-                append("Origin preserved: $originTitle (ID ${conversionSource.originGame}).\n")
-                if(plan.pidLegalised)append("PID: ${"%08X".format(conversionSource.pid)} → ${"%08X".format(plan.pid)}. The saved ability slot, nature, gender and shiny state are preserved.\n")
-                append("\n")
-                append(pseGen3AbilityReviewLine(source,plan.meta.abilityId,4))
-                append(pseGen3ToGen4MarkingReviewLine(source.markingValue))
-                append("Level: ${plan.level}, derived from the preserved EXP.\n")
-                append("Required migration difference: Gen 3 met location $oldMet becomes Gen 4 Pal Park location #55 with migration date 20${plan.metYear.toString().padStart(2,'0')}-${plan.metMonth.toString().padStart(2,'0')}-${plan.metDay.toString().padStart(2,'0')}.\n\n")
-                append("This is a PSE Bank conversion using Gen 4-compatible migration semantics. It is not an in-game trade and does not claim official transfer provenance. The source save stays unchanged. Exact retained destination and Bank recovery snapshots are required before writing and remain byte-bound through final Bank cleanup; failure restores both sides independently.")
-            }
+            val preview=buildPseGen3ToGen4Review(
+                source,conversionSource,plan,legaliseBall,originTitle,gen3BallName(conversionSource.ball)
+            )
             AlertDialog.Builder(this).setTitle("${conversionSource.nickname.ifBlank{meta.speciesName}} • Gen 3 → Gen 4")
                 .setMessage(preview).setNegativeButton("Cancel",null)
                 .setPositiveButton("Choose destination"){_,_->
@@ -49145,9 +49132,9 @@ class MainActivity : Activity() {
             val source=(if(bank.size==80)parsePk3(bank,0,false)else null)
                 ?:error("The selected Gen 3 Bank record is invalid.")
             val conversionSource=bindGen3ToGen4ReviewedBallSource(
-                source,p.originalSource,p.source,p.ballLegalised,gen3FatefulEncounter(bank)
+                source,p.originalSource,p.source,(p.plan.legaliseFlags and 2)!=0,gen3FatefulEncounter(bank)
             )
-            val refreshedPlan=makeGen3ToGen4PlanWithDate(conversionSource,p.plan.meta,p.plan.metYear,p.plan.metMonth,p.plan.metDay,p.plan.pidLegalised)
+            val refreshedPlan=makeGen3ToGen4PlanWithDate(conversionSource,p.plan.meta,p.plan.metYear,p.plan.metMonth,p.plan.metDay,(p.plan.legaliseFlags and 1)!=0).copy(legaliseFlags=p.plan.legaliseFlags)
             require(refreshedPlan==p.plan){"The prepared conversion plan no longer matches the source."}
             val refreshedPk4=buildGen3ToGen4Pk4(bank,conversionSource,fresh,refreshedPlan,preserveFatefulEncounter=true)
             val refreshed=parsePk4(refreshedPk4,false)?:error("The refreshed PK4 could not be parsed.")
